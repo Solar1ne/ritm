@@ -459,7 +459,9 @@ async function saveMutation(path, body, method, message, onReceipt) {
 }
 
 async function refreshState(manual = false) {
-  if (!ready || refreshing || document.hidden || (staleError && !manual)) return;
+  if (!ready || document.hidden || (staleError && !manual)) return;
+  // A completed import may be newer than the snapshot already on its way.
+  if (refreshing) { if (manual) refreshPending = true; return; }
   if (mutationBusy || dialog.open) { refreshPending = true; return; }
   refreshing = true; refreshPending = false;
   const epoch = stateEpoch;
@@ -474,9 +476,12 @@ async function refreshState(manual = false) {
     if (changed) { if (historyView) await features.loadWeek(historyView.weekStart); else render(); }
   } catch (error) {
     if (error.code === 'session_changed') blockChangedSession();
-    else if (error.code !== 'stale_session' && epoch === stateEpoch) { staleError = 'Не удалось обновить данные. Показана последняя полученная версия. Для сохранения изменений нужно соединение.'; render(); }
+    else if (error.code !== 'stale_session' && epoch === stateEpoch) { staleError = 'Не удалось обновить данные. Показана последняя полученная версия. Для сохранения изменений нужно соединение.'; render(); return false; }
   }
-  finally { refreshing = false; }
+  finally {
+    refreshing = false;
+    if (refreshPending && ready && !document.hidden && !mutationBusy && !dialog.open) void refreshState(true);
+  }
 }
 function startLifecycle() {
   clearInterval(lifecycleTimer);

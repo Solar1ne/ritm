@@ -89,8 +89,26 @@ try {
 
   await page.goto(`${base}/#activities`,{waitUntil:'networkidle'});
   const csv = `id,date,kind,minutes,distance\nwalk-fixture,${firstSession.date},walking,32,2400\nrun-fixture,${isoDate()},running,20,3000\n`;
-  await importFile(csv);await page.locator('#import-save-form input[type=checkbox]').check();
-  await confirmImport(page);
+  let releaseSnapshot;
+  if (data.importMode === 'queued') {
+    // Hold an actual pre-import snapshot as though a slow focus refresh were in flight.
+    const oldState = await snapshot(ctx);
+    const hold = new Promise(resolve => { releaseSnapshot = resolve; });
+    await page.route('**/api/state', async route => {
+      await hold;
+      await route.fulfill({ json: oldState });
+    }, { times: 1 });
+    await Promise.all([
+      page.waitForRequest(req => new URL(req.url()).pathname === '/api/state'),
+      page.evaluate(() => window.dispatchEvent(new Event('focus'))),
+    ]);
+  }
+  try {
+    await importFile(csv); await page.locator('#import-save-form input[type=checkbox]').check();
+    await confirmImport(page);
+  } finally { releaseSnapshot?.(); }
+  await page.locator('.activity-row').nth(1).waitFor();
+  if (releaseSnapshot) check('A completed import refreshes the workout list after an older state response is released');
   data = await snapshot(ctx);assert.equal(data.workouts.length,2);assert.equal(data.workouts.find(w=>w.kind==='walk').sessionId,firstSession.date);assert.equal(data.plan.sessions[0].status,'done');
   const importedRevision=data.revision;
   await importFile(csv);await page.locator('#import-save-form input[type=checkbox]').check();await confirmImport(page);

@@ -4,19 +4,23 @@
     "normal",
     "crash",
     "stale",
-    "outbox"
+    "outbox",
+    "exhausted",
+    "relay_fault"
   ],
   "events": [
     {
+      "time": "2026-11-27T22:32:48.512736+00:00",
       "phase": "expected",
       "scenario": "normal",
       "description": "Событие и файл переживают остановленный relay. После публикации воркер применяет импорт один раз."
     },
     {
+      "time": "2026-11-27T22:32:48.551643+00:00",
       "phase": "enqueued",
       "scenario": "normal",
-      "jobId": "7f068566-f0a3-438c-9ca3-c7b6e270507f",
-      "eventId": "7f068566-f0a3-438c-9ca3-c7b6e270507f",
+      "jobId": "0be641de-8c53-4575-9226-2ee3bf18962b",
+      "eventId": "0be641de-8c53-4575-9226-2ee3bf18962b",
       "status": "pending",
       "attempt": 0,
       "processCount": 0,
@@ -25,16 +29,18 @@
       "published": false
     },
     {
+      "time": "2026-11-27T22:32:49.414975+00:00",
       "phase": "worker",
       "msg": "outbox_published",
-      "job_id": "7f068566-f0a3-438c-9ca3-c7b6e270507f",
-      "event_id": "7f068566-f0a3-438c-9ca3-c7b6e270507f",
+      "job_id": "0be641de-8c53-4575-9226-2ee3bf18962b",
+      "event_id": "0be641de-8c53-4575-9226-2ee3bf18962b",
       "worker_id": "normal-relay"
     },
     {
+      "time": "2026-11-27T22:32:49.497751+00:00",
       "phase": "published",
-      "jobId": "7f068566-f0a3-438c-9ca3-c7b6e270507f",
-      "eventId": "7f068566-f0a3-438c-9ca3-c7b6e270507f",
+      "jobId": "0be641de-8c53-4575-9226-2ee3bf18962b",
+      "eventId": "0be641de-8c53-4575-9226-2ee3bf18962b",
       "status": "queued",
       "attempt": 0,
       "processCount": 0,
@@ -43,29 +49,32 @@
       "published": true
     },
     {
+      "time": "2026-11-27T22:32:49.531361+00:00",
       "phase": "worker",
       "msg": "claimed",
-      "job_id": "7f068566-f0a3-438c-9ca3-c7b6e270507f",
-      "event_id": "7f068566-f0a3-438c-9ca3-c7b6e270507f",
+      "job_id": "0be641de-8c53-4575-9226-2ee3bf18962b",
+      "event_id": "0be641de-8c53-4575-9226-2ee3bf18962b",
       "worker_id": "normal-W1",
       "attempt": 1
     },
     {
+      "time": "2026-11-27T22:32:49.533985+00:00",
       "phase": "worker",
       "msg": "completed",
-      "job_id": "7f068566-f0a3-438c-9ca3-c7b6e270507f",
-      "event_id": "7f068566-f0a3-438c-9ca3-c7b6e270507f",
+      "job_id": "0be641de-8c53-4575-9226-2ee3bf18962b",
+      "event_id": "0be641de-8c53-4575-9226-2ee3bf18962b",
       "worker_id": "normal-W1",
       "attempt": 1,
       "process_count": 1
     },
     {
+      "time": "2026-11-27T22:32:49.570278+00:00",
       "phase": "verified",
       "scenario": "normal",
       "workoutsBefore": 0,
       "workoutsAfter": 1,
-      "jobId": "7f068566-f0a3-438c-9ca3-c7b6e270507f",
-      "eventId": "7f068566-f0a3-438c-9ca3-c7b6e270507f",
+      "jobId": "0be641de-8c53-4575-9226-2ee3bf18962b",
+      "eventId": "0be641de-8c53-4575-9226-2ee3bf18962b",
       "status": "done",
       "attempt": 1,
       "processCount": 1,
@@ -75,15 +84,17 @@
       "published": true
     },
     {
+      "time": "2026-11-27T22:32:49.570385+00:00",
       "phase": "expected",
       "scenario": "crash",
       "description": "После падения W1 истекает lease. W2 завершает то же задание со второй попытки."
     },
     {
+      "time": "2026-11-27T22:32:49.600621+00:00",
       "phase": "enqueued",
       "scenario": "crash",
-      "jobId": "24c0388a-07d3-42dc-990f-b766e37ddae2",
-      "eventId": "24c0388a-07d3-42dc-990f-b766e37ddae2",
+      "jobId": "f5e7c105-077c-4fb2-af71-c3eb7b7c413d",
+      "eventId": "f5e7c105-077c-4fb2-af71-c3eb7b7c413d",
       "status": "pending",
       "attempt": 0,
       "processCount": 0,
@@ -92,16 +103,18 @@
       "published": false
     },
     {
+      "time": "2026-11-27T22:32:49.633271+00:00",
       "phase": "worker",
       "msg": "outbox_published",
-      "job_id": "24c0388a-07d3-42dc-990f-b766e37ddae2",
-      "event_id": "24c0388a-07d3-42dc-990f-b766e37ddae2",
+      "job_id": "f5e7c105-077c-4fb2-af71-c3eb7b7c413d",
+      "event_id": "f5e7c105-077c-4fb2-af71-c3eb7b7c413d",
       "worker_id": "crash-relay"
     },
     {
+      "time": "2026-11-27T22:32:49.671464+00:00",
       "phase": "published",
-      "jobId": "24c0388a-07d3-42dc-990f-b766e37ddae2",
-      "eventId": "24c0388a-07d3-42dc-990f-b766e37ddae2",
+      "jobId": "f5e7c105-077c-4fb2-af71-c3eb7b7c413d",
+      "eventId": "f5e7c105-077c-4fb2-af71-c3eb7b7c413d",
       "status": "queued",
       "attempt": 0,
       "processCount": 0,
@@ -110,25 +123,19 @@
       "published": true
     },
     {
+      "time": "2026-11-27T22:32:49.703854+00:00",
       "phase": "worker",
       "msg": "claimed",
-      "job_id": "24c0388a-07d3-42dc-990f-b766e37ddae2",
-      "event_id": "24c0388a-07d3-42dc-990f-b766e37ddae2",
+      "job_id": "f5e7c105-077c-4fb2-af71-c3eb7b7c413d",
+      "event_id": "f5e7c105-077c-4fb2-af71-c3eb7b7c413d",
       "worker_id": "crash-W1",
       "attempt": 1
     },
     {
-      "phase": "worker",
-      "msg": "crash_after_claim",
-      "job_id": "24c0388a-07d3-42dc-990f-b766e37ddae2",
-      "event_id": "24c0388a-07d3-42dc-990f-b766e37ddae2",
-      "worker_id": "crash-W1",
-      "attempt": 1
-    },
-    {
+      "time": "2026-11-27T22:32:49.778796+00:00",
       "phase": "first_claim",
-      "jobId": "24c0388a-07d3-42dc-990f-b766e37ddae2",
-      "eventId": "24c0388a-07d3-42dc-990f-b766e37ddae2",
+      "jobId": "f5e7c105-077c-4fb2-af71-c3eb7b7c413d",
+      "eventId": "f5e7c105-077c-4fb2-af71-c3eb7b7c413d",
       "status": "processing",
       "attempt": 1,
       "processCount": 0,
@@ -138,36 +145,53 @@
       "published": true
     },
     {
-      "phase": "reclaimed",
-      "jobId": "24c0388a-07d3-42dc-990f-b766e37ddae2",
-      "attempt": 2,
-      "workerId": "crash-W2",
-      "claimTokenChanged": true
+      "time": "2026-11-27T22:32:49.780810+00:00",
+      "phase": "worker_killed",
+      "workerId": "crash-W1",
+      "jobId": "f5e7c105-077c-4fb2-af71-c3eb7b7c413d",
+      "signal": "SIGKILL"
     },
     {
+      "time": "2026-11-27T22:32:51.269103+00:00",
       "phase": "worker",
       "msg": "claimed",
-      "job_id": "24c0388a-07d3-42dc-990f-b766e37ddae2",
-      "event_id": "24c0388a-07d3-42dc-990f-b766e37ddae2",
+      "job_id": "f5e7c105-077c-4fb2-af71-c3eb7b7c413d",
+      "event_id": "f5e7c105-077c-4fb2-af71-c3eb7b7c413d",
       "worker_id": "crash-W2",
       "attempt": 2
     },
     {
+      "time": "2026-11-27T22:32:51.344402+00:00",
+      "phase": "reclaimed",
+      "jobId": "f5e7c105-077c-4fb2-af71-c3eb7b7c413d",
+      "eventId": "f5e7c105-077c-4fb2-af71-c3eb7b7c413d",
+      "status": "processing",
+      "attempt": 2,
+      "processCount": 0,
+      "imported": 0,
+      "duplicates": 0,
+      "workerId": "crash-W2",
+      "published": true,
+      "claimTokenChanged": true
+    },
+    {
+      "time": "2026-11-27T22:32:51.348499+00:00",
       "phase": "worker",
       "msg": "completed",
-      "job_id": "24c0388a-07d3-42dc-990f-b766e37ddae2",
-      "event_id": "24c0388a-07d3-42dc-990f-b766e37ddae2",
+      "job_id": "f5e7c105-077c-4fb2-af71-c3eb7b7c413d",
+      "event_id": "f5e7c105-077c-4fb2-af71-c3eb7b7c413d",
       "worker_id": "crash-W2",
       "attempt": 2,
       "process_count": 1
     },
     {
+      "time": "2026-11-27T22:32:51.378972+00:00",
       "phase": "verified",
       "scenario": "crash",
       "workoutsBefore": 1,
       "workoutsAfter": 2,
-      "jobId": "24c0388a-07d3-42dc-990f-b766e37ddae2",
-      "eventId": "24c0388a-07d3-42dc-990f-b766e37ddae2",
+      "jobId": "f5e7c105-077c-4fb2-af71-c3eb7b7c413d",
+      "eventId": "f5e7c105-077c-4fb2-af71-c3eb7b7c413d",
       "status": "done",
       "attempt": 2,
       "processCount": 1,
@@ -177,15 +201,17 @@
       "published": true
     },
     {
+      "time": "2026-11-27T22:32:51.379086+00:00",
       "phase": "expected",
       "scenario": "stale",
       "description": "После истечения lease W2 сохраняет результат. Запоздавший W1 получает stale_owner."
     },
     {
+      "time": "2026-11-27T22:32:51.411719+00:00",
       "phase": "enqueued",
       "scenario": "stale",
-      "jobId": "85417e91-3c5e-46a2-a960-f57e41747466",
-      "eventId": "85417e91-3c5e-46a2-a960-f57e41747466",
+      "jobId": "c66fdb66-3ee7-4913-90e7-8228637de454",
+      "eventId": "c66fdb66-3ee7-4913-90e7-8228637de454",
       "status": "pending",
       "attempt": 0,
       "processCount": 0,
@@ -194,16 +220,18 @@
       "published": false
     },
     {
+      "time": "2026-11-27T22:32:51.445951+00:00",
       "phase": "worker",
       "msg": "outbox_published",
-      "job_id": "85417e91-3c5e-46a2-a960-f57e41747466",
-      "event_id": "85417e91-3c5e-46a2-a960-f57e41747466",
+      "job_id": "c66fdb66-3ee7-4913-90e7-8228637de454",
+      "event_id": "c66fdb66-3ee7-4913-90e7-8228637de454",
       "worker_id": "stale-relay"
     },
     {
+      "time": "2026-11-27T22:32:51.480736+00:00",
       "phase": "published",
-      "jobId": "85417e91-3c5e-46a2-a960-f57e41747466",
-      "eventId": "85417e91-3c5e-46a2-a960-f57e41747466",
+      "jobId": "c66fdb66-3ee7-4913-90e7-8228637de454",
+      "eventId": "c66fdb66-3ee7-4913-90e7-8228637de454",
       "status": "queued",
       "attempt": 0,
       "processCount": 0,
@@ -212,9 +240,19 @@
       "published": true
     },
     {
+      "time": "2026-11-27T22:32:51.515842+00:00",
+      "phase": "worker",
+      "msg": "claimed",
+      "job_id": "c66fdb66-3ee7-4913-90e7-8228637de454",
+      "event_id": "c66fdb66-3ee7-4913-90e7-8228637de454",
+      "worker_id": "stale-W1",
+      "attempt": 1
+    },
+    {
+      "time": "2026-11-27T22:32:51.585346+00:00",
       "phase": "first_claim",
-      "jobId": "85417e91-3c5e-46a2-a960-f57e41747466",
-      "eventId": "85417e91-3c5e-46a2-a960-f57e41747466",
+      "jobId": "c66fdb66-3ee7-4913-90e7-8228637de454",
+      "eventId": "c66fdb66-3ee7-4913-90e7-8228637de454",
       "status": "processing",
       "attempt": 1,
       "processCount": 0,
@@ -224,52 +262,64 @@
       "published": true
     },
     {
-      "phase": "reclaimed",
-      "jobId": "85417e91-3c5e-46a2-a960-f57e41747466",
-      "attempt": 2,
-      "workerId": "stale-W2",
-      "claimTokenChanged": true
-    },
-    {
+      "time": "2026-11-27T22:32:53.104899+00:00",
       "phase": "worker",
       "msg": "claimed",
-      "job_id": "85417e91-3c5e-46a2-a960-f57e41747466",
-      "event_id": "85417e91-3c5e-46a2-a960-f57e41747466",
+      "job_id": "c66fdb66-3ee7-4913-90e7-8228637de454",
+      "event_id": "c66fdb66-3ee7-4913-90e7-8228637de454",
       "worker_id": "stale-W2",
       "attempt": 2
     },
     {
+      "time": "2026-11-27T22:32:53.177705+00:00",
+      "phase": "reclaimed",
+      "jobId": "c66fdb66-3ee7-4913-90e7-8228637de454",
+      "eventId": "c66fdb66-3ee7-4913-90e7-8228637de454",
+      "status": "processing",
+      "attempt": 2,
+      "processCount": 0,
+      "imported": 0,
+      "duplicates": 0,
+      "workerId": "stale-W2",
+      "published": true,
+      "claimTokenChanged": true
+    },
+    {
+      "time": "2026-11-27T22:32:53.181468+00:00",
       "phase": "worker",
       "msg": "completed",
-      "job_id": "85417e91-3c5e-46a2-a960-f57e41747466",
-      "event_id": "85417e91-3c5e-46a2-a960-f57e41747466",
+      "job_id": "c66fdb66-3ee7-4913-90e7-8228637de454",
+      "event_id": "c66fdb66-3ee7-4913-90e7-8228637de454",
       "worker_id": "stale-W2",
       "attempt": 2,
       "process_count": 1
     },
     {
-      "phase": "worker",
-      "msg": "claimed",
-      "job_id": "85417e91-3c5e-46a2-a960-f57e41747466",
-      "event_id": "85417e91-3c5e-46a2-a960-f57e41747466",
-      "worker_id": "stale-W1",
-      "attempt": 1
-    },
-    {
+      "time": "2026-11-27T22:32:53.215137+00:00",
       "phase": "worker",
       "msg": "stale_owner",
-      "job_id": "85417e91-3c5e-46a2-a960-f57e41747466",
-      "event_id": "85417e91-3c5e-46a2-a960-f57e41747466",
+      "job_id": "c66fdb66-3ee7-4913-90e7-8228637de454",
+      "event_id": "c66fdb66-3ee7-4913-90e7-8228637de454",
       "worker_id": "stale-W1",
       "attempt": 1
     },
     {
+      "time": "2026-11-27T22:32:53.244114+00:00",
+      "phase": "stale_write_rejected",
+      "jobId": "c66fdb66-3ee7-4913-90e7-8228637de454",
+      "revisionBefore": 4,
+      "revisionAfter": 4,
+      "workoutsBefore": 3,
+      "workoutsAfter": 3
+    },
+    {
+      "time": "2026-11-27T22:32:53.268634+00:00",
       "phase": "verified",
       "scenario": "stale",
       "workoutsBefore": 2,
       "workoutsAfter": 3,
-      "jobId": "85417e91-3c5e-46a2-a960-f57e41747466",
-      "eventId": "85417e91-3c5e-46a2-a960-f57e41747466",
+      "jobId": "c66fdb66-3ee7-4913-90e7-8228637de454",
+      "eventId": "c66fdb66-3ee7-4913-90e7-8228637de454",
       "status": "done",
       "attempt": 2,
       "processCount": 1,
@@ -279,15 +329,17 @@
       "published": true
     },
     {
+      "time": "2026-11-27T22:32:53.268734+00:00",
       "phase": "expected",
       "scenario": "outbox",
       "description": "Сбой до фиксации публикации откатывает выдачу. Повтор relay публикует одно событие."
     },
     {
+      "time": "2026-11-27T22:32:53.299220+00:00",
       "phase": "enqueued",
       "scenario": "outbox",
-      "jobId": "c40dfdfe-a60e-4379-b9f1-98b615fe7f24",
-      "eventId": "c40dfdfe-a60e-4379-b9f1-98b615fe7f24",
+      "jobId": "dbe0c1d1-71dd-49c6-b1c5-52dd7815486b",
+      "eventId": "dbe0c1d1-71dd-49c6-b1c5-52dd7815486b",
       "status": "pending",
       "attempt": 0,
       "processCount": 0,
@@ -296,10 +348,11 @@
       "published": false
     },
     {
+      "time": "2026-11-27T22:32:53.395973+00:00",
       "phase": "publish_rolled_back",
       "postgresError": "permission denied for table rhythm_import_outbox",
-      "jobId": "c40dfdfe-a60e-4379-b9f1-98b615fe7f24",
-      "eventId": "c40dfdfe-a60e-4379-b9f1-98b615fe7f24",
+      "jobId": "dbe0c1d1-71dd-49c6-b1c5-52dd7815486b",
+      "eventId": "dbe0c1d1-71dd-49c6-b1c5-52dd7815486b",
       "status": "pending",
       "attempt": 0,
       "processCount": 0,
@@ -308,16 +361,18 @@
       "published": false
     },
     {
+      "time": "2026-11-27T22:32:53.430293+00:00",
       "phase": "worker",
       "msg": "outbox_published",
-      "job_id": "c40dfdfe-a60e-4379-b9f1-98b615fe7f24",
-      "event_id": "c40dfdfe-a60e-4379-b9f1-98b615fe7f24",
+      "job_id": "dbe0c1d1-71dd-49c6-b1c5-52dd7815486b",
+      "event_id": "dbe0c1d1-71dd-49c6-b1c5-52dd7815486b",
       "worker_id": "outbox-relay"
     },
     {
+      "time": "2026-11-27T22:32:53.468084+00:00",
       "phase": "published",
-      "jobId": "c40dfdfe-a60e-4379-b9f1-98b615fe7f24",
-      "eventId": "c40dfdfe-a60e-4379-b9f1-98b615fe7f24",
+      "jobId": "dbe0c1d1-71dd-49c6-b1c5-52dd7815486b",
+      "eventId": "dbe0c1d1-71dd-49c6-b1c5-52dd7815486b",
       "status": "queued",
       "attempt": 0,
       "processCount": 0,
@@ -326,35 +381,297 @@
       "published": true
     },
     {
+      "time": "2026-11-27T22:32:53.594497+00:00",
       "phase": "worker",
       "msg": "claimed",
-      "job_id": "c40dfdfe-a60e-4379-b9f1-98b615fe7f24",
-      "event_id": "c40dfdfe-a60e-4379-b9f1-98b615fe7f24",
+      "job_id": "dbe0c1d1-71dd-49c6-b1c5-52dd7815486b",
+      "event_id": "dbe0c1d1-71dd-49c6-b1c5-52dd7815486b",
       "worker_id": "outbox-W1",
       "attempt": 1
     },
     {
+      "time": "2026-11-27T22:32:53.597173+00:00",
       "phase": "worker",
       "msg": "completed",
-      "job_id": "c40dfdfe-a60e-4379-b9f1-98b615fe7f24",
-      "event_id": "c40dfdfe-a60e-4379-b9f1-98b615fe7f24",
+      "job_id": "dbe0c1d1-71dd-49c6-b1c5-52dd7815486b",
+      "event_id": "dbe0c1d1-71dd-49c6-b1c5-52dd7815486b",
       "worker_id": "outbox-W1",
       "attempt": 1,
       "process_count": 1
     },
     {
+      "time": "2026-11-27T22:32:53.633056+00:00",
       "phase": "verified",
       "scenario": "outbox",
       "workoutsBefore": 3,
       "workoutsAfter": 4,
-      "jobId": "c40dfdfe-a60e-4379-b9f1-98b615fe7f24",
-      "eventId": "c40dfdfe-a60e-4379-b9f1-98b615fe7f24",
+      "jobId": "dbe0c1d1-71dd-49c6-b1c5-52dd7815486b",
+      "eventId": "dbe0c1d1-71dd-49c6-b1c5-52dd7815486b",
       "status": "done",
       "attempt": 1,
       "processCount": 1,
       "imported": 1,
       "duplicates": 0,
       "workerId": "outbox-W1",
+      "published": true
+    },
+    {
+      "time": "2026-11-27T22:32:53.633208+00:00",
+      "phase": "expected",
+      "scenario": "exhausted",
+      "description": "После пяти сорванных попыток задание завершается ошибкой; файл очищен, дневник сохранён."
+    },
+    {
+      "time": "2026-11-27T22:32:53.664920+00:00",
+      "phase": "enqueued",
+      "scenario": "exhausted",
+      "jobId": "dbd79cf5-6a72-4207-872f-d93ea2964e69",
+      "eventId": "dbd79cf5-6a72-4207-872f-d93ea2964e69",
+      "status": "pending",
+      "attempt": 0,
+      "processCount": 0,
+      "imported": 0,
+      "duplicates": 0,
+      "published": false
+    },
+    {
+      "time": "2026-11-27T22:32:53.700956+00:00",
+      "phase": "worker",
+      "msg": "outbox_published",
+      "job_id": "dbd79cf5-6a72-4207-872f-d93ea2964e69",
+      "event_id": "dbd79cf5-6a72-4207-872f-d93ea2964e69",
+      "worker_id": "exhausted-relay"
+    },
+    {
+      "time": "2026-11-27T22:32:53.737739+00:00",
+      "phase": "published",
+      "jobId": "dbd79cf5-6a72-4207-872f-d93ea2964e69",
+      "eventId": "dbd79cf5-6a72-4207-872f-d93ea2964e69",
+      "status": "queued",
+      "attempt": 0,
+      "processCount": 0,
+      "imported": 0,
+      "duplicates": 0,
+      "published": true
+    },
+    {
+      "time": "2026-11-27T22:32:53.771055+00:00",
+      "phase": "worker",
+      "msg": "claimed",
+      "job_id": "dbd79cf5-6a72-4207-872f-d93ea2964e69",
+      "event_id": "dbd79cf5-6a72-4207-872f-d93ea2964e69",
+      "worker_id": "exhausted-W1",
+      "attempt": 1
+    },
+    {
+      "time": "2026-11-27T22:32:53.771170+00:00",
+      "phase": "worker",
+      "msg": "crash_after_claim",
+      "job_id": "dbd79cf5-6a72-4207-872f-d93ea2964e69",
+      "event_id": "dbd79cf5-6a72-4207-872f-d93ea2964e69",
+      "worker_id": "exhausted-W1",
+      "attempt": 1
+    },
+    {
+      "time": "2026-11-27T22:32:53.929157+00:00",
+      "phase": "worker",
+      "msg": "claimed",
+      "job_id": "dbd79cf5-6a72-4207-872f-d93ea2964e69",
+      "event_id": "dbd79cf5-6a72-4207-872f-d93ea2964e69",
+      "worker_id": "exhausted-W2",
+      "attempt": 2
+    },
+    {
+      "time": "2026-11-27T22:32:53.929174+00:00",
+      "phase": "worker",
+      "msg": "crash_after_claim",
+      "job_id": "dbd79cf5-6a72-4207-872f-d93ea2964e69",
+      "event_id": "dbd79cf5-6a72-4207-872f-d93ea2964e69",
+      "worker_id": "exhausted-W2",
+      "attempt": 2
+    },
+    {
+      "time": "2026-11-27T22:32:54.103744+00:00",
+      "phase": "worker",
+      "msg": "claimed",
+      "job_id": "dbd79cf5-6a72-4207-872f-d93ea2964e69",
+      "event_id": "dbd79cf5-6a72-4207-872f-d93ea2964e69",
+      "worker_id": "exhausted-W3",
+      "attempt": 3
+    },
+    {
+      "time": "2026-11-27T22:32:54.103777+00:00",
+      "phase": "worker",
+      "msg": "crash_after_claim",
+      "job_id": "dbd79cf5-6a72-4207-872f-d93ea2964e69",
+      "event_id": "dbd79cf5-6a72-4207-872f-d93ea2964e69",
+      "worker_id": "exhausted-W3",
+      "attempt": 3
+    },
+    {
+      "time": "2026-11-27T22:32:54.275874+00:00",
+      "phase": "worker",
+      "msg": "claimed",
+      "job_id": "dbd79cf5-6a72-4207-872f-d93ea2964e69",
+      "event_id": "dbd79cf5-6a72-4207-872f-d93ea2964e69",
+      "worker_id": "exhausted-W4",
+      "attempt": 4
+    },
+    {
+      "time": "2026-11-27T22:32:54.275902+00:00",
+      "phase": "worker",
+      "msg": "crash_after_claim",
+      "job_id": "dbd79cf5-6a72-4207-872f-d93ea2964e69",
+      "event_id": "dbd79cf5-6a72-4207-872f-d93ea2964e69",
+      "worker_id": "exhausted-W4",
+      "attempt": 4
+    },
+    {
+      "time": "2026-11-27T22:32:54.465704+00:00",
+      "phase": "worker",
+      "msg": "claimed",
+      "job_id": "dbd79cf5-6a72-4207-872f-d93ea2964e69",
+      "event_id": "dbd79cf5-6a72-4207-872f-d93ea2964e69",
+      "worker_id": "exhausted-W5",
+      "attempt": 5
+    },
+    {
+      "time": "2026-11-27T22:32:54.465721+00:00",
+      "phase": "worker",
+      "msg": "crash_after_claim",
+      "job_id": "dbd79cf5-6a72-4207-872f-d93ea2964e69",
+      "event_id": "dbd79cf5-6a72-4207-872f-d93ea2964e69",
+      "worker_id": "exhausted-W5",
+      "attempt": 5
+    },
+    {
+      "time": "2026-11-27T22:32:54.696485+00:00",
+      "phase": "verified",
+      "scenario": "exhausted",
+      "uploadCleared": true,
+      "revisionBefore": 5,
+      "revisionAfter": 5,
+      "workoutsBefore": 4,
+      "workoutsAfter": 4,
+      "jobId": "dbd79cf5-6a72-4207-872f-d93ea2964e69",
+      "eventId": "dbd79cf5-6a72-4207-872f-d93ea2964e69",
+      "status": "failed",
+      "attempt": 5,
+      "processCount": 0,
+      "imported": 0,
+      "duplicates": 0,
+      "workerId": "exhausted-W5",
+      "errorCode": "attempts_exhausted",
+      "published": true
+    },
+    {
+      "time": "2026-11-27T22:32:54.696678+00:00",
+      "phase": "expected",
+      "scenario": "relay_fault",
+      "description": "Relay не может опубликовать второе задание. Consumer того же процесса завершит первое."
+    },
+    {
+      "time": "2026-11-27T22:32:54.728822+00:00",
+      "phase": "enqueued",
+      "scenario": "relay_fault",
+      "jobId": "3a2844bf-44bb-4c16-a4cb-9e4eefb05377",
+      "eventId": "3a2844bf-44bb-4c16-a4cb-9e4eefb05377",
+      "status": "pending",
+      "attempt": 0,
+      "processCount": 0,
+      "imported": 0,
+      "duplicates": 0,
+      "published": false
+    },
+    {
+      "time": "2026-11-27T22:32:54.762862+00:00",
+      "phase": "worker",
+      "msg": "outbox_published",
+      "job_id": "3a2844bf-44bb-4c16-a4cb-9e4eefb05377",
+      "event_id": "3a2844bf-44bb-4c16-a4cb-9e4eefb05377",
+      "worker_id": "relay_fault-relay"
+    },
+    {
+      "time": "2026-11-27T22:32:54.798224+00:00",
+      "phase": "published",
+      "jobId": "3a2844bf-44bb-4c16-a4cb-9e4eefb05377",
+      "eventId": "3a2844bf-44bb-4c16-a4cb-9e4eefb05377",
+      "status": "queued",
+      "attempt": 0,
+      "processCount": 0,
+      "imported": 0,
+      "duplicates": 0,
+      "published": true
+    },
+    {
+      "time": "2026-11-27T22:32:54.860126+00:00",
+      "phase": "worker",
+      "msg": "claimed",
+      "job_id": "3a2844bf-44bb-4c16-a4cb-9e4eefb05377",
+      "event_id": "3a2844bf-44bb-4c16-a4cb-9e4eefb05377",
+      "worker_id": "restricted-daemon",
+      "attempt": 1
+    },
+    {
+      "time": "2026-11-27T22:32:54.862594+00:00",
+      "phase": "worker",
+      "msg": "completed",
+      "job_id": "3a2844bf-44bb-4c16-a4cb-9e4eefb05377",
+      "event_id": "3a2844bf-44bb-4c16-a4cb-9e4eefb05377",
+      "worker_id": "restricted-daemon",
+      "attempt": 1,
+      "process_count": 1
+    },
+    {
+      "time": "2026-11-27T22:32:54.952234+00:00",
+      "phase": "consumer_progress_during_relay_failure",
+      "completedJob": "3a2844bf-44bb-4c16-a4cb-9e4eefb05377",
+      "pendingJob": "f8bc97a8-c361-45a9-a9b1-5103f69f24cb",
+      "pendingStatus": "pending",
+      "processCount": 1
+    },
+    {
+      "time": "2026-11-27T22:32:54.984779+00:00",
+      "phase": "worker",
+      "msg": "outbox_published",
+      "job_id": "f8bc97a8-c361-45a9-a9b1-5103f69f24cb",
+      "event_id": "f8bc97a8-c361-45a9-a9b1-5103f69f24cb",
+      "worker_id": "recovered-daemon"
+    },
+    {
+      "time": "2026-11-27T22:32:54.985773+00:00",
+      "phase": "worker",
+      "msg": "claimed",
+      "job_id": "f8bc97a8-c361-45a9-a9b1-5103f69f24cb",
+      "event_id": "f8bc97a8-c361-45a9-a9b1-5103f69f24cb",
+      "worker_id": "recovered-daemon",
+      "attempt": 1
+    },
+    {
+      "time": "2026-11-27T22:32:54.987830+00:00",
+      "phase": "worker",
+      "msg": "completed",
+      "job_id": "f8bc97a8-c361-45a9-a9b1-5103f69f24cb",
+      "event_id": "f8bc97a8-c361-45a9-a9b1-5103f69f24cb",
+      "worker_id": "recovered-daemon",
+      "attempt": 1,
+      "process_count": 1
+    },
+    {
+      "time": "2026-11-27T22:32:55.025375+00:00",
+      "phase": "verified",
+      "scenario": "relay_fault",
+      "firstJob": "3a2844bf-44bb-4c16-a4cb-9e4eefb05377",
+      "workoutsBefore": 4,
+      "workoutsAfter": 6,
+      "jobId": "f8bc97a8-c361-45a9-a9b1-5103f69f24cb",
+      "eventId": "f8bc97a8-c361-45a9-a9b1-5103f69f24cb",
+      "status": "done",
+      "attempt": 1,
+      "processCount": 1,
+      "imported": 1,
+      "duplicates": 0,
+      "workerId": "recovered-daemon",
       "published": true
     }
   ]

@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise the real API, outbox relay and worker in an owned PostgreSQL 16 cluster."""
 import argparse
+from datetime import datetime, timezone
 import http.cookiejar
 import json
 import os
@@ -72,9 +73,11 @@ class Demonstration:
         self.binary = str(binary)
         self.sql_command = sql_command
         self.events = []
+        self.consumed = {}
 
-    def log(self, phase, **fields):
-        record = {'phase': phase, **fields}
+    def log(self, phase, *, at=None, **fields):
+        instant = datetime.fromisoformat(at.replace('Z', '+00:00')) if at else datetime.now(timezone.utc)
+        record = {'time': instant.astimezone(timezone.utc).isoformat(timespec='microseconds'), 'phase': phase, **fields}
         self.events.append(record)
         print(json.dumps(record, ensure_ascii=False), flush=True)
 
@@ -95,25 +98,133 @@ class Demonstration:
     def launch(self, label, *flags):
         return self.runner.start(label, [self.binary, '--once', '--worker-id=' + label, *flags])
 
+    def collect_worker(self, label):
+        text = (self.runner.evidence / (label + '.log')).read_text()
+        # The writer may be between writes; consume complete JSON lines only.
+        records = [json.loads(line) for line in text.split('\n')[:-1]]
+        for record in records[self.consumed.get(label, 0):]:
+            if record.get('job_id') or record.get('event_id'):
+                self.log('worker', at=record['time'], **{k: record[k] for k in (
+                    'msg', 'job_id', 'event_id', 'worker_id', 'attempt', 'process_count') if k in record})
+        self.consumed[label] = len(records)
+        return [record['msg'] for record in records]
+
     def finish(self, label, child, code=0):
         require(child.wait(timeout=25) == code, f'{label}: expected exit {code}; see {label}.log')
-        messages = []
-        for line in (self.runner.evidence / (label + '.log')).read_text().splitlines():
-            record = json.loads(line)
-            messages.append(record.get('msg'))
-            if record.get('job_id') or record.get('event_id'):
-                self.log('worker', **{k: record[k] for k in ('msg', 'job_id', 'event_id', 'worker_id',
-                                                             'attempt', 'process_count') if k in record})
-        return messages
+        return self.collect_worker(label)
 
     def once(self, label, *flags, code=0):
         return self.finish(label, self.launch(label, *flags), code)
+
+    def wait_expired(self, job_id):
+        query = f"SELECT lease_until <= clock_timestamp() FROM rhythm_workout_import_jobs WHERE job_id='{job_id}'"
+        wait_for(lambda: self.sql(query), lambda expired: expired == 't', 'Lease never expired')
+
+    def paused_claim(self, label, job_id, lease, attempt):
+        child = self.launch(label, '--role=worker', '--wait-after-claim', '--lease=' + lease)
+        wait_for(lambda: self.collect_worker(label), lambda messages: 'claimed' in messages, f'{label} never claimed')
+        job = self.snapshot(job_id)
+        require((job['status'], job.get('workerId'), job['attempt'], job['processCount']) ==
+                ('processing', label, attempt, 0), f'Unexpected claim: {job}')
+        # Compare fingerprints only within this run. The private token never enters the evidence.
+        token = self.sql(f"SELECT md5(claim_token::text) FROM rhythm_workout_import_jobs WHERE job_id='{job_id}'")
+        require(len(token) == 32, 'Missing claim token')
+        return child, job, token
+
+    def reclaim(self, scenario, job_id):
+        first_label, second_label = scenario + '-W1', scenario + '-W2'
+        first, claim, first_token = self.paused_claim(first_label, job_id, '1500ms', 1)
+        self.log('first_claim', **claim)
+        if scenario == 'crash':
+            first.kill()
+            self.finish(first_label, first, -signal.SIGKILL)
+            self.log('worker_killed', workerId=first_label, jobId=job_id, signal='SIGKILL')
+        self.wait_expired(job_id)
+        second, claim, second_token = self.paused_claim(second_label, job_id, '30s', 2)
+        require(first_token != second_token, 'Claim token was not rotated')
+        self.log('reclaimed', **claim, claimTokenChanged=True)
+        second.send_signal(signal.SIGUSR1)
+        self.finish(second_label, second)
+        if scenario == 'stale':
+            done = self.snapshot(job_id)
+            before = self.diary.get('/api/state')
+            require(done['status'] == 'done' and done['workerId'] == second_label, 'New owner did not commit')
+            first.send_signal(signal.SIGUSR1)
+            require('stale_owner' in self.finish(first_label, first, 3), 'Former owner did not receive stale_owner')
+            require(self.snapshot(job_id) == done, 'Stale completion changed the receipt')
+            after = self.diary.get('/api/state')
+            require((before['revision'], before['workouts']) == (after['revision'], after['workouts']),
+                    'Former owner changed the diary')
+            self.log('stale_write_rejected', jobId=job_id, revisionBefore=before['revision'],
+                     revisionAfter=after['revision'], workoutsBefore=len(before['workouts']),
+                     workoutsAfter=len(after['workouts']))
+
+    def exhaust(self, job_id, before):
+        for attempt in range(1, 6):
+            label = f'exhausted-W{attempt}'
+            self.once(label, '--role=worker', '--lease=100ms', '--crash-after-claim', code=75)
+            claim = self.snapshot(job_id)
+            require(claim['status'] == 'processing' and claim['attempt'] == attempt and claim['processCount'] == 0,
+                    'Unexpected attempt count')
+            self.wait_expired(job_id)
+        self.once('exhausted-final-poll', '--role=worker')
+        failed = self.snapshot(job_id)
+        after = self.diary.get('/api/state')
+        require((failed['status'], failed.get('errorCode'), failed['attempt'], failed['processCount']) ==
+                ('failed', 'attempts_exhausted', 5, 0), f'Expected terminal failure: {failed}')
+        cleared = self.sql(f"SELECT content IS NULL AND claim_token IS NULL AND lease_until IS NULL "
+                           f"FROM rhythm_workout_import_jobs WHERE job_id='{job_id}'")
+        require(cleared == 't' and (before['revision'], before['workouts']) == (after['revision'], after['workouts']),
+                'Failed job left data or changed the diary')
+        self.log('verified', scenario='exhausted', uploadCleared=True, revisionBefore=before['revision'],
+                 revisionAfter=after['revision'], workoutsBefore=len(before['workouts']),
+                 workoutsAfter=len(after['workouts']), **failed)
+
+    def restricted_relay(self, role):
+        self.sql(f'CREATE ROLE {role} LOGIN; GRANT USAGE ON SCHEMA public TO {role}; '
+                 f'GRANT SELECT ON ALL TABLES IN SCHEMA public TO {role}; '
+                 f'GRANT UPDATE ON rhythm_workout_import_jobs, rhythm_diaries TO {role}')
+        base_dsn, _, query = self.runner.env['DATABASE_URL'].partition('?')
+        params = dict(urllib.parse.parse_qsl(query), user=role)
+        return dict(self.runner.env, DATABASE_URL=base_dsn + '?' + urllib.parse.urlencode(params))
+
+    def prove_independent_roles(self, published_job, before):
+        # Two real imports, one already published and one waiting for the restricted relay.
+        pending_job = self.diary.enqueue('relay-fault-pending')
+        require(published_job != pending_job, 'Independent inputs must have different job IDs')
+        label = 'restricted-daemon'
+        daemon = self.runner.start(label, [self.binary, '--role=both', '--worker-id=' + label, '--poll=50ms'],
+                                   env=self.restricted_relay('quest8_independent_fault'))
+        try:
+            wait_for(lambda: self.collect_worker(label), lambda messages: 'queue_retry' in messages,
+                     'Relay did not encounter the injected failure')
+            wait_for(lambda: self.snapshot(published_job), lambda j: j['status'] == 'done',
+                     'Relay failure blocked the consumer')
+            done, pending = self.snapshot(published_job), self.snapshot(pending_job)
+            require((done['workerId'], done['imported'], done['processCount']) == (label, 1, 1),
+                    'Previously queued job was not committed exactly once')
+            require(pending['status'] == 'pending' and not pending['published'] and pending['attempt'] == 0,
+                    'Restricted relay should not have published the second job')
+        finally:
+            daemon.terminate()
+            self.finish(label, daemon)
+        self.log('consumer_progress_during_relay_failure', completedJob=done['jobId'], pendingJob=pending['jobId'],
+                 pendingStatus=pending['status'], processCount=done['processCount'])
+        self.once('recovered-daemon', '--role=both')
+        repaired = self.snapshot(pending_job)
+        require(repaired['status'] == 'done' and repaired['processCount'] == 1, 'Second import failed to recover')
+        after = self.diary.get('/api/state')
+        require(len(after['workouts']) == len(before['workouts']) + 2, 'Wrong total after recovery of both imports')
+        self.log('verified', scenario='relay_fault', firstJob=published_job, workoutsBefore=len(before['workouts']),
+                 workoutsAfter=len(after['workouts']), **repaired)
 
     def exercise(self, scenario):
         expected = {
             'normal': 'Событие и файл переживают остановленный relay. После публикации воркер применяет импорт один раз.',
             'crash': 'После падения W1 истекает lease. W2 завершает то же задание со второй попытки.',
             'stale': 'После истечения lease W2 сохраняет результат. Запоздавший W1 получает stale_owner.',
+            'relay_fault': 'Relay не может опубликовать второе задание. Consumer того же процесса завершит первое.',
+            'exhausted': 'После пяти сорванных попыток задание завершается ошибкой; файл очищен, дневник сохранён.',
             'outbox': 'Сбой до фиксации публикации откатывает выдачу. Повтор relay публикует одно событие.',
         }
         self.log('expected', scenario=scenario, description=expected[scenario])
@@ -125,16 +236,9 @@ class Demonstration:
         if scenario == 'outbox':
             # The fixture role may promote the job, but its UPDATE of the outbox is denied.
             # Grants don't alter the schema fingerprint checked by every new worker process.
-            role = 'quest8_relay_fault'
-            self.sql(f'CREATE ROLE {role} LOGIN; GRANT USAGE ON SCHEMA public TO {role}; '
-                     f'GRANT SELECT ON ALL TABLES IN SCHEMA public TO {role}; '
-                     f'GRANT UPDATE ON rhythm_workout_import_jobs TO {role}')
-            base_dsn, _, query = self.runner.env['DATABASE_URL'].partition('?')
-            params = dict(urllib.parse.parse_qsl(query), user=role)
-            url = base_dsn + '?' + urllib.parse.urlencode(params)
             interrupted = self.runner.start('outbox-interrupted-relay',
                 [self.binary, '--once', '--role=relay', '--worker-id=outbox-interrupted-relay'],
-                env=dict(self.runner.env, DATABASE_URL=url))
+                env=self.restricted_relay('quest8_relay_fault'))
             require(interrupted.wait(timeout=15) == 1, 'Injected publish error must reach the caller')
             worker_log = (self.runner.evidence / 'outbox-interrupted-relay.log').read_text()
             require('"msg":"worker_started"' in worker_log, 'Relay failed before polling the outbox')
@@ -153,33 +257,17 @@ class Demonstration:
             require(self.snapshot(job_id) == queued, 'Repeated relay changed the job')
             require(self.sql(f"SELECT count(*) FROM rhythm_import_outbox WHERE job_id='{job_id}'") == '1',
                     'Event duplication')
-        first = None
-        token_query = f"SELECT md5(claim_token::text) FROM rhythm_workout_import_jobs WHERE job_id='{job_id}'"
-        worker = scenario + '-W2' if scenario in ('crash', 'stale') else scenario + '-W1'
+        if scenario == 'relay_fault':
+            self.prove_independent_roles(job_id, before)
+            return
+        if scenario == 'exhausted':
+            self.exhaust(job_id, before)
+            return
         if scenario in ('crash', 'stale'):
-            first_label = scenario + '-W1'
-            hook = '--crash-after-claim' if scenario == 'crash' else '--delay-after-claim=7s'
-            first = self.launch(first_label, '--role=worker', '--lease=1500ms', hook)
-            if scenario == 'crash':
-                self.finish(first_label, first, 75)
-            wait_for(lambda: self.snapshot(job_id), lambda j: j['status'] == 'processing', 'First worker never claimed')
-            processing = self.snapshot(job_id)
-            require(processing['attempt'] == 1 and processing['processCount'] == 0, 'First attempt already applied')
-            first_token = self.sql(token_query)
-            require(len(first_token) == 32, 'First claim has no token')
-            self.log('first_claim', **processing)
-            wait_for(lambda: self.sql(f"SELECT lease_until <= clock_timestamp() FROM rhythm_workout_import_jobs WHERE job_id='{job_id}'"),
-                     lambda expired: expired == 't', 'Lease never expired')
-            second = self.launch(worker, '--role=worker', '--delay-after-claim=750ms')
-            wait_for(lambda: self.snapshot(job_id), lambda j: j.get('workerId') == worker and j['status'] == 'processing',
-                     'Second worker never reclaimed the job')
-            next_token = self.sql(token_query)
-            require(len(next_token) == 32 and first_token != next_token, 'Claim token was not rotated')
-            self.log('reclaimed', jobId=job_id, attempt=2, workerId=worker, claimTokenChanged=True)
-            self.finish(worker, second)
-            if scenario == 'stale':
-                require(first.poll() is None, 'Former worker must attempt completion after the new owner')
+            self.reclaim(scenario, job_id)
+            worker = scenario + '-W2'
         else:
+            worker = scenario + '-W1'
             self.once(worker, '--role=worker')
         done = self.snapshot(job_id)
         require((done['status'], done['attempt'], done['processCount'], done['imported']) ==
@@ -187,13 +275,6 @@ class Demonstration:
         require(done.get('workerId') == worker, 'Wrong final owner')
         after = self.diary.get('/api/state')
         require(len(after['workouts']) == len(before['workouts']) + 1, 'Wrong number of saved workouts')
-        if scenario == 'stale':
-            messages = self.finish('stale-W1', first, 3)
-            require('stale_owner' in messages, 'Former owner did not receive stale_owner')
-            require(self.snapshot(job_id) == done, 'Stale completion changed the job')
-            final = self.diary.get('/api/state')
-            require((final['revision'], final['workouts']) == (after['revision'], after['workouts']),
-                    'Stale completion changed the diary')
         self.log('verified', scenario=scenario, workoutsBefore=len(before['workouts']),
                  workoutsAfter=len(after['workouts']), **done)
 
@@ -230,10 +311,10 @@ def run(args, evidence, fixture):
             wait_ready(server, base)
             demo = Demonstration(base, runner, fixture / 'worker',
                                  [str(pg / 'psql'), '-XAt', '-v', 'ON_ERROR_STOP=1', '-h', str(fixture), '-U', 'quest8', '-d', db])
-            scenarios = ('normal', 'crash', 'stale', 'outbox') if args.scenario == 'all' else (args.scenario,)
+            scenarios = ('normal', 'crash', 'stale', 'outbox', 'exhausted', 'relay_fault') if args.scenario == 'all' else (args.scenario,)
             for scenario in scenarios:
                 demo.exercise(scenario)
-            return {'passed': True, 'scenarios': scenarios, 'events': demo.events}
+            return {'passed': True, 'scenarios': scenarios, 'events': sorted(demo.events, key=lambda event: event['time'])}
         finally:
             for child in reversed(runner.children):
                 stop_process(child)
@@ -243,7 +324,7 @@ def run(args, evidence, fixture):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--scenario', choices=('all', 'normal', 'crash', 'stale', 'outbox'), default='all')
+    parser.add_argument('--scenario', choices=('all', 'normal', 'crash', 'stale', 'outbox', 'exhausted', 'relay_fault'), default='all')
     parser.add_argument('--pg-bin', help='Directory with PostgreSQL 16 binaries')
     parser.add_argument('--evidence-dir', type=Path, help='New directory for raw synthetic logs and result.json')
     args = parser.parse_args()

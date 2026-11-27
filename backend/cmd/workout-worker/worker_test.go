@@ -6,7 +6,10 @@ import (
 	"errors"
 	"io"
 	"log/slog"
+	"os"
 	"strings"
+	"sync"
+	"syscall"
 	"testing"
 	"time"
 
@@ -150,6 +153,8 @@ func TestOptionsRejectUnboundedOrUnsafeModes(t *testing.T) {
 		{"--role=x"}, {"--lease=0"}, {"--poll=0"}, {"--delay-after-claim=-1s"}, {"--delay-after-claim=1s"},
 		{"--once", "--role=relay", "--crash-after-claim"}, {"--once", "--delay-after-claim=1s", "--crash-after-claim"},
 		{"--worker-id=bad id"}, {"extra"},
+		{"--wait-after-claim"}, {"--once", "--role=relay", "--wait-after-claim"},
+		{"--once", "--wait-after-claim", "--crash-after-claim"}, {"--once", "--wait-after-claim", "--delay-after-claim=1s"},
 	} {
 		if _, err := parseOptions(args, io.Discard); err == nil {
 			t.Errorf("accepted %v", args)
@@ -158,5 +163,175 @@ func TestOptionsRejectUnboundedOrUnsafeModes(t *testing.T) {
 	a, err := parseOptions(nil, io.Discard)
 	if err != nil || a.workerID == "" || a.role != "both" {
 		t.Fatalf("bad defaults: %+v, %v", a, err)
+	}
+}
+
+type daemonQueue struct {
+	testQueue
+	relay func(context.Context) (string, error)
+	claim func(context.Context) (*importjobs.Claim, error)
+}
+
+func (q *daemonQueue) RelayImport(ctx context.Context) (string, error) { return q.relay(ctx) }
+func (q *daemonQueue) ClaimImport(ctx context.Context, _ string, _ time.Duration) (*importjobs.Claim, error) {
+	return q.claim(ctx)
+}
+
+func waitSignal(t *testing.T, signal <-chan struct{}) {
+	t.Helper()
+	select {
+	case <-signal:
+	case <-time.After(3 * time.Second):
+		t.Fatal("timed out waiting for worker lifecycle event")
+	}
+}
+
+func TestDaemonRolesProgressIndependently(t *testing.T) {
+	for _, failingRole := range []string{"relay", "worker"} {
+		t.Run(failingRole+" unavailable", func(t *testing.T) {
+			q := &daemonQueue{}
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
+			failingCall, processed := make(chan struct{}), make(chan struct{})
+			markFailed := sync.OnceFunc(func() { close(failingCall) })
+			unavailable := errors.New("storage temporarily unavailable")
+			first := true // accessed exclusively by the healthy role
+			hasWork := func(ctx context.Context) bool {
+				select {
+				case <-ctx.Done():
+					return false
+				case <-failingCall:
+				}
+				if first {
+					first = false
+					return true
+				}
+				// The healthy loop returns to poll only after publishing or processing.
+				close(processed)
+				<-ctx.Done()
+				return false
+			}
+			q.relay = func(ctx context.Context) (string, error) {
+				if failingRole == "relay" {
+					markFailed()
+					return "", unavailable
+				}
+				if hasWork(ctx) {
+					return "published", nil
+				}
+				return "", ctx.Err()
+			}
+			q.claim = func(ctx context.Context) (*importjobs.Claim, error) {
+				if failingRole == "worker" {
+					markFailed()
+					return nil, unavailable
+				}
+				if hasWork(ctx) {
+					return fixtureClaim(), nil
+				}
+				return nil, ctx.Err()
+			}
+			done := make(chan error, 1)
+			go func() {
+				done <- runLoop(ctx, q, options{role: "both", poll: time.Hour}, time.UTC, slog.New(slog.DiscardHandler))
+			}()
+			waitSignal(t, processed)
+			cancel()
+			select {
+			case err := <-done:
+				if !errors.Is(err, context.Canceled) {
+					t.Fatal(err)
+				}
+			case <-time.After(3 * time.Second):
+				t.Fatal("retry backoff or idle wait did not stop")
+			}
+			if failingRole == "relay" && (len(q.records) != 1 || q.records[0].Minutes != 27) {
+				t.Fatal("the previously queued import did not complete")
+			}
+		})
+	}
+}
+
+func TestDaemonWaitsForRelayOnShutdown(t *testing.T) {
+	relayStarted, releaseRelay := make(chan struct{}), make(chan struct{})
+	workerStarted, workerStopped := make(chan struct{}), make(chan struct{})
+	finishRelay := sync.OnceFunc(func() { close(releaseRelay) })
+	defer finishRelay()
+	q := &daemonQueue{
+		relay: func(ctx context.Context) (string, error) {
+			close(relayStarted)
+			<-ctx.Done()
+			<-releaseRelay
+			return "", ctx.Err()
+		},
+		claim: func(ctx context.Context) (*importjobs.Claim, error) {
+			close(workerStarted)
+			<-ctx.Done()
+			close(workerStopped)
+			return nil, ctx.Err()
+		},
+	}
+	ctx, cancel := context.WithCancel(t.Context())
+	defer cancel()
+	done := make(chan error, 1)
+	go func() {
+		done <- runLoop(ctx, q, options{role: "both", poll: time.Hour}, time.UTC, slog.New(slog.DiscardHandler))
+	}()
+	waitSignal(t, relayStarted)
+	waitSignal(t, workerStarted)
+	cancel()
+	waitSignal(t, workerStopped)
+	select {
+	case err := <-done:
+		t.Fatalf("daemon returned before its relay finished: %v", err)
+	case <-time.After(25 * time.Millisecond):
+	}
+	finishRelay()
+	select {
+	case err := <-done:
+		if !errors.Is(err, context.Canceled) {
+			t.Fatal(err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("daemon did not join its relay")
+	}
+}
+
+func TestWaitAfterClaim(t *testing.T) {
+	for _, action := range []string{"resume with SIGUSR1", "cancel before completion"} {
+		t.Run(action, func(t *testing.T) {
+			q := &testQueue{claim: fixtureClaim(), claimed: make(chan struct{})}
+			ctx, cancel := context.WithCancel(t.Context())
+			defer cancel()
+			done := make(chan error, 1)
+			go func() {
+				done <- runLoop(ctx, q, options{role: "worker", once: true, wait: true}, time.UTC, slog.New(slog.DiscardHandler))
+			}()
+			waitSignal(t, q.claimed)
+			select {
+			case err := <-done:
+				t.Fatalf("finished before release: %v", err)
+			default:
+			}
+			if action == "resume with SIGUSR1" {
+				if err := syscall.Kill(os.Getpid(), syscall.SIGUSR1); err != nil {
+					t.Fatal(err)
+				}
+			} else {
+				cancel()
+			}
+			select {
+			case err := <-done:
+				if action == "resume with SIGUSR1" {
+					if err != nil || len(q.records) != 1 {
+						t.Fatalf("resume: err=%v, applied=%d", err, len(q.records))
+					}
+				} else if !errors.Is(err, context.Canceled) || len(q.records) != 0 || q.failed != "" {
+					t.Fatalf("canceled claim should remain reclaimable: %v", err)
+				}
+			case <-time.After(3 * time.Second):
+				t.Fatal("worker remained paused")
+			}
+		})
 	}
 }

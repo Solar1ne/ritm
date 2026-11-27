@@ -22,7 +22,7 @@ import (
 
 type options struct {
 	role, workerID     string
-	once, crash        bool
+	once, crash, wait  bool
 	delay, lease, poll time.Duration
 }
 
@@ -36,6 +36,7 @@ func parseOptions(args []string, output io.Writer) (options, error) {
 	fs.DurationVar(&o.lease, "lease", 30*time.Second, "duration of each processing claim")
 	fs.BoolVar(&o.once, "once", false, "perform one iteration and exit (also exits on an empty queue)")
 	fs.BoolVar(&o.crash, "crash-after-claim", false, "exit with status 75 after a committed claim; requires --once")
+	fs.BoolVar(&o.wait, "wait-after-claim", false, "wait for SIGUSR1 after claiming; requires --once")
 	fs.DurationVar(&o.delay, "delay-after-claim", 0, "pause after claim before processing; requires --once")
 	if err := fs.Parse(args); err != nil {
 		return o, err
@@ -51,9 +52,9 @@ func parseOptions(args []string, output io.Writer) (options, error) {
 		return o, errors.New("--poll must be between 1ms and 1m")
 	case o.delay < 0:
 		return o, errors.New("--delay-after-claim cannot be negative")
-	case o.crash && o.delay > 0:
+	case (o.crash && (o.delay > 0 || o.wait)) || (o.wait && o.delay > 0):
 		return o, errors.New("use one failure mode at a time")
-	case (o.crash || o.delay > 0) && (!o.once || o.role == "relay"):
+	case (o.crash || o.wait || o.delay > 0) && (!o.once || o.role == "relay"):
 		return o, errors.New("failure simulation requires --once and a role that processes jobs")
 	}
 	if o.workerID == "" {

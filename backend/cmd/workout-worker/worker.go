@@ -5,6 +5,10 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"os"
+	"os/signal"
+	"sync"
+	"syscall"
 	"time"
 
 	"rhythm/internal/importjobs"
@@ -12,8 +16,9 @@ import (
 	"rhythm/internal/workoutimport"
 )
 
-// Each store call owns its transaction. The parser and optional demonstration
-// delay run after the claim has committed, with no database locks held.
+// Each store call owns its transaction. In combined daemon mode one relay
+// and one processing loop call this store concurrently. The parser and any
+// demonstration delay run after the claim has committed, without database locks.
 type queue interface {
 	RelayImport(context.Context) (string, error)
 	ClaimImport(context.Context, string, time.Duration) (*importjobs.Claim, error)
@@ -26,17 +31,37 @@ var errSimulatedCrash = errors.New("crash after claim")
 const databaseTimeout = 10 * time.Second
 
 func runLoop(ctx context.Context, q queue, o options, loc *time.Location, log *slog.Logger) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if o.once {
+		worked, err := iteration(ctx, q, o, loc, log)
+		if err == nil && !worked {
+			log.Info("queue_empty")
+		}
+		return err
+	}
+	var roles sync.WaitGroup
+	if o.role == "both" {
+		relay := o
+		relay.role = "relay"
+		roles.Go(func() { pollRole(ctx, q, relay, loc, log) })
+		o.role = "worker"
+	}
+	pollRole(ctx, q, o, loc, log)
+	roles.Wait()
+	return ctx.Err()
+}
+
+// Each long-running role owns its retry backoff. A failure or slow database
+// operation in one role cannot prevent the other from polling the queue.
+func pollRole(ctx context.Context, q queue, o options, loc *time.Location, log *slog.Logger) {
+	log = log.With("role", o.role)
 	backoff := time.Second
 	for ctx.Err() == nil {
 		worked, err := iteration(ctx, q, o, loc, log)
-		if o.once {
-			if err == nil && !worked {
-				log.Info("queue_empty")
-			}
-			return err
-		}
 		if ctx.Err() != nil {
-			return ctx.Err()
+			return
 		}
 		wait := o.poll
 		if err != nil && !errors.Is(err, importjobs.ErrStaleOwner) {
@@ -50,13 +75,20 @@ func runLoop(ctx context.Context, q queue, o options, loc *time.Location, log *s
 			}
 		}
 		if err := sleep(ctx, wait); err != nil {
-			return err
+			return
 		}
 	}
-	return ctx.Err()
 }
 
 func iteration(ctx context.Context, q queue, o options, loc *time.Location, log *slog.Logger) (bool, error) {
+	// Subscribe before claiming. A controller that observes the committed row
+	// can send SIGUSR1 even before this process gets to its wait.
+	var resume chan os.Signal
+	if o.wait {
+		resume = make(chan os.Signal, 1)
+		signal.Notify(resume, syscall.SIGUSR1)
+		defer signal.Stop(resume)
+	}
 	relayed := false
 	if o.role != "worker" {
 		op, cancel := context.WithTimeout(ctx, databaseTimeout)
@@ -84,6 +116,13 @@ func iteration(ctx context.Context, q queue, o options, loc *time.Location, log 
 	if o.crash {
 		log.Warn("crash_after_claim")
 		return true, errSimulatedCrash
+	}
+	if resume != nil {
+		select {
+		case <-ctx.Done():
+			return true, ctx.Err()
+		case <-resume:
+		}
 	}
 	if o.delay > 0 {
 		if err := sleep(ctx, o.delay); err != nil {

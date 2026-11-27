@@ -20,6 +20,8 @@ import (
 const receiptColumns = `j.job_id::text,j.status,j.attempt,j.process_count,j.imported,j.duplicates,
 COALESCE(j.error_code,''),COALESCE(j.worker_id,'')`
 
+const maxImportAttempts = 5
+
 var (
 	requestIDPattern = regexp.MustCompile(`^[a-zA-Z0-9._:-]{1,80}$`)
 	workerIDPattern  = regexp.MustCompile(`^[a-zA-Z0-9_-]{1,64}$`)
@@ -124,7 +126,8 @@ func (s *Store) RecentImports(ctx context.Context, principal string) ([]importjo
 		return nil, accounts.ErrUnauthorized
 	}
 	rows, err := s.pool.Query(ctx, "SELECT "+receiptColumns+` FROM rhythm_workout_import_jobs j
-		JOIN rhythm_diaries d USING(diary_key) WHERE d.owner=$1 ORDER BY j.created_at DESC,j.job_id DESC LIMIT 20`, principal)
+		JOIN rhythm_diaries d USING(diary_key) WHERE d.owner=$1
+		ORDER BY j.finished_at DESC NULLS FIRST, j.created_at DESC, j.job_id DESC LIMIT 20`, principal)
 	if err != nil {
 		return nil, dbError(err)
 	}
@@ -166,21 +169,31 @@ func (s *Store) RelayImport(ctx context.Context) (string, error) {
 	return eventID, nil
 }
 
-// ClaimImport is one autocommit statement. Parsing starts only after the claim commits.
+// ClaimImport retires expired last attempts and claims available work in one
+// short statement. The disjoint predicates prevent both updates touching one job.
+// A live last attempt remains entitled to complete.
 func (s *Store) ClaimImport(ctx context.Context, worker string, lease time.Duration) (*importjobs.Claim, error) {
 	if !workerIDPattern.MatchString(worker) || lease < time.Millisecond || lease > 24*time.Hour {
 		return nil, errors.New("invalid worker name or lease")
 	}
 	var claim importjobs.Claim
 	var content []byte
-	row := s.pool.QueryRow(ctx, `WITH candidate AS (
+	row := s.pool.QueryRow(ctx, `WITH exhausted AS (
+		SELECT job_id FROM rhythm_workout_import_jobs
+		WHERE status='processing' AND attempt >= $3 AND lease_until <= clock_timestamp()
+		ORDER BY created_at,job_id LIMIT 1 FOR UPDATE SKIP LOCKED),
+		retired AS (
+		UPDATE rhythm_workout_import_jobs j SET status='failed',error_code='attempts_exhausted',
+		content=NULL,claim_token=NULL,lease_until=NULL,finished_at=clock_timestamp()
+		FROM exhausted e WHERE j.job_id=e.job_id),
+		candidate AS (
 		SELECT job_id FROM rhythm_workout_import_jobs WHERE status='queued'
-		OR (status='processing' AND lease_until <= clock_timestamp())
+		OR (status='processing' AND attempt < $3 AND lease_until <= clock_timestamp())
 		ORDER BY created_at,job_id LIMIT 1 FOR UPDATE SKIP LOCKED)
 		UPDATE rhythm_workout_import_jobs j SET status='processing',attempt=attempt+1,
 		worker_id=$1,claim_token=gen_random_uuid(),lease_until=clock_timestamp()+($2::bigint * interval '1 millisecond')
 		FROM candidate c WHERE j.job_id=c.job_id
-		RETURNING `+receiptColumns+",j.claim_token::text,j.format,j.content,j.complete_planned", worker, lease.Milliseconds())
+		RETURNING `+receiptColumns+",j.claim_token::text,j.format,j.content,j.complete_planned", worker, lease.Milliseconds(), maxImportAttempts)
 	job, err := readReceipt(row, &claim.Token, &claim.Format, &content, &claim.CompletePlanned)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return nil, nil
