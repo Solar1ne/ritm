@@ -21,13 +21,13 @@ BROWSER_SUITES = (
     'server-day-check.mjs', 'consistency-check.mjs', 'v1-product-check.mjs',
     'exercises-check.mjs',
 )
-PLAYWRIGHT = '/Users/alexlepekhov/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright'
 
 
 SOURCE_DIRS = ('backend', 'database', 'frontend', 'scripts', 'deploy')
 SOURCE_FILES = ('go.work', 'go.work.sum', 'backend/go.mod', 'backend/go.sum',
                 'database/go.mod', 'frontend/go.mod', 'package.json', 'package-lock.json',
-                'Makefile', 'Dockerfile', 'compose.yaml', 'Caddyfile')
+                'Makefile', 'Dockerfile', 'compose.yaml', 'Caddyfile', 'eslint.config.js',
+                '.github/workflows/api-contract.yml', '.github/workflows/release.yml')
 SOURCE_SUFFIXES = {'.go', '.sql', '.js', '.mjs', '.json', '.html', '.css', '.svg',
                    '.ttf', '.woff', '.woff2', '.py', '.sh', '.service', '.timer',
                    '.template', '.png', '.ico', '.webmanifest', '.md', '.txt'}
@@ -147,7 +147,10 @@ class Runner:
 
 def available_port(port):
     with socket.socket() as probe:
+        # Match server sockets: a completed run can leave connections in TIME_WAIT.
+        probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         probe.bind(('127.0.0.1', port))
+        probe.listen(1)
 
 
 def wait_ready(child, url, timeout=30):
@@ -245,7 +248,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--pg-bin', help='PostgreSQL 16 binary directory')
     parser.add_argument('--pg-port', type=int, default=55440)
-    parser.add_argument('--playwright-module', default=os.environ.get('PLAYWRIGHT_MODULE', PLAYWRIGHT))
+    parser.add_argument('--playwright-module', default=os.environ.get('PLAYWRIGHT_MODULE', 'playwright'))
     parser.add_argument('--evidence-dir', type=Path, help='New directory; defaults to a unique /tmp directory')
     args = parser.parse_args()
     if args.evidence_dir:

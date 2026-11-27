@@ -1,0 +1,40 @@
+name: Release Linux amd64
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.event.deleted == false
+    uses: ./.github/workflows/api-contract.yml
+
+  publish:
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          artifact-ids: ${{ needs.verify.outputs.artifact-id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/assets
+      - name: Verify tag and publish assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TESTED_COMMIT: ${{ needs.verify.outputs.commit }}
+        run: |
+          python3 scripts/publish_release.py --tag "$GITHUB_REF_NAME" --commit "$TESTED_COMMIT" \
+            --repo "$GITHUB_REPOSITORY" --assets "$RUNNER_TEMP/assets"

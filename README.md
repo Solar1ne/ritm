@@ -86,13 +86,27 @@ docker compose logs --tail=40 migrate app
 | `make db-migrate` | Применяет ожидающие миграции Goose через `scripts/dev.py migrate`. |
 | `make db-create NAME=add_example_index` | Создаёт шаблон SQL-миграции в `database/migrations/` с временным префиксом UTC. |
 | `make test` | Запускает Go-тесты с `-race` и тесты фронтенда. Для интеграционных тестов PostgreSQL задайте `RHYTHM_TEST_DATABASE_URL` отдельной тестовой БД. |
-| `make check` | Запускает `go vet` и проверку синтаксиса фронтенда. |
+| `make lint` | Запускает gofmt, go vet, Staticcheck, ESLint и actionlint. Перед первым запуском установите зависимости через `npm ci --ignore-scripts`. |
+| `make check` | Выполняет линтеры и проверку синтаксиса статических JS-файлов. |
 | `make rat` | Запускает сценарии проверки правил адаптации. |
 | `make quest-7-check` | На временной PostgreSQL проверяет миграцию, восстановление и очистку копий. |
 | `make qa-release` | Запускает полный набор проверок релиза, включая тесты на временной PostgreSQL и браузерные сценарии. |
 | `make release OUTPUT=/tmp/rhythm-release-new` | Собирает пакет Linux amd64 в новый каталог. |
 
 [Makefile](Makefile) · [Квест 7](quest_7.md) · [Сборка и проверка релиза](docs/release-operations.md).
+
+## CI/CD
+
+Для локальной проверки используйте Go 1.25 и Node.js 24. Версии инструментов закреплены в lock-файле, Makefile и скрипте Go-линта.
+
+```sh
+npm ci --ignore-scripts
+make lint
+go -C backend mod download
+make qa-release
+```
+
+GitHub Actions проверяет изменения при push и pull request. На временной PostgreSQL выполняются Go-тесты с `-race`, браузерные тесты и отдельная сверка HTTP-ответов с OpenAPI. На одноразовой Ubuntu проверяется установка Linux-пакета. При публикации тега вида `v1.2.3` успешный CI передаёт проверенный архив и SHA-256 в GitHub Release. На настроенном VPS таймер systemd получает следующий релиз и запускает обновление с резервной копией и проверкой здоровья. [CI](.github/workflows/api-contract.yml) · [Выпуск](.github/workflows/release.yml) · [Настройка автодеплоя на VPS](docs/vps-cd.md).
 
 ## Что реализовано
 
@@ -179,7 +193,7 @@ PLAYWRIGHT_MODULE=/absolute/path/to/node_modules/playwright node scripts/ai-prod
 
 ## Telegram и размещение
 
-Пошагово: [Telegram Mini App](docs/telegram.md) и [runtime бота](docs/telegram-product.md). Публичный web-сервер был развёрнут 17.10.2026: [исторический отчёт VPS](docs/vps-deployment.md). Новые изменения этого этапа туда не опубликованы: владелец отложил предоставление SSH-доступа. [Пакет и порядок обновления](docs/release-v1-deployment.md). Альтернативный запуск: [Dockerfile](Dockerfile), [compose.yaml](compose.yaml), [Caddyfile](Caddyfile), [.env.example](.env.example).
+Пошагово: [Telegram Mini App](docs/telegram.md) и [runtime бота](docs/telegram-product.md). Публичный web-сервер был развёрнут 17.10.2026: [исторический отчёт VPS](docs/vps-deployment.md). Старый VPS отключён. Для нового сервера подготовлена [инструкция по подключению к GitHub Releases](docs/vps-cd.md). [Пакет и порядок обновления](docs/release-v1-deployment.md). Альтернативный запуск: [Dockerfile](Dockerfile), [compose.yaml](compose.yaml), [Caddyfile](Caddyfile), [.env.example](.env.example).
 
 ## Материалы для защиты
 

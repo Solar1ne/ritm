@@ -58,7 +58,7 @@ try {
   let restored = await mutate(target, '/api/restore', await snapshot(target), { backup });
   restored = await mutate(target, '/api/import', restored, { format: 'csv', content: `id,date,kind,minutes\ncalendar-linked,${previous},walking,20\ncalendar-other,${addDays(previous, 1)},walking,25\n`, completePlanned: false });
   // Changing future defaults must not invent historical 90-minute completions.
-  restored = await mutate(target, '/api/profile', restored, { profile: { ...restored.profile, minutes: 90 } });
+  await mutate(target, '/api/profile', restored, { profile: { ...restored.profile, minutes: 90 } });
   const before = await snapshot(target);
   page.on('request', request => {
     if (new URL(request.url()).origin === base && !['GET', 'HEAD'].includes(request.method())) writes.push({ method: request.method(), url: request.url() });

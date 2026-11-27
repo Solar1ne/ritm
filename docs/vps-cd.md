@@ -1,0 +1,115 @@
+# Выпуск и обновление «Ритма» на VPS
+
+Push в ветку запускает четыре проверки в GitHub Actions. Для выпуска команда ставит тег вида `v1.2.3` на выбранный коммит. GitHub повторяет проверки, репетирует установку и откат на Ubuntu 24.04 и публикует **тот самый архив**, который прошёл репетицию. На подключённом VPS таймер systemd получает новую версию по исходящему HTTPS. Для работы канала достаточно доступа на чтение к публичным GitHub Releases. [CI](../.github/workflows/api-contract.yml) · [Публикация](../.github/workflows/release.yml) · [Релизы](https://github.com/Solar1ne/ritm/releases).
+
+Предыдущий VPS отключён. Ниже описана процедура подключения нового сервера. Первая установка создаёт пустой экземпляр продукта. Если требуется перенести пользователей со старого, сначала восстановите выбранную копию в отдельной БД и проверьте данные по [политике резервирования](database-backups.md).
+
+## Первый запуск на чистом VPS
+
+Требуются Ubuntu 24.04 **amd64**, systemd, локальная PostgreSQL 16 и опубликованный стабильный релиз. До подключения по SSH сверьте отпечаток ключа через консоль провайдера. Команды ниже выполняет администратор на новом сервере. Для установки служебных программ используйте доверенную копию этой версии репозитория. Размещайте приватную конфигурацию только на сервере.
+
+1. Подготовьте отдельную роль, БД и каталоги. В этой конфигурации PostgreSQL проверяет системного пользователя через локальный Unix-сокет (peer).
+
+   ```bash
+   sudo apt-get update
+   sudo apt-get install -y postgresql-16 python3 curl jq ca-certificates
+   sudo systemctl enable --now postgresql@16-main.service
+   sudo useradd --system --user-group --home-dir /var/lib/rhythm --no-create-home --shell /usr/sbin/nologin rhythm
+   sudo -u postgres createuser --no-superuser --no-createdb --no-createrole rhythm
+   sudo -u postgres createdb --owner=rhythm rhythm
+   sudo install -d -m 0755 /opt/rhythm /opt/rhythm/releases
+   sudo install -d -m 0700 /etc/rhythm
+   sudo install -d -o rhythm -g rhythm -m 0700 /var/lib/rhythm
+   sudo install -d -o postgres -g postgres -m 0700 /var/backups/rhythm
+   sudo install -o root -g root -m 0600 /dev/null /etc/rhythm/app.env
+   sudoedit /etc/rhythm/app.env
+   ```
+
+   В `app.env` укажите конфигурацию ниже, подставив фактический публичный HTTPS-адрес. `TRUSTED_PROXY_CIDRS` предполагает локальный обратный прокси, который сам устанавливает `X-Real-IP`. Настройте на нём TLS для нового адреса и передачу запросов на `127.0.0.1:8080`. Для AI и Telegram добавьте действующие секреты соответствующих интеграций. [Пример переменных](../.env.example) · [Шаблон Nginx](../deploy/native/nginx.conf.template).
+
+   ```ini
+   DATABASE_URL=postgresql:///rhythm?host=/var/run/postgresql&sslmode=disable
+   ADDR=127.0.0.1:8080
+   PUBLIC_URL=https://ritm.example.org
+   TRUSTED_PROXY_CIDRS=127.0.0.1/32
+   TIME_ZONE=Europe/Moscow
+   ```
+
+2. Из корня проверенной копии репозитория установите инструменты администратора. Они обновляются вручную при изменении механизма деплоя. Устанавливаемый релиз содержит исполняемые файлы приложения, воркера, бота и Goose CLI проекта, а также файлы для эксплуатации.
+
+   ```bash
+   sudo install -o root -g root -m 0755 deploy/native/install-release.py /usr/local/sbin/rhythm-install-release
+   sudo install -o root -g root -m 0755 deploy/native/pull-release.py /usr/local/sbin/rhythm-pull-release
+   sudo install -o root -g root -m 0644 deploy/native/rhythm-update.{service,timer} /etc/systemd/system/
+   ```
+
+3. В Bash задайте `TAG` равным **уже опубликованному** тегу. Следующий блок сверяет SHA-256 с метаданными GitHub и размещает файлы в каталоге первого релиза. Установщик проверяет состав архива, контрольные суммы его содержимого и отсутствие ранее установленного приложения.
+
+   ```bash
+   (
+     set -euo pipefail
+     : "${TAG:?задайте TAG по странице GitHub Releases}"
+     name="ritm-$TAG-linux-amd64.tar.gz"
+     asset_dir=$(mktemp -d)
+     api="https://api.github.com/repos/Solar1ne/ritm/releases/tags/$TAG"
+     curl -fsSL --proto '=https' --proto-redir '=https' "$api" -o "$asset_dir/release.json"
+     asset=$(jq -ce --arg tag "$TAG" --arg name "$name" '
+       select(.tag_name == $tag and .draft == false and .prerelease == false)
+       | [.assets[] | select(.name == $name and .state == "uploaded")] | select(length == 1) | .[0]
+     ' "$asset_dir/release.json")
+     digest=$(jq -er '.digest | select(test("^sha256:[0-9a-f]{64}$")) | ltrimstr("sha256:")' <<< "$asset")
+     curl -fL --proto '=https' --proto-redir '=https' "$(jq -er .browser_download_url <<< "$asset")" -o "$asset_dir/$name"
+     sudo install -d -m 0700 /var/lib/rhythm-update
+     sudo install -o root -g root -m 0600 "$asset_dir/$name" "/var/lib/rhythm-update/$name"
+     sudo /usr/local/sbin/rhythm-install-release --stage-initial --tag "$TAG" \
+       --archive "/var/lib/rhythm-update/$name" --sha256 "$digest"
+   )
+   ```
+
+4. Установите службы из проверенного релиза, выполните миграции, затем запустите API, воркер импорта и ежедневное резервирование. Перед открытием доступа убедитесь, что health возвращает `ok` и `postgresql`, свежий дамп создан и адрес снаружи отвечает по HTTPS. При первом запуске бота выполните [настройку Telegram](telegram-product.md).
+
+   ```bash
+   sudo install -m 0644 /opt/rhythm/current/deploy/rhythm{,-migrate,-workout-worker,-backup,-bot}.service /etc/systemd/system/
+   sudo install -m 0644 /opt/rhythm/current/deploy/rhythm-backup.timer /etc/systemd/system/
+   sudo systemctl daemon-reload
+   sudo systemctl start rhythm-migrate.service
+   sudo systemctl enable --now rhythm.service rhythm-workout-worker.service rhythm-backup.timer
+   curl -fsS http://127.0.0.1:8080/api/health | jq -e '.status == "ok" and .storage == "postgresql"'
+   sudo systemctl start rhythm-backup.service
+   sudo -u postgres ls -lt /var/backups/rhythm
+   ```
+
+## Включение автоматических обновлений
+
+После проверки первого запуска зарегистрируйте текущую версию. На уже работающем VPS сначала проверьте владельца и назначение `/opt/rhythm/current`, конфигурацию служб, рабочий бэкап и совместимость схемы. Если исторический каталог называется по дате, оператор задаёт нижнюю границу вручную по фактически установленной версии.
+
+```bash
+sudo /usr/local/sbin/rhythm-pull-release init --floor "$TAG"
+sudo systemctl start rhythm-update.service
+sudo systemctl enable --now rhythm-update.timer
+systemctl list-timers rhythm-update.timer
+journalctl -u rhythm-update.service -n 40 --no-pager
+```
+
+Таймер проверяет канал через две минуты после загрузки, затем каждые пять минут после завершения предыдущего запуска с дополнительной задержкой до 30 секунд. Подходит последний стабильный GitHub Release, опубликованный **после подключения** и с номером выше записанной версии. При нескольких выпусках между проверками сервер может сразу получить новейший. Миграции Goose должны поддерживать весь путь обновления. Доступ на создание релизов и тегов `v*` следует предоставить только ответственным за выпуск. [Таймер](../deploy/native/rhythm-update.timer) · [Выбор релиза и проверка SHA-256](../deploy/native/pull-release.py).
+
+## Что происходит при выпуске
+
+1. Ответственный выбирает следующий свободный тег `vX.Y.Z` и публикует его на проверенном коммите. В Actions проверьте четыре задания вызванного CI и результат `publish`. В Release появятся `ritm-vX.Y.Z-linux-amd64.tar.gz` и одноимённый файл `.sha256`.
+2. VPS проверяет SHA-256 обоих файлов по метаданным GitHub и сверяет архив с контрольной суммой из файла. Установщик проверяет 16 файлов по внутреннему манифесту, берёт блокировку и записывает журнал с текущей версией и состоянием служб.
+3. Установщик останавливает API, воркер и ранее работавшего бота. Служба бэкапа создаёт свежий дамп в `/var/backups/rhythm`. Установщик читает его через `pg_restore`, атомарно меняет символьную ссылку `current`, запускает Goose и службы. Во время этих операций возможен перерыв в обслуживании.
+4. Успех требует трёх последовательных проверок работающих процессов из нового каталога и ответа API с PostgreSQL. Повтор для уже активной версии проверяет её состояние. Результат установки фиксируется в системном журнале и приватном файле `/var/lib/rhythm-update/channel.json`. [Установщик](../deploy/native/install-release.py).
+
+## Если выпуск не запустился
+
+При ошибке установщик возвращает предыдущие бинарники и запускает прежние службы. После прерывания процесса следующий запуск сначала восстанавливает службы по журналу. Схема может уже содержать новые миграции, поэтому при выпуске требуется совместимость со старой версией приложения. Восстановление данных из бэкапа выполняют отдельно с учётом записей, поступивших после создания копии. По умолчанию дампы находятся на том же диске. Порядок внешнего копирования и проверочного восстановления описан в [политике бэкапов](database-backups.md).
+
+```bash
+readlink -f /opt/rhythm/current
+systemctl status rhythm rhythm-workout-worker rhythm-update --no-pager
+sudo journalctl -u rhythm-update -u rhythm-backup -u rhythm-migrate --since today
+curl -fsS http://127.0.0.1:8080/api/health
+sudo cat /var/lib/rhythm-update/channel.json
+```
+
+При записи `pending` или ручной смене `current` автоматическая установка приостанавливается. После проверки работающей версии, данных и журналов администратор выполняет `sudo /usr/local/sbin/rhythm-pull-release init --floor "$TAG" --reset` с подтверждённой нижней границей версии. Этот шаг открывает приём **будущих** публикаций. Для исправления сбойного выпуска команда выпускает новый тег.

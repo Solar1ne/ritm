@@ -1,13 +1,23 @@
-.PHONY: run test check rat qa-release release db-create db-migrate db-status quest-7-check quest-8-check worker api-contract-setup api-contract-lint api-contract-check
+.PHONY: run test check rat qa-release release db-create db-migrate db-status quest-7-check quest-8-check worker api-contract-setup api-contract-lint api-contract-check lint lint-go lint-js lint-actions
 export NAME
 run:
 	go run ./backend/cmd/server
 test:
 	go -C backend test -race ./...
 	npm test
-check:
-	go -C backend vet ./...
+check: lint
 	npm run check
+
+lint: lint-go lint-js lint-actions
+
+lint-go:
+	sh scripts/lint-go.sh
+
+lint-js:
+	npm run lint
+
+lint-actions:
+	go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12 .github/workflows/*.yml
 rat:
 	go run ./backend/cmd/rat
 
@@ -43,7 +53,7 @@ worker:
 	python3 scripts/dev.py worker $(WORKER_ARGS)
 
 qa-release:
-	python3 scripts/qa.py $(QA_ARGS)
+	GOMODCACHE="$$(go env GOMODCACHE)" python3 scripts/qa.py $(QA_ARGS)
 
 release:
-	python3 scripts/release.py --output "$(OUTPUT)"
+	GOMODCACHE="$$(go env GOMODCACHE)" python3 scripts/release.py --output "$(OUTPUT)"

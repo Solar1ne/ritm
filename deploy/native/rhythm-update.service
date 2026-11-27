@@ -1,0 +1,19 @@
+[Unit]
+Description=Check the Ritm stable release channel and install eligible Linux versions
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/var/lib/rhythm-update/channel.json
+
+[Service]
+Type=oneshot
+ExecStartPre=/usr/local/sbin/rhythm-install-release --recover
+ExecStart=/usr/local/sbin/rhythm-pull-release check
+StateDirectory=rhythm-update
+StateDirectoryMode=0700
+UMask=0077
+TimeoutStartSec=40min
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/opt/rhythm /etc/systemd/system/multi-user.target.wants
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK

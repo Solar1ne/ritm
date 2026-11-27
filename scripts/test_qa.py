@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 import subprocess
+import socket
 import sys
 import tempfile
 import unittest
@@ -26,6 +27,20 @@ class QATest(unittest.TestCase):
         self.assertEqual(env['HOME'], '/tmp/owned/home')
         self.assertEqual(env['GOPROXY'], 'off')
         self.assertEqual(env['GOENV'], 'off')
+
+    def test_preflight_rejects_a_listener_but_allows_an_immediate_rerun(self):
+        with socket.socket() as listener:
+            listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            listener.bind(('127.0.0.1', 0))
+            port = listener.getsockname()[1]
+            listener.listen(1)
+            with self.assertRaises(OSError):
+                qa.available_port(port)
+            with socket.create_connection(('127.0.0.1', port), timeout=3) as client:
+                accepted, _ = listener.accept()
+                accepted.close()
+                self.assertEqual(client.recv(1), b'')
+        qa.available_port(port)
 
     def test_owned_child_stopped_when_command_fails(self):
         with tempfile.TemporaryDirectory() as directory:
