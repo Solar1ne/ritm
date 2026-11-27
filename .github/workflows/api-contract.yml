@@ -90,6 +90,9 @@ jobs:
             ${{ runner.temp }}/ritm-qa/frontend-tests.log
             ${{ runner.temp }}/ritm-qa/python-tests.log
             ${{ runner.temp }}/ritm-qa/*/browser.json
+            ${{ runner.temp }}/ritm-qa/full-product-check/full-product-browser.json
+            ${{ runner.temp }}/ritm-qa/exercises-check/result.json
+            ${{ runner.temp }}/ritm-qa/server-day-check.log
           if-no-files-found: ignore
           retention-days: 7
 
