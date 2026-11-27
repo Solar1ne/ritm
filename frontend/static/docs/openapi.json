@@ -1,0 +1,2073 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Ритм · API импорта тренировок",
+    "version": "1.0.0",
+    "description": "HTTP-контракт веб-клиента и Telegram Mini App для настройки дневника, предпросмотра CSV/TCX и чтения результата. Состояние сообщает режим импорта через importMode. Адреса относятся к серверу, который публикует эту спецификацию."
+  },
+  "servers": [
+    {
+      "url": "/",
+      "description": "Текущий экземпляр Ритма"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Сессия и профиль"
+    },
+    {
+      "name": "Импорт"
+    }
+  ],
+  "security": [
+    {
+      "SessionCookie": [],
+      "SessionBinding": []
+    }
+  ],
+  "paths": {
+    "/api/health": {
+      "get": {
+        "operationId": "getHealth",
+        "tags": [
+          "Сессия и профиль"
+        ],
+        "summary": "Проверить доступность сервиса",
+        "description": "Проверяет хранилище дневников и, при включённых аккаунтах, хранилище сессий. Поле storage сообщает используемый режим.",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Хранилище доступно.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                },
+                "example": {
+                  "status": "ok",
+                  "storage": "postgresql",
+                  "telegramConfigured": false
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            }
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/api/state": {
+      "get": {
+        "operationId": "getState",
+        "tags": [
+          "Сессия и профиль"
+        ],
+        "summary": "Открыть дневник и получить привязку сессии",
+        "description": "Без cookie сервер выдаёт гостевую сессию. С действующей cookie возвращает дневник её владельца. При повторном чтении заголовок X-Rhythm-Session необязателен. Если переданное значение отличается от текущего, сервер отвечает 409 session_changed. Для недействительной или неоднозначной cookie возвращается 401.",
+        "security": [
+          {},
+          {
+            "SessionCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "X-Rhythm-Session",
+            "in": "header",
+            "required": false,
+            "description": "Передайте привязку из предыдущего ответа, чтобы обнаружить смену аккаунта.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Состояние, разрешённое текущей сессии. Пример показывает новый гостевой дневник.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiaryState"
+                },
+                "example": {
+                  "revision": 0,
+                  "importMode": "queued",
+                  "limits": {
+                    "entries": 500,
+                    "workouts": 500,
+                    "hrvEntries": 500,
+                    "bodyEntries": 500,
+                    "mealSelections": 500,
+                    "weeks": 520
+                  },
+                  "profile": null,
+                  "plan": null,
+                  "nextPlan": null,
+                  "decision": null,
+                  "entries": [],
+                  "identity": "guest",
+                  "accountsEnabled": true,
+                  "sessionBinding": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                  "exportVersion": 2,
+                  "today": "2026-11-28",
+                  "timeZone": "Europe/Moscow",
+                  "currentWeekStart": "2026-11-23",
+                  "historyEditableFrom": "2026-08-30",
+                  "weeks": [],
+                  "acceptedNextPlan": null,
+                  "nextPlanToken": "",
+                  "workouts": [],
+                  "reminder": {
+                    "enabled": false,
+                    "time": "",
+                    "beforeMinutes": 0
+                  },
+                  "ai": {
+                    "configured": false,
+                    "provider": "OpenAI",
+                    "model": ""
+                  },
+                  "hrvEntries": [],
+                  "bodyEntries": [],
+                  "mealSelections": []
+                }
+              }
+            },
+            "headers": {
+              "Set-Cookie": {
+                "description": "Новая гостевая cookie rhythm_session с HttpOnly на 30 дней. Сервер также продлевает ранее выданную подписанную гостевую или Telegram-cookie. Управляемые сессии имеют абсолютный срок, поэтому заголовок может отсутствовать.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/api/profile": {
+      "post": {
+        "operationId": "updateProfile",
+        "tags": [
+          "Сессия и профиль"
+        ],
+        "summary": "Создать или обновить тренировочный профиль",
+        "description": "Передайте revision из GET /api/state и привязку сессии. При первом сохранении создаётся план текущей недели. Изменение существующего профиля задаёт параметры будущих недель. Максимальный размер JSON-тела — 64 КиБ.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileUpdate"
+              },
+              "example": {
+                "revision": 0,
+                "profile": {
+                  "name": "Демо",
+                  "goal": "tone",
+                  "experience": "beginner",
+                  "days": [
+                    0,
+                    2,
+                    4
+                  ],
+                  "minutes": 30
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Дневник с сохранённым профилем и новой revision.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiaryState"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMedia"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/api/import/preview": {
+      "post": {
+        "tags": [
+          "Импорт"
+        ],
+        "operationId": "previewWorkoutImport",
+        "summary": "Проверить файл перед импортом",
+        "description": "Проверяет файл для текущего профиля и показывает совпадения с дневником. Дневник и очередь сохраняют исходное состояние. Клиент использует возвращённую revision при подтверждении.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportPreviewInput"
+              },
+              "examples": {
+                "csv": {
+                  "value": {
+                    "format": "csv",
+                    "content": "id,date,kind,minutes,distance\nwalk-01,2025-01-02T09:00:00Z,walking,24,1900\n",
+                    "completePlanned": false
+                  }
+                },
+                "tcx": {
+                  "value": {
+                    "format": "tcx",
+                    "content": "<TrainingCenterDatabase xmlns=\"http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2\"><Activities><Activity Sport=\"Running\"><Id>2025-01-02T09:00:00Z</Id><Lap StartTime=\"2025-01-02T09:00:00Z\"><TotalTimeSeconds>1440</TotalTimeSeconds><DistanceMeters>3600</DistanceMeters></Lap></Activity></Activities></TrainingCenterDatabase>"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Результат предварительной проверки и ревизия просмотренного дневника.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportPreview"
+                },
+                "examples": {
+                  "csv": {
+                    "value": {
+                      "workouts": [
+                        {
+                          "id": "a9394deea15fa8bcd7ee1c817ebac1cfa35e04ab6265cbfe2ae81dbdcdc66da4",
+                          "date": "2025-01-02",
+                          "startedAt": "2025-01-02T09:00:00Z",
+                          "source": "csv",
+                          "kind": "walk",
+                          "minutes": 24,
+                          "distanceMeters": 1900,
+                          "duplicate": false,
+                          "canComplete": false
+                        }
+                      ],
+                      "revision": 1
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMedia"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/api/import": {
+      "post": {
+        "tags": [
+          "Импорт"
+        ],
+        "operationId": "importWorkouts",
+        "summary": "Подтвердить импорт тренировок",
+        "description": "Режим указан в state.importMode. В queued сервер принимает файл в PostgreSQL и публикует квитанцию. Разбор содержимого и сохранение тренировок выполняет воркер. После потери HTTP-ответа повторите ту же команду с исходными requestId, revision, format, content и completePlanned. Пока квитанция хранится, сервер вернёт актуальный статус того же задания. Изменение команды при прежнем ключе даёт 409 revision_conflict. В immediate файловое хранилище применяет импорт синхронно, повторные тренировки распознаются по их идентификаторам.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportInput"
+              },
+              "examples": {
+                "csv": {
+                  "value": {
+                    "format": "csv",
+                    "content": "id,date,kind,minutes,distance\nwalk-01,2025-01-02T09:00:00Z,walking,24,1900\n",
+                    "completePlanned": false,
+                    "revision": 1,
+                    "requestId": "demo-walk-01"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Режим immediate. Полное состояние после завершения импорта.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiaryState"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            }
+          },
+          "202": {
+            "description": "Режим queued. Квитанция нового задания или текущая квитанция при идемпотентном повторе.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportJob"
+                },
+                "examples": {
+                  "accepted": {
+                    "value": {
+                      "jobId": "0cb4d76d-2b15-46db-b7e7-d551cc505102",
+                      "eventId": "0cb4d76d-2b15-46db-b7e7-d551cc505102",
+                      "status": "pending",
+                      "attempt": 0,
+                      "processCount": 0,
+                      "imported": 0,
+                      "duplicates": 0
+                    }
+                  },
+                  "repeatedAfterCompletion": {
+                    "value": {
+                      "jobId": "0cb4d76d-2b15-46db-b7e7-d551cc505102",
+                      "eventId": "0cb4d76d-2b15-46db-b7e7-d551cc505102",
+                      "status": "done",
+                      "attempt": 1,
+                      "processCount": 1,
+                      "imported": 1,
+                      "duplicates": 0,
+                      "workerId": "worker-1"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "required": true,
+                "description": "Относительный путь к квитанции этой загрузки.",
+                "schema": {
+                  "type": "string",
+                  "format": "uri-reference",
+                  "pattern": "^/api/import/jobs/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+                },
+                "example": "/api/import/jobs/0cb4d76d-2b15-46db-b7e7-d551cc505102"
+              },
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            },
+            "links": {
+              "status": {
+                "operationId": "getImportJob",
+                "parameters": {
+                  "jobId": "$response.body#/jobId"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMedia"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/api/import/jobs": {
+      "get": {
+        "tags": [
+          "Импорт"
+        ],
+        "operationId": "listImportJobs",
+        "summary": "Получить историю импортов",
+        "description": "Возвращает до 20 квитанций текущего владельца. Активные задания идут первыми, от новых к старым по времени создания. Завершённые отсортированы по времени окончания от новых к старым. В режиме immediate этот маршрут возвращает 404.",
+        "responses": {
+          "200": {
+            "description": "История может быть пустой.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportJobList"
+                },
+                "examples": {
+                  "empty": {
+                    "value": {
+                      "jobs": []
+                    }
+                  },
+                  "completed": {
+                    "value": {
+                      "jobs": [
+                        {
+                          "jobId": "0cb4d76d-2b15-46db-b7e7-d551cc505102",
+                          "eventId": "0cb4d76d-2b15-46db-b7e7-d551cc505102",
+                          "status": "done",
+                          "attempt": 1,
+                          "processCount": 1,
+                          "imported": 1,
+                          "duplicates": 0,
+                          "workerId": "worker-1"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
+      }
+    },
+    "/api/import/jobs/{jobId}": {
+      "get": {
+        "tags": [
+          "Импорт"
+        ],
+        "operationId": "getImportJob",
+        "summary": "Узнать результат по номеру задания",
+        "description": "Используйте Location из ответа 202 и сохраняйте тот же jobId до done или failed. Обе конечные квитанции читаются с HTTP 200. Статус failed содержит errorCode и processCount=0. Истёкшая квитанция, неизвестный или чужой jobId дают 404. В режиме immediate маршрут также возвращает 404.",
+        "responses": {
+          "200": {
+            "description": "Последняя зафиксированная квитанция владельца.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ImportJob"
+                },
+                "examples": {
+                  "processing": {
+                    "value": {
+                      "jobId": "0cb4d76d-2b15-46db-b7e7-d551cc505102",
+                      "eventId": "0cb4d76d-2b15-46db-b7e7-d551cc505102",
+                      "status": "processing",
+                      "attempt": 1,
+                      "processCount": 0,
+                      "imported": 0,
+                      "duplicates": 0,
+                      "workerId": "worker-1"
+                    }
+                  },
+                  "done": {
+                    "value": {
+                      "jobId": "0cb4d76d-2b15-46db-b7e7-d551cc505102",
+                      "eventId": "0cb4d76d-2b15-46db-b7e7-d551cc505102",
+                      "status": "done",
+                      "attempt": 1,
+                      "processCount": 1,
+                      "imported": 1,
+                      "duplicates": 0,
+                      "workerId": "worker-1"
+                    }
+                  },
+                  "failed": {
+                    "value": {
+                      "jobId": "0cb4d76d-2b15-46db-b7e7-d551cc505102",
+                      "eventId": "0cb4d76d-2b15-46db-b7e7-d551cc505102",
+                      "status": "failed",
+                      "attempt": 1,
+                      "processCount": 0,
+                      "imported": 0,
+                      "duplicates": 0,
+                      "workerId": "worker-1",
+                      "errorCode": "invalid_file"
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        },
+        "parameters": [
+          {
+            "name": "jobId",
+            "in": "path",
+            "required": true,
+            "description": "Номер задания из ответа на подтверждение импорта.",
+            "schema": {
+              "$ref": "#/components/schemas/ImportJobId"
+            },
+            "example": "0cb4d76d-2b15-46db-b7e7-d551cc505102"
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "SessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "rhythm_session",
+        "description": "Подписанная или управляемая HttpOnly cookie. Браузер принимает её при открытии дневника или при входе."
+      },
+      "SessionBinding": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Rhythm-Session",
+        "description": "Текущее значение sessionBinding из GET /api/state. Предъявляется вместе с cookie того же пользователя."
+      }
+    },
+    "headers": {
+      "NoStore": {
+        "description": "Персональные ответы и состояние сервиса не кэшируются.",
+        "required": true,
+        "schema": {
+          "type": "string",
+          "const": "no-store"
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Некорректный JSON, неверные входные данные или файл.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/NoStore"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            },
+            "examples": {
+              "json": {
+                "summary": "json",
+                "value": {
+                  "error": {
+                    "code": "json",
+                    "message": "Некорректный JSON, неизвестное поле или слишком большой запрос."
+                  }
+                }
+              },
+              "validation": {
+                "summary": "validation",
+                "value": {
+                  "error": {
+                    "code": "validation",
+                    "message": "Нужны revision и profile."
+                  }
+                }
+              },
+              "import_invalid": {
+                "summary": "import_invalid",
+                "value": {
+                  "error": {
+                    "code": "import_invalid",
+                    "message": "Передайте непустой файл CSV или TCX до 1 МиБ."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "Cookie отсутствует, недействительна или отозвана.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/NoStore"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            },
+            "examples": {
+              "session": {
+                "summary": "session",
+                "value": {
+                  "error": {
+                    "code": "session",
+                    "message": "Сессия недействительна. Откройте приложение заново."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "Сервер отклонил источник запроса по Origin или Sec-Fetch-Site.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/NoStore"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            },
+            "examples": {
+              "origin": {
+                "summary": "origin",
+                "value": {
+                  "error": {
+                    "code": "origin",
+                    "message": "Запрос с другого сайта отклонён."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "Задание недоступно владельцу или очередь отключена.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/NoStore"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            },
+            "examples": {
+              "not_found": {
+                "summary": "not_found",
+                "value": {
+                  "error": {
+                    "code": "not_found",
+                    "message": "Задание импорта не найдено."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "Сессия, ревизия либо связанная запись изменились. Для следующего действия перечитайте состояние.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/NoStore"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            },
+            "examples": {
+              "session_changed": {
+                "summary": "session_changed",
+                "value": {
+                  "error": {
+                    "code": "session_changed",
+                    "message": "Аккаунт изменился в другой вкладке. Откройте приложение заново перед продолжением."
+                  }
+                }
+              },
+              "revision_conflict": {
+                "summary": "revision_conflict",
+                "value": {
+                  "error": {
+                    "code": "revision_conflict",
+                    "message": "Данные изменились."
+                  }
+                }
+              },
+              "entry_conflict": {
+                "summary": "entry_conflict",
+                "value": {
+                  "error": {
+                    "code": "entry_conflict",
+                    "message": "Запись конфликтует с сохранённой."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "TooLarge": {
+        "description": "Достигнут лимит записей дневника или активных заданий.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/NoStore"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            },
+            "examples": {
+              "capacity": {
+                "summary": "capacity",
+                "value": {
+                  "error": {
+                    "code": "capacity",
+                    "message": "Достигнут предел количества записей."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "UnsupportedMedia": {
+        "description": "Для тела запроса требуется application/json.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/NoStore"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            },
+            "examples": {
+              "content_type": {
+                "summary": "content_type",
+                "value": {
+                  "error": {
+                    "code": "content_type",
+                    "message": "Отправьте данные в формате application/json."
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "ServiceUnavailable": {
+        "description": "Хранилище временно недоступно.",
+        "headers": {
+          "Cache-Control": {
+            "$ref": "#/components/headers/NoStore"
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/ErrorEnvelope"
+            },
+            "examples": {
+              "storage_unavailable": {
+                "summary": "storage_unavailable",
+                "value": {
+                  "error": {
+                    "code": "storage_unavailable",
+                    "message": "Хранилище временно недоступно. Действие не подтверждено; повторите запрос."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "ErrorEnvelope": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "type": "object",
+            "required": [
+              "code",
+              "message"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Машиночитаемый код для обработки в клиенте."
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Текст для пользователя. Может меняться без изменения кода ошибки."
+              }
+            }
+          }
+        }
+      },
+      "ProfileInput": {
+        "$ref": "#/components/schemas/ProfileFields",
+        "unevaluatedProperties": false,
+        "description": "Настройки будущих тренировок. Если имя пропущено, сервер сохранит пустую строку."
+      },
+      "Profile": {
+        "$ref": "#/components/schemas/ProfileFields",
+        "required": [
+          "name"
+        ],
+        "description": "Сохранённые настройки. Дни отсортированы по возрастанию."
+      },
+      "ProfileUpdate": {
+        "type": "object",
+        "required": [
+          "revision",
+          "profile"
+        ],
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 18446744073709551615,
+            "description": "Версия дневника. Для изменения передайте значение из последнего согласованного ответа."
+          },
+          "profile": {
+            "$ref": "#/components/schemas/ProfileInput"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Health": {
+        "type": "object",
+        "required": [
+          "status",
+          "storage",
+          "telegramConfigured"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok"
+          },
+          "storage": {
+            "type": "string",
+            "enum": [
+              "file",
+              "postgresql"
+            ]
+          },
+          "telegramConfigured": {
+            "type": "boolean",
+            "description": "В приложении настроен токен Telegram-бота."
+          }
+        }
+      },
+      "DiaryWorkout": {
+        "type": "object",
+        "required": [
+          "id",
+          "date",
+          "startedAt",
+          "kind",
+          "source",
+          "minutes"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "run",
+              "walk",
+              "cycling",
+              "swimming",
+              "strength",
+              "mobility",
+              "other"
+            ]
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "csv",
+              "tcx",
+              "manual"
+            ]
+          },
+          "minutes": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1440
+          },
+          "distanceMeters": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000
+          },
+          "sessionId": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      },
+      "DiaryEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "date",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "sessionId": {
+            "type": "string",
+            "format": "date"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "wellbeing",
+              "done",
+              "missed"
+            ]
+          },
+          "sleep": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 24
+          },
+          "fatigue": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10
+          }
+        }
+      },
+      "DiarySession": {
+        "type": "object",
+        "required": [
+          "id",
+          "date",
+          "day",
+          "kind",
+          "title",
+          "minutes",
+          "status",
+          "detailsKnown"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "date"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "day": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 6
+          },
+          "kind": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "planned",
+              "done",
+              "missed"
+            ]
+          },
+          "detailsKnown": {
+            "type": "boolean"
+          },
+          "variantId": {
+            "type": "string"
+          },
+          "environment": {
+            "type": "string"
+          },
+          "lowImpact": {
+            "type": "boolean"
+          },
+          "originalMinutes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "DiaryPlan": {
+        "type": "object",
+        "required": [
+          "weekStart",
+          "sessions",
+          "totalMinutes"
+        ],
+        "properties": {
+          "weekStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "sessions": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/DiarySession"
+                },
+                "maxItems": 7
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "totalMinutes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "DiaryDecision": {
+        "type": "object",
+        "required": [
+          "mode",
+          "title",
+          "reasons",
+          "beforeMinutes",
+          "afterMinutes",
+          "beforeSessions",
+          "afterSessions"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "maintain",
+              "start",
+              "recover",
+              "simplify",
+              "progress"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "beforeMinutes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "afterMinutes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "beforeSessions": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "afterSessions": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "DiaryWeek": {
+        "type": "object",
+        "required": [
+          "weekStart",
+          "source",
+          "profile",
+          "plan"
+        ],
+        "properties": {
+          "weekStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "baseline",
+              "accepted",
+              "legacy"
+            ]
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Profile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "plan": {
+            "$ref": "#/components/schemas/DiaryPlan"
+          },
+          "acceptedToken": {
+            "type": "string"
+          },
+          "acceptedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "DiaryLimits": {
+        "type": "object",
+        "required": [
+          "entries",
+          "workouts",
+          "hrvEntries",
+          "bodyEntries",
+          "mealSelections",
+          "weeks"
+        ],
+        "properties": {
+          "entries": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "workouts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "hrvEntries": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "bodyEntries": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "mealSelections": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "weeks": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "habits": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "DiaryReminder": {
+        "type": "object",
+        "required": [
+          "enabled",
+          "time",
+          "beforeMinutes"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "time": {
+            "type": "string",
+            "description": "Локальное время ЧЧ:ММ. Для начальных настроек возвращается пустая строка."
+          },
+          "beforeMinutes": {
+            "type": "integer",
+            "enum": [
+              0,
+              5,
+              15,
+              30,
+              60
+            ]
+          }
+        }
+      },
+      "DiaryAI": {
+        "type": "object",
+        "required": [
+          "configured",
+          "provider",
+          "model"
+        ],
+        "properties": {
+          "configured": {
+            "type": "boolean"
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "OpenAI",
+              "DeepSeek"
+            ]
+          },
+          "model": {
+            "type": "string"
+          }
+        }
+      },
+      "DiaryAdjustment": {
+        "type": "object",
+        "required": [
+          "sessionId",
+          "date",
+          "variantId",
+          "minutes",
+          "environment",
+          "lowImpact",
+          "updatedAt"
+        ],
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "format": "date"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "variantId": {
+            "type": "string"
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "environment": {
+            "type": "string"
+          },
+          "lowImpact": {
+            "type": "boolean"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "DiaryHRV": {
+        "type": "object",
+        "required": [
+          "id",
+          "date",
+          "valueMs",
+          "metric",
+          "window",
+          "source"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "valueMs": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 500
+          },
+          "metric": {
+            "type": "string",
+            "enum": [
+              "rmssd",
+              "sdnn"
+            ]
+          },
+          "window": {
+            "type": "string",
+            "enum": [
+              "five_minutes",
+              "overnight",
+              "day"
+            ]
+          },
+          "source": {
+            "type": "string"
+          }
+        }
+      },
+      "DiaryBodyEntry": {
+        "type": "object",
+        "required": [
+          "id",
+          "date",
+          "method",
+          "source"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "weightKg": {
+            "type": "number",
+            "minimum": 20,
+            "maximum": 400
+          },
+          "bodyFatPercent": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 75
+          },
+          "method": {
+            "type": "string",
+            "enum": [
+              "bia",
+              "dxa",
+              "skinfold",
+              "other"
+            ]
+          },
+          "source": {
+            "type": "string"
+          }
+        }
+      },
+      "DiaryMeal": {
+        "type": "object",
+        "required": [
+          "date",
+          "slot",
+          "recipeId"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "slot": {
+            "type": "string",
+            "enum": [
+              "breakfast",
+              "lunch",
+              "dinner"
+            ]
+          },
+          "recipeId": {
+            "type": "string"
+          }
+        }
+      },
+      "DiaryState": {
+        "type": "object",
+        "required": [
+          "importMode",
+          "limits",
+          "revision",
+          "profile",
+          "entries",
+          "plan",
+          "nextPlan",
+          "decision",
+          "identity",
+          "accountsEnabled",
+          "sessionBinding",
+          "exportVersion",
+          "today",
+          "timeZone",
+          "currentWeekStart",
+          "historyEditableFrom",
+          "weeks",
+          "acceptedNextPlan",
+          "nextPlanToken",
+          "workouts",
+          "reminder",
+          "ai",
+          "hrvEntries",
+          "bodyEntries",
+          "mealSelections"
+        ],
+        "properties": {
+          "importMode": {
+            "type": "string",
+            "enum": [
+              "immediate",
+              "queued"
+            ]
+          },
+          "limits": {
+            "$ref": "#/components/schemas/DiaryLimits"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 18446744073709551615,
+            "description": "Версия дневника. Для изменения передайте значение из последнего согласованного ответа."
+          },
+          "profile": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Profile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiaryEntry"
+            }
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DiaryPlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nextPlan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DiaryPlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DiaryDecision"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "identity": {
+            "type": "string",
+            "enum": [
+              "guest",
+              "account",
+              "telegram"
+            ]
+          },
+          "accountsEnabled": {
+            "type": "boolean"
+          },
+          "sessionBinding": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Значение заголовка X-Rhythm-Session для текущей cookie. Получайте его заново при смене сессии."
+          },
+          "exportVersion": {
+            "type": "integer",
+            "const": 2
+          },
+          "today": {
+            "type": "string",
+            "format": "date"
+          },
+          "timeZone": {
+            "type": "string"
+          },
+          "currentWeekStart": {
+            "type": "string",
+            "format": "date"
+          },
+          "historyEditableFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "weeks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiaryWeek"
+            }
+          },
+          "acceptedNextPlan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DiaryPlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nextPlanToken": {
+            "type": "string"
+          },
+          "workouts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiaryWorkout"
+            }
+          },
+          "reminder": {
+            "$ref": "#/components/schemas/DiaryReminder"
+          },
+          "ai": {
+            "$ref": "#/components/schemas/DiaryAI"
+          },
+          "sessionAdjustments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiaryAdjustment"
+            }
+          },
+          "hrvEntries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiaryHRV"
+            }
+          },
+          "bodyEntries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiaryBodyEntry"
+            }
+          },
+          "mealSelections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiaryMeal"
+            }
+          }
+        },
+        "description": "Снимок дневника. В новом дневнике profile, plan, nextPlan, decision и acceptedNextPlan равны null. Клиент читает локальную дату из today и допускает дополнительные поля. Режим queued означает фоновый импорт через PostgreSQL, immediate — синхронный импорт в файловом режиме."
+      },
+      "ProfileFields": {
+        "type": "object",
+        "required": [
+          "goal",
+          "experience",
+          "days",
+          "minutes"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 40,
+            "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]*$",
+            "description": "До 40 символов, без управляющих знаков. Сервер удаляет пробелы по краям."
+          },
+          "goal": {
+            "type": "string",
+            "enum": [
+              "tone",
+              "strength",
+              "endurance"
+            ]
+          },
+          "experience": {
+            "type": "string",
+            "enum": [
+              "beginner",
+              "regular"
+            ]
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            },
+            "minItems": 1,
+            "maxItems": 5,
+            "uniqueItems": true,
+            "description": "Дни занятий. 0 — понедельник, 6 — воскресенье."
+          },
+          "minutes": {
+            "type": "integer",
+            "minimum": 15,
+            "maximum": 90,
+            "description": "Длительность занятия в минутах."
+          }
+        }
+      },
+      "ImportPreviewInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "format",
+          "content"
+        ],
+        "properties": {
+          "format": {
+            "$ref": "#/components/schemas/ImportFormat"
+          },
+          "content": {
+            "$ref": "#/components/schemas/ImportFileContent"
+          },
+          "completePlanned": {
+            "$ref": "#/components/schemas/ImportCompletePlanned"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 18446744073709551615,
+            "description": "Предпросмотр всегда читает актуальную ревизию. Клиент может опустить это поле."
+          },
+          "requestId": {
+            "type": "string",
+            "description": "Игнорируется при предварительном просмотре."
+          }
+        }
+      },
+      "ImportInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "format",
+          "content",
+          "revision"
+        ],
+        "properties": {
+          "format": {
+            "$ref": "#/components/schemas/ImportFormat"
+          },
+          "content": {
+            "$ref": "#/components/schemas/ImportFileContent"
+          },
+          "completePlanned": {
+            "$ref": "#/components/schemas/ImportCompletePlanned"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 18446744073709551615,
+            "description": "Ревизия, которую пользователь подтвердил при предварительном просмотре."
+          },
+          "requestId": {
+            "type": "string",
+            "maxLength": 80,
+            "pattern": "^[A-Za-z0-9._:-]*$",
+            "description": "Ключ повтора в пределах дневника для режима queued. Отправьте один и тот же непустой ключ при повторной доставке исходной команды. При пустом или пропущенном ключе сервер назначает новый."
+          }
+        }
+      },
+      "ImportFormat": {
+        "type": "string",
+        "enum": [
+          "csv",
+          "tcx"
+        ]
+      },
+      "ImportFileContent": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1048576,
+        "description": "Исходный текст CSV или XML TCX v2, максимум 1 048 576 байт в UTF-8 и 100 тренировок. Всё тело JSON ограничено 2 097 152 байтами."
+      },
+      "ImportCompletePlanned": {
+        "type": "boolean",
+        "default": false,
+        "description": "Связать импорт с подходящими запланированными занятиями в доступном для редактирования периоде. Явно пропущенное занятие сохраняет свой статус."
+      },
+      "ImportPreview": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "workouts",
+          "revision"
+        ],
+        "properties": {
+          "workouts": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/ImportPreviewWorkout"
+            }
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 18446744073709551615
+          }
+        }
+      },
+      "ImportPreviewWorkout": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "date",
+          "startedAt",
+          "kind",
+          "source",
+          "minutes",
+          "duplicate",
+          "canComplete"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$",
+            "description": "Стабильный идентификатор тренировки при повторной загрузке."
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Локальная дата дневника."
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Начало в UTC."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "run",
+              "walk",
+              "cycling",
+              "swimming",
+              "strength",
+              "other"
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/ImportFormat"
+          },
+          "minutes": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 1440
+          },
+          "distanceMeters": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000,
+            "description": "Присутствует, если файл содержит дистанцию."
+          },
+          "duplicate": {
+            "type": "boolean",
+            "description": "Тренировка с этим идентификатором уже есть в дневнике."
+          },
+          "canComplete": {
+            "type": "boolean",
+            "description": "На эту дату есть запланированное занятие, которое можно отметить выполненным."
+          }
+        }
+      },
+      "ImportJobId": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "ImportJob": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "jobId",
+          "eventId",
+          "status",
+          "attempt",
+          "processCount",
+          "imported",
+          "duplicates"
+        ],
+        "properties": {
+          "jobId": {
+            "$ref": "#/components/schemas/ImportJobId"
+          },
+          "eventId": {
+            "$ref": "#/components/schemas/ImportJobId",
+            "description": "Стабильный идентификатор события outbox. В этой версии совпадает с jobId."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "queued",
+              "processing",
+              "done",
+              "failed"
+            ]
+          },
+          "attempt": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Количество захватов воркерами."
+          },
+          "processCount": {
+            "type": "integer",
+            "enum": [
+              0,
+              1
+            ],
+            "description": "Сколько раз зафиксирован успешный результат."
+          },
+          "imported": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Новые тренировки во всём задании."
+          },
+          "duplicates": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "Тренировки, уже сохранённые в дневнике к моменту обработки. Парсер сворачивает совпадающие строки одного файла."
+          },
+          "workerId": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,64}$",
+            "description": "Исполнитель последней попытки."
+          },
+          "errorCode": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,63}$",
+            "examples": [
+              "invalid_file",
+              "invalid_workouts",
+              "conflict",
+              "capacity",
+              "attempts_exhausted"
+            ],
+            "description": "Код окончательного отказа для пользователя. При незнакомом коде клиент отображает общую ошибку и jobId."
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "done"
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "processCount": {
+                  "const": 1
+                }
+              }
+            },
+            "else": {
+              "properties": {
+                "processCount": {
+                  "const": 0
+                },
+                "imported": {
+                  "const": 0
+                },
+                "duplicates": {
+                  "const": 0
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "const": "failed"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "errorCode"
+              ]
+            },
+            "else": {
+              "not": {
+                "required": [
+                  "errorCode"
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "status": {
+                  "enum": [
+                    "pending",
+                    "queued"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "properties": {
+                "attempt": {
+                  "const": 0
+                }
+              },
+              "not": {
+                "required": [
+                  "workerId"
+                ]
+              }
+            },
+            "else": {
+              "required": [
+                "workerId"
+              ],
+              "properties": {
+                "attempt": {
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        ]
+      },
+      "ImportJobList": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "jobs"
+        ],
+        "properties": {
+          "jobs": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/ImportJob"
+            }
+          }
+        }
+      }
+    }
+  }
+}

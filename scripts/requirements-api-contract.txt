@@ -1,0 +1,3 @@
+# Test tools only. The running Go API has no Python dependency.
+jsonschema[format-nongpl]==4.26.0
+openapi-spec-validator==0.9.0

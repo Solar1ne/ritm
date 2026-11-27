@@ -1,0 +1,39 @@
+@font-face { font-family: Golos; src: url(/fonts/GolosText-variable.ttf) format("truetype"); font-display: swap; }
+@font-face { font-family: Prata; src: url(/fonts/Prata-Regular.ttf) format("truetype"); font-display: swap; }
+:root { font-family: Golos, system-ui, sans-serif; line-height: 1.55; color: #172e28; background: #f6f5ef; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header, main { width: min(1120px, 90%); margin-inline: auto; }
+header { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; border-bottom: 1px solid #b5beb4; }
+a { color: #195445; text-underline-offset: 3px; }
+a:hover { color: #0a3026; }
+.brand { color: inherit; font: 1.85rem Prata, Georgia, serif; text-decoration: none; }
+.download { font-size: .92rem; }
+main { padding: clamp(28px, 5vw, 66px) 0 8vh; }
+h1 { font: clamp(2.35rem, 6vw, 4.4rem)/1.13 Prata, Georgia, serif; letter-spacing: -.05em; margin: 0; }
+.intro { max-width: 52ch; font-size: 1.12rem; }
+#status { color: #52675c; font-size: .88rem; }
+.layout { display: grid; grid-template-columns: minmax(170px, 1fr) minmax(0, 3fr); gap: clamp(24px, 5vw, 68px); align-items: start; margin-top: 34px; }
+nav { position: sticky; top: 20px; display: grid; border-left: 2px solid #afbdad; }
+nav a { font-size: .92rem; padding: 6px 12px; text-decoration: none; }
+nav a:hover { text-decoration: underline; }
+h2 { font: 1.65rem Prata, Georgia, serif; margin: .3rem 0 .9rem; }
+section + section { margin-top: 2.4rem; }
+details.operation, details.schema { border-top: 1px solid #bdc6bc; padding: 12px 0; scroll-margin-top: 15px; }
+details:target { border-top-color: #135745; }
+summary { cursor: pointer; }
+summary:focus-visible, a:focus-visible { outline: 3px solid #30795f; outline-offset: 3px; }
+.method { font: 700 .78rem ui-monospace, monospace; color: #225b48; }
+summary code { font-size: .95rem; }
+code, pre { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
+pre { margin: 8px 0 14px; background: #e9ede5; border-radius: 6px; padding: 12px 14px; font-size: .86rem; overflow: auto; }
+h3 { margin: 1.2rem 0 .35rem; font-size: 1rem; }
+.subtitle { display: block; margin: 3px 0 0 17px; color: #4d6258; font-size: .88rem; }
+.info { white-space: pre-line; }
+ul { padding-left: 1.3rem; }
+.response { border-left: 2px solid #c3cfbf; padding-left: 12px; margin: 8px 0; }
+.response p { margin: .35em 0; }
+@media (max-width: 720px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 18px; }
+  nav { position: static; }
+}

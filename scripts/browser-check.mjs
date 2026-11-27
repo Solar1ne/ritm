@@ -28,6 +28,16 @@ async function cleanup(context) {
   assert.equal(response.status(), 200, 'fixture cleanup');
 }
 try {
+  await page.goto(base + '/api-docs.html#importWorkouts');
+  await page.locator('#importWorkouts[open]').waitFor();
+  assert.equal(await page.locator('details.operation').count(), 7);
+  const receipt = page.locator('#importWorkouts').getByRole('link', { name: 'Схема ImportJob', exact: true });
+  await receipt.click();
+  await page.locator('#schema-ImportJob[open]').waitFor();
+  assert.equal(await page.getByRole('link', { name: 'Скачать OpenAPI' }).getAttribute('href'), '/docs/openapi.json');
+  assert.equal((await ctx.cookies()).some(cookie => cookie.name === 'rhythm_session'), false);
+  check('Public API reference renders the contract and links to receipt schema without creating a diary');
+
   await page.goto(base, { waitUntil: 'networkidle' });
   await page.getByRole('heading', { name: 'Начните с малого. Найдите свой ритм.', exact: true }).waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
