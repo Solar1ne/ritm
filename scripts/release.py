@@ -12,7 +12,7 @@ from qa import ROOT, clean_environment
 
 DEPLOY_FILES = (
     'backup.sh', 'nginx.conf.template', 'nginx-bootstrap.conf.template',
-    'rhythm.service', 'rhythm-bot.service', 'rhythm-migrate.service', 'rhythm-backup.service',
+    'rhythm.service', 'rhythm-bot.service', 'rhythm-workout-worker.service', 'rhythm-migrate.service', 'rhythm-backup.service',
     'rhythm-backup.timer', 'rhythm-certbot.service', 'rhythm-certbot.timer',
 )
 
@@ -32,7 +32,8 @@ def build_bundle(root, destination, env):
                 raise ValueError(f'Expected regular allowlisted deployment file: {name}')
             sources.append((source, destination / 'deploy' / name))
         build_env = dict(env, GOOS='linux', GOARCH='amd64', CGO_ENABLED='0')
-        for name, package in (('rhythm', './backend/cmd/server'), ('rhythm-db', './backend/cmd/db'), ('rhythm-bot', './backend/cmd/bot')):
+        for name, package in (('rhythm', './backend/cmd/server'), ('rhythm-db', './backend/cmd/db'), ('rhythm-bot', './backend/cmd/bot'),
+                              ('rhythm-workout-worker', './backend/cmd/workout-worker')):
             subprocess.run(['go', 'build', '-buildvcs=false', '-trimpath', '-ldflags=-s -w',
                             '-o', str(destination / name), package], cwd=root, env=build_env, check=True, timeout=900)
         (destination / 'deploy').mkdir()

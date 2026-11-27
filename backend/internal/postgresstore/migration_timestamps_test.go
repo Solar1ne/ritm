@@ -53,7 +53,7 @@ func previousNumericGooseFixture(t *testing.T, head int64) *Store {
 	}
 	// The former Goose release has exactly the same SQL schema and row fields;
 	// only its stored version IDs differ. Keep IDs and timestamps untouched.
-	mustExec(t, s, "UPDATE goose_db_version SET version_id=CASE version_id WHEN $1::bigint THEN 1 WHEN $2::bigint THEN 2 ELSE version_id END", int64(initialVersion), int64(schemaVersion))
+	mustExec(t, s, "UPDATE goose_db_version SET version_id=CASE version_id WHEN $1::bigint THEN 1 WHEN $2::bigint THEN 2 ELSE version_id END", int64(initialVersion), int64(indexVersion))
 	return s
 }
 
@@ -73,7 +73,7 @@ func TestPreviousNumericGooseHistoryNormalizesWithoutReplayingDDL(t *testing.T) 
 			if err != nil || !status.NeedsVersionNormalization || status.CurrentVersion != canonical || status.TargetVersion != schemaVersion || status.Legacy {
 				t.Fatalf("numeric status: %+v %v", status, err)
 			}
-			if err := s.Check(ctx); head == 2 && err != nil || head == 1 && !errors.Is(err, ErrSchema) {
+			if err := s.Check(ctx); !errors.Is(err, ErrSchema) {
 				t.Fatalf("readiness changed for known old ledger: %v", err)
 			}
 			if !reflect.DeepEqual(before, migrationLedger(t, s)) {
@@ -107,14 +107,12 @@ func TestPreviousNumericGooseHistoryNormalizesWithoutReplayingDDL(t *testing.T) 
 				t.Fatal("repeat normalization rewrote version records")
 			}
 			assertLegacyReceipt(t, s)
-			if head == 1 {
-				if err := s.Migrate(ctx); err != nil {
-					t.Fatal(err)
-				}
-				latest := migrationLedger(t, s)
-				if len(latest) != 3 || latest[2].Version != schemaVersion || !reflect.DeepEqual(after, latest[:2]) || !reflect.DeepEqual(data, businessRows(t, s)) {
-					t.Fatal("numeric-v1 upgrade replayed initial migration or lost data")
-				}
+			if err := s.Migrate(ctx); err != nil {
+				t.Fatal(err)
+			}
+			latest := migrationLedger(t, s)
+			if len(latest) != 4 || latest[3].Version != schemaVersion || !reflect.DeepEqual(after, latest[:len(after)]) || !reflect.DeepEqual(data, businessRows(t, s)) {
+				t.Fatal("upgrade replayed initial migration or lost data")
 			}
 		})
 	}
@@ -205,11 +203,11 @@ func TestNumericNormalizationPermitsActiveApplicationWrite(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
 	defer cancel()
-	if err := s.Migrate(ctx); err != nil {
+	if err := s.MigrateTo(ctx, indexVersion); err != nil {
 		t.Fatalf("normalization blocked an ordinary active write: %v", err)
 	}
-	if err := s.checkSchema(ctx, tx); err != nil {
-		t.Fatalf("application readiness read blocked: %v", err)
+	if state, err := inspectMigrations(ctx, tx); err != nil || state.version != indexVersion || state.numeric {
+		t.Fatalf("version read failed during active write: %+v %v", state, err)
 	}
 }
 
@@ -229,10 +227,10 @@ func TestConcurrentNumericVersionNormalizationIsIdempotent(t *testing.T) {
 		}
 	}
 	after := migrationLedger(t, s)
-	if len(after) != len(before) {
+	if len(after) != len(before)+1 || after[len(before)].Version != schemaVersion {
 		t.Fatal("concurrent normalization appended duplicate migrations")
 	}
-	for i := range after {
+	for i := range before {
 		if after[i].ID != before[i].ID || !after[i].At.Equal(before[i].At) {
 			t.Fatal("concurrent normalization rewrote version metadata")
 		}

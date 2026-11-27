@@ -8,8 +8,11 @@ import subprocess
 
 ROOT = Path(__file__).resolve().parent.parent
 parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument('command', choices=['start', 'migrate', 'status', 'test'])
+parser.add_argument('command', choices=['start', 'migrate', 'status', 'test', 'worker'])
+parser.add_argument('worker_flags', nargs=argparse.REMAINDER, help='Flags passed to the worker command.')
 args = parser.parse_args()
+if args.worker_flags and args.command != 'worker':
+    parser.error('extra flags are only supported with the worker command')
 os.chdir(ROOT)
 env = dict(os.environ)
 env.setdefault('ADDR', '127.0.0.1:8080')
@@ -25,7 +28,7 @@ if not env.get('DATABASE_URL'):
 env.setdefault('GOCACHE', '/tmp/rhythm-go-cache')
 env.setdefault('GOMODCACHE', '/tmp/rhythm-go-modcache')
 integrations = ROOT / '.local/integrations.env'
-if integrations.is_file():
+if args.command == 'start' and integrations.is_file():
     if integrations.stat().st_mode & 0o077:
         raise SystemExit('Expected private .local/integrations.env (chmod 600).')
     allowed = {'AI_PROVIDER', 'DEEPSEEK_API_KEY', 'DEEPSEEK_MODEL', 'OPENAI_API_KEY', 'OPENAI_MODEL', 'AI_TIMEOUT_SECONDS', 'AI_HOURLY_LIMIT', 'TELEGRAM_BOT_TOKEN', 'PUBLIC_URL'}
@@ -47,6 +50,8 @@ if args.command == 'test':
     if not env.get('RHYTHM_TEST_DATABASE_URL'):
         raise SystemExit('Set RHYTHM_TEST_DATABASE_URL to a database ending in _test.')
     command = ['go', '-C', 'backend', 'test', '-race', './...']
+elif args.command == 'worker':
+    command = ['go', 'run', './backend/cmd/workout-worker', *args.worker_flags]
 elif args.command in ('migrate', 'status'):
     command = ['go', 'run', './backend/cmd/db', args.command]
 else:

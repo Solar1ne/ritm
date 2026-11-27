@@ -218,6 +218,7 @@ def run_gate(args, evidence, fixture):
             runner.run('python-tests', ['python3', '-m', 'unittest', 'discover', '-s', 'scripts', '-p', 'test_*.py'])
             runner.run('rat', ['go', 'run', './backend/cmd/rat', '-json'])
             runner.run('build-server', ['go', 'build', '-o', str(fixture / 'rhythm'), './backend/cmd/server'])
+            runner.run('build-worker', ['go', 'build', '-o', str(fixture / 'workout-worker'), './backend/cmd/workout-worker'])
             env['DATABASE_URL'] = f'postgres://rhythm_qa@127.0.0.1:{args.pg_port}/rhythm_application_test?sslmode=disable'
             env.update(ADDR='127.0.0.1:18081', DATA_DIR=str(fixture / 'unused-file-store'),
                        TIME_ZONE='Europe/Moscow', RHYTHM_URL='http://127.0.0.1:18081',
@@ -225,12 +226,13 @@ def run_gate(args, evidence, fixture):
             runner.run('migrate', ['go', 'run', './backend/cmd/db', 'migrate'])
             server = runner.start('server', [str(fixture / 'rhythm')])
             wait_ready(server, env['RHYTHM_URL'])
+            worker = runner.start('import-worker', [str(fixture / 'workout-worker')])
             for suite in BROWSER_SUITES:
                 label = suite.removesuffix('.mjs')
                 suite_env = dict(env, RHYTHM_EVIDENCE_DIR=str(evidence / label))
                 runner.run(label, ['node', 'scripts/' + suite], timeout=300, env=suite_env)
-                if server.poll() is not None:
-                    raise RuntimeError('QA server exited during browser checks')
+                if server.poll() is not None or worker.poll() is not None:
+                    raise RuntimeError('QA server or import worker exited during browser checks')
         finally:
             # Stop application before its database. Only this invocation's process is touched.
             for child in reversed(runner.children):

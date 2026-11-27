@@ -1,3 +1,4 @@
+import { createImportHistory } from './import-history.js';
 import { request } from './api.js';
 import { icon } from './icons.js';
 import { runningMetrics, runPace, formatPace } from './activity-metrics.js';
@@ -15,6 +16,7 @@ export function downloadBlob(blob, filename) {
 // One controller owns transient file previews and read-only assistant replies.
 // Account state and writes stay owned by app.js's single mutation gate.
 export function createFeatures(ctx) {
+  const importHistory = createImportHistory(ctx);
   let importFile = null, importPreview = null, importBinding = '', backup = null, planCommand = null, deleteCommand = null;
   let assistantReply = null, assistantQuestion = '', assistantBusy = false, assistantError = '';
   let assistantReplyRevision = null, assistantReplyDay = '';
@@ -23,6 +25,7 @@ export function createFeatures(ctx) {
   const state = ctx.getState;
   const open = ctx.openDialog;
   const reset = () => {
+    importHistory.reset();
     importFile = importPreview = backup = planCommand = deleteCommand = assistantReply = null;
     importBinding = '';
     assistantQuestion = assistantError = ''; assistantBusy = false; readGeneration++; weekGeneration++;
@@ -42,7 +45,8 @@ export function createFeatures(ctx) {
       </section><p class="small-print">Средний темп — сумма записанных минут пробежек с положительной дистанцией, делённая на их суммарную дистанцию. Время без движения отдельно не выделяется.</p>` : '<p class="small-print">Статистика появится после получения текущей даты сервера.</p>';
     return `${heading('Всё ваше движение', 'Добавьте занятия из файла и сохраните их рядом с планом.')}<div class="feature-toolbar"><button class="button primary" data-action="import-open">${icon('plus')} Импорт тренировок</button><button class="button outline" data-action="import-template">${icon('download')} Шаблон CSV</button></div>
       <p class="small-print">CSV по шаблону Ритма или TCX v2, до 100 тренировок и 1 МиБ за раз. Это импорт файла, без подключения к аккаунту часов. FIT не поддерживается.</p>
-      ${stats}
+      <div id="import-history">${current.importMode === 'queued' ? importHistory.view() : ''}</div>
+    ${stats}
       ${items.length ? `<div class="activity-list">${items.map(item => {
         const pace = runPace(item);
         const distance = item.distanceMeters == null ? 'Дистанция не указана' : `${number(item.distanceMeters / 1000, 2)} км`;
@@ -63,12 +67,27 @@ export function createFeatures(ctx) {
   function importDialog() {
     if (!state().profile) { ctx.profileDialog(); return; }
     importFile = importPreview = null;
-    open(`${header('Добавить тренировки', 'Сначала проверим файл и покажем, что будет добавлено.')}<form id="import-preview-form"><label class="field"><span class="field-label">Файл CSV или TCX</span><input name="file" type="file" accept=".csv,.tcx,text/csv,application/xml" required></label><p class="small-print">До 1 МиБ и 100 тренировок. CSV: id,date,kind,minutes,distance. Типы: running, walking, cycling, swimming, strength, other. Дистанция — в метрах.</p>${errorBox}<div class="dialog-actions"><button type="button" class="button outline" data-action="import-template">Шаблон CSV</button><button type="submit" class="button primary">Проверить файл ${icon('arrow')}</button></div></form>`);
+    open(`${header('Добавить тренировки', state().importMode === 'queued' ? 'Загрузите файл в фоне или проверьте тренировки перед привязкой к плану.' : 'Сначала проверим файл и покажем, что будет добавлено.')}<form id="import-preview-form"><label class="field"><span class="field-label">Файл CSV или TCX</span><input name="file" type="file" accept=".csv,.tcx,text/csv,application/xml" required></label><p class="small-print">До 1 МиБ и 100 тренировок. CSV: id,date,kind,minutes,distance. Типы: running, walking, cycling, swimming, strength, other. Дистанция — в метрах.</p>${errorBox}<div class="dialog-actions"><button type="button" class="button outline" data-action="import-template">Шаблон CSV</button>${state().importMode === 'queued' ? '<button type="submit" value="queue" class="button primary">Импортировать в фоне</button>' : ''}<button type="submit" value="preview" class="button outline">Проверить файл ${icon('arrow')}</button></div></form>`);
+  }
+
+  function prepareImport(format, content) {
+    if (importFile?.format === format && importFile.content === content) return;
+    importFile = { format, content };
+    if (state().importMode === 'queued') {
+      importFile.requestId = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('');
+    }
+  }
+
+  async function submitImport(revision, completePlanned) {
+    const queued = state().importMode === 'queued';
+    const body = { ...importFile, revision, completePlanned };
+    const saved = await ctx.mutate('/api/import', body, 'POST', queued ? 'Импорт принят. Статус доступен в разделе «Моё движение».' : 'Тренировки сохранены.', queued ? importHistory.accepted : undefined);
+    if (saved) { importFile = importPreview = null; importBinding = ''; ctx.navigate('activities'); }
   }
 
   function showImportPreview() {
     const items = importPreview.workouts, count = items.filter(item => !item.duplicate).length;
-    open(`${header('Проверьте тренировки', `${count} новых · ${items.length - count} уже сохранены`)}<div class="import-preview">${items.map(item => `<div><span>${dateLabel(item.date)} · ${esc(kinds[item.kind])}</span><strong>${Number(item.minutes).toLocaleString('ru-RU', { maximumFractionDigits: 1 })} мин</strong><small>${item.duplicate ? 'Уже есть' : item.canComplete ? 'Есть неотмеченное занятие в плане' : 'Отдельная активность'}</small></div>`).join('')}</div><form id="import-save-form"><label class="consent-row"><input type="checkbox" name="completePlanned"><span>Также отметить выполненными совпадающие по дате занятия моего плана. Уже отмеченные пропуски сохранятся.</span></label><p class="small-print">Отдельные активности останутся в истории движения. Повтор того же файла не создаст дубликаты.</p>${errorBox}<div class="dialog-actions"><button type="button" class="button outline" data-action="import-open">Другой файл</button><button type="submit" class="button primary">Сохранить тренировки ${icon('check')}</button></div></form>`);
+    open(`${header('Проверьте тренировки', `${count} новых · ${items.length - count} уже сохранены`)}<div class="import-preview">${items.map(item => `<div><span>${dateLabel(item.date)} · ${esc(kinds[item.kind])}</span><strong>${Number(item.minutes).toLocaleString('ru-RU', { maximumFractionDigits: 1 })} мин</strong><small>${item.duplicate ? 'Уже есть' : item.canComplete ? 'Есть неотмеченное занятие в плане' : 'Отдельная активность'}</small></div>`).join('')}</div><form id="import-save-form"><label class="consent-row"><input type="checkbox" name="completePlanned"><span>Также отметить выполненными совпадающие по дате занятия моего плана. Уже отмеченные пропуски сохранятся.</span></label><p class="small-print">Отдельные активности останутся в истории движения. Повтор того же файла не создаст дубликаты.</p>${errorBox}<div class="dialog-actions"><button type="button" class="button outline" data-action="import-open">Другой файл</button><button type="submit" class="button primary">${state().importMode === 'queued' ? 'Запустить импорт' : 'Сохранить тренировки'} ${icon('check')}</button></div></form>`);
   }
 
   function reminderDialog() {
@@ -111,6 +130,7 @@ export function createFeatures(ctx) {
   async function handleClick(action, button) {
     switch (action) {
       case 'activities': case 'assistant': ctx.closeDialog(); ctx.navigate(action); return true;
+      case 'import-status-retry': await importHistory.reload(); return true;
       case 'import-open': importDialog(); return true;
       case 'import-template': downloadBlob(new Blob([`id,date,kind,minutes,distance\nmy-walk-1,${isoDate()},walking,30,2000\n`], { type: 'text/csv;charset=utf-8' }), 'rhythm-template.csv'); return true;
       case 'reminders': reminderDialog(); return true;
@@ -155,16 +175,22 @@ export function createFeatures(ctx) {
       if (formID === 'import-preview-form' || formID === 'restore-preview-form') {
         const file = data.get('file'), max = formID === 'import-preview-form' ? 1024 * 1024 : 4 * 1024 * 1024;
         if (!file?.size || file.size > max) throw new Error(`Выберите непустой файл до ${max / 1024 / 1024} МиБ.`);
-        const submit = form.querySelector('[type=submit]'); submit.disabled = true;
-        const generation = readGeneration, binding = state().sessionBinding;
+        const submit = event.submitter || form.querySelector('[type=submit]'); submit.disabled = true;
+        const generation = readGeneration, binding = state().sessionBinding, revision = state().revision;
         try {
           const content = await file.text();
           if (generation !== readGeneration || binding !== state().sessionBinding || !form.isConnected || !ctx.dialogOpen()) return true;
           if (formID === 'import-preview-form') {
             const format = file.name.toLowerCase().endsWith('.tcx') ? 'tcx' : 'csv';
+            if (event.submitter?.value === 'queue' && state().importMode === 'queued') {
+              prepareImport(format, content);
+              await submitImport(revision, false);
+              return true;
+            }
             const preview = await request('/api/import/preview', { format, content });
             if (generation !== readGeneration || binding !== state().sessionBinding || !form.isConnected || !ctx.dialogOpen()) return true;
-            importFile = { format, content }; importPreview = preview; importBinding = binding; showImportPreview();
+            prepareImport(format, content);
+            importPreview = preview; importBinding = binding; showImportPreview();
           } else {
             const parsed = JSON.parse(content);
             if (!parsed || parsed.exportVersion !== 2 || !Array.isArray(parsed.entries)) throw new Error('Нужна резервная копия Ритма версии 2.');
@@ -175,7 +201,7 @@ export function createFeatures(ctx) {
         } finally { submit.disabled = false; }
       } else if (formID === 'import-save-form' && importFile) {
         if (importBinding !== state().sessionBinding || importPreview.revision !== state().revision) throw new Error('Дневник изменился. Закройте окно, обновите страницу и проверьте файл заново перед сохранением.');
-        if (await ctx.mutate('/api/import', { ...importFile, revision: importPreview.revision, completePlanned: data.has('completePlanned') }, 'POST', 'Тренировки сохранены.')) { importFile = importPreview = null; importBinding = ''; ctx.navigate('activities'); }
+        await submitImport(importPreview.revision, data.has('completePlanned'));
       } else if (formID === 'reminder-form') {
         await ctx.mutate('/api/reminders', { revision: state().revision, reminder: { enabled: data.has('enabled'), time: data.get('time'), beforeMinutes: Number(data.get('beforeMinutes')) } }, 'POST', 'Настройки сохранены. Скачайте календарь с новыми параметрами.');
       } else if (formID === 'restore-save-form' && backup) {
@@ -211,5 +237,5 @@ export function createFeatures(ctx) {
     }
   }
 
-  return { activities, assistant, handleClick, handleSubmit, loadWeek, reset, tick };
+  return { activities, setImportVisible: importHistory.setVisible, assistant, handleClick, handleSubmit, loadWeek, reset, tick };
 }

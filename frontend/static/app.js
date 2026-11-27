@@ -29,6 +29,8 @@ let mutationBusy = false;
 let progressDays = 7, activityDays = 30, journalFilter = 'all', historyView = null;
 let dialogReturnFocus = null, refreshPending = false, refreshing = false, lifecycleTimer, stateEpoch = 0;
 const features = createFeatures({
+  refreshDiary: () => refreshState(true),
+  showImportHistory: html => { const panel = document.getElementById('import-history'); if (panel) panel.innerHTML = html; },
   getState: () => state, dialogHeader, openDialog, closeDialog, render, toast, navigate, profileDialog,
   isBusy: () => mutationBusy, dialogOpen: () => dialog.open,
   onError: error => { if (error.code === 'session_changed') blockChangedSession(); else if (error.code !== 'stale_session') toast(error.message); },
@@ -104,11 +106,15 @@ function toast(message) {
   const element = document.querySelector('#toast'); element.textContent = message; element.hidden = false;
   toastTimer = setTimeout(() => { element.hidden = true; }, 4500);
 }
+function syncImportHistory() {
+  features.setImportVisible(ready && route === 'activities' && state.importMode === 'queued' && !!state.profile && !document.hidden);
+}
 function render() {
   const content = !ready ? `<section class="connection-state" role="status"><span class="wordmark">ритм<span>.</span></span><h1>${loadError ? 'Вернёмся к вашему ритму' : 'Загружаем ваше пространство'}</h1><p>${loadError ? 'Восстановите соединение или войдите в аккаунт, чтобы продолжить.' : 'Проверяем сохранённый план и дневник.'}</p></section>` : ({ overview: () => overview(state), week: () => week(state, showNext, historyView), journal: () => journal(state, journalFilter), insights: () => insights(state, progressDays, activityDays), about, activities: features.activities, wellness: wellness.view, nutrition: nutrition.view, exercises: exerciseLibrary.view, assistant: () => coach.view() + `<div id="rules-helper">${features.assistant()}</div>`, lab: () => lab(labResult, labBusy) })[route]();
   root.innerHTML = shell(state, route, content, { preview: miniPreview, error: loadError, stale: staleError, lastSuccess, draft: ready && Boolean(pendingEntry) });
   // On narrow screens the latest observations should be visible first.
   root.querySelectorAll('.history-chart.month').forEach(chart => { chart.scrollLeft = chart.scrollWidth; });
+  syncImportHistory();
   document.title = `${routes[route].title} · Ритм`;
   if (telegram) route === 'overview' ? telegram.BackButton.hide() : telegram.BackButton.show();
 }
@@ -424,7 +430,7 @@ async function boot() {
   render();
   if (route === 'nutrition' && ready) void nutrition.load();
 }
-async function saveMutation(path, body, method, message) {
+async function saveMutation(path, body, method, message, onReceipt) {
   if (mutationBusy || !ready) return false;
   mutationBusy = true;
   const controls = [...dialog.querySelectorAll('button,input,select')].map(element => [element, element.disabled]);
@@ -433,7 +439,8 @@ async function saveMutation(path, body, method, message) {
   const errorBox = dialog.querySelector('#form-error');
   if (errorBox) errorBox.textContent = '';
   try {
-    applyState(await request(path, body, method));
+    const result = await request(path, body, method);
+    if (onReceipt) onReceipt(result); else applyState(result);
     closeDialog(true); loadError = ''; render(); toast(message); haptic();
     if (historyView) await features.loadWeek(historyView.weekStart);
     return true;
@@ -479,10 +486,17 @@ function startLifecycle() {
   }, 15000);
 }
 document.addEventListener('change', event => { exerciseLibrary.handleChange(event); if (event.target.id === 'week-select') void features.loadWeek(event.target.value); wellness.handleChange(event); nutrition.handleChange(event); });
-document.addEventListener('visibilitychange', () => { if (!document.hidden) void refreshState(); });
+document.addEventListener('visibilitychange', () => {
+  syncImportHistory();
+  if (!document.hidden) void refreshState();
+});
 window.addEventListener('focus', () => { void refreshState(); });
-window.addEventListener('pagehide', () => { clearInterval(lifecycleTimer); });
-window.addEventListener('pageshow', () => { startLifecycle(); void refreshState(); });
+window.addEventListener('pagehide', () => { clearInterval(lifecycleTimer); features.setImportVisible(false); });
+window.addEventListener('pageshow', () => {
+  startLifecycle();
+  syncImportHistory();
+  void refreshState();
+});
 dialog.addEventListener('close', () => {
   if (!dialog.open) exerciseLibrary.disposeDialog();
   // Native dialogs restore focus themselves. Repair only a removed trigger;

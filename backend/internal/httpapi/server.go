@@ -30,6 +30,7 @@ type Repository interface {
 }
 
 type Config struct {
+	ImportJobs    ImportJobs
 	Repository    Repository
 	Storage       string
 	Secret        []byte
@@ -51,6 +52,7 @@ type Config struct {
 }
 
 type Server struct {
+	imports        ImportJobs
 	repo           Repository
 	storage        string
 	secret         []byte
@@ -94,7 +96,7 @@ func New(c Config) (*Server, error) {
 	if c.AITimeout < time.Second || c.AITimeout > 30*time.Second {
 		return nil, errors.New("AI timeout must be between 1 and 30 seconds")
 	}
-	s := &Server{repo: c.Repository, secret: append([]byte(nil), c.Secret...), botToken: c.BotToken, location: c.Location, logger: c.Logger, clock: c.Now, ai: c.AI, aiModel: c.AIModel, aiQuota: aiLimiter{hourly: c.AIHourlyLimit}, accounts: c.Accounts}
+	s := &Server{imports: c.ImportJobs, repo: c.Repository, secret: append([]byte(nil), c.Secret...), botToken: c.BotToken, location: c.Location, logger: c.Logger, clock: c.Now, ai: c.AI, aiModel: c.AIModel, aiQuota: aiLimiter{hourly: c.AIHourlyLimit}, accounts: c.Accounts}
 	var err error
 	s.trustedProxies, err = parseTrustedProxies(c.TrustedProxyCIDRs)
 	if err != nil {
@@ -104,6 +106,9 @@ func New(c Config) (*Server, error) {
 	s.storage = c.Storage
 	if s.storage == "" {
 		s.storage = "file"
+	}
+	if s.storage == "postgresql" && s.imports == nil {
+		return nil, errors.New("PostgreSQL workout import queue is required")
 	}
 	if s.storage != "file" && s.storage != "postgresql" {
 		return nil, errors.New("invalid storage kind")
@@ -135,10 +140,11 @@ func New(c Config) (*Server, error) {
 func (s *Server) now() time.Time { return s.clock().In(s.location) }
 
 type state struct {
-	Limits   collectionLimits `json:"limits"`
-	Revision uint64           `json:"revision"`
-	Profile  *rhythm.Profile  `json:"profile"`
-	Entries  []rhythm.Entry   `json:"entries"`
+	ImportMode string           `json:"importMode"`
+	Limits     collectionLimits `json:"limits"`
+	Revision   uint64           `json:"revision"`
+	Profile    *rhythm.Profile  `json:"profile"`
+	Entries    []rhythm.Entry   `json:"entries"`
 	rhythm.Projection
 	Identity            string                     `json:"identity"`
 	AccountsEnabled     bool                       `json:"accountsEnabled"`
@@ -185,7 +191,11 @@ func (s *Server) state(r rhythm.Record, principal string) state {
 	if r.MealSelections == nil {
 		r.MealSelections = []rhythm.MealSelection{}
 	}
-	return state{Limits: currentCollectionLimits(), Revision: r.Revision, Profile: r.Profile, Entries: r.Entries, Projection: projection, Identity: identity, AccountsEnabled: s.accounts != nil, SessionBinding: s.sessionBinding(principal), ExportVersion: rhythm.ExportVersion, Today: now.Format(time.DateOnly), TimeZone: s.location.String(), CurrentWeekStart: rhythm.WeekStart(now).Format(time.DateOnly), HistoryEditableFrom: rhythm.EditableFrom(now), Weeks: r.Weeks, AcceptedNextPlan: rhythm.AcceptedNextPlan(r, now), NextPlanToken: rhythm.ProposalToken(projection), Workouts: r.Workouts, Reminder: r.Reminder, AI: s.aiStatus(), SessionAdjustments: r.SessionAdjustments, HRVEntries: r.HRVEntries, BodyEntries: r.BodyEntries, MealSelections: r.MealSelections}
+	mode := "immediate"
+	if s.imports != nil {
+		mode = "queued"
+	}
+	return state{ImportMode: mode, Limits: currentCollectionLimits(), Revision: r.Revision, Profile: r.Profile, Entries: r.Entries, Projection: projection, Identity: identity, AccountsEnabled: s.accounts != nil, SessionBinding: s.sessionBinding(principal), ExportVersion: rhythm.ExportVersion, Today: now.Format(time.DateOnly), TimeZone: s.location.String(), CurrentWeekStart: rhythm.WeekStart(now).Format(time.DateOnly), HistoryEditableFrom: rhythm.EditableFrom(now), Weeks: r.Weeks, AcceptedNextPlan: rhythm.AcceptedNextPlan(r, now), NextPlanToken: rhythm.ProposalToken(projection), Workouts: r.Workouts, Reminder: r.Reminder, AI: s.aiStatus(), SessionAdjustments: r.SessionAdjustments, HRVEntries: r.HRVEntries, BodyEntries: r.BodyEntries, MealSelections: r.MealSelections}
 }
 
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {

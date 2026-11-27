@@ -21,7 +21,8 @@ const (
 	// schemaVersion and add structural fingerprints below, with an integration test
 	// from the previous populated version. Unregistered embedded files fail closed.
 	initialVersion = 20261018090000
-	schemaVersion  = 20261018090100
+	indexVersion   = 20261018090100
+	schemaVersion  = 20261128090000
 	legacyVersion  = 1
 	legacyChecksum = "bf56b448909735999163e4596e7fb4e1bb082ce48ff2fd237a3c474226256059"
 	legacyTableSQL = "CREATE TABLE rhythm_schema_migrations (version bigint PRIMARY KEY, checksum text NOT NULL, applied_at timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP)"
@@ -32,11 +33,12 @@ const (
 	// just because its legacy checksum row happens to be correct.
 	schemaV1Fingerprint = "292fe420e356b4cf17953e792b8fbf45a7ecd3888d4161c54bf0eb0bc1ca70ef"
 	schemaV2Fingerprint = "31c2e1ae2b32e7598b9e04ae07c890a4d718eca568da84944ea8b34a316f42c6"
+	schemaV3Fingerprint = "5bd5bb57200127e3760ff92bc7084306cc63ec8b8187bcfbe3acbe3df3bb8a28"
 	gooseFingerprint    = "0fce8c6ab2b885863fe3d32766a1d721f5fa03ae8be9fec984b7677e2572422b"
 )
 
 func migrationNames() []string {
-	return []string{"20261018090000_initial.sql", "20261018090100_diaries_updated_at_index.sql"}
+	return []string{"20261018090000_initial.sql", "20261018090100_diaries_updated_at_index.sql", "20261128090000_workout_import_outbox.sql"}
 }
 
 func migration() ([]byte, string, error) {
@@ -110,7 +112,7 @@ type migrationState struct {
 	applied map[int64]time.Time
 }
 
-func migrationVersions() []int64 { return []int64{initialVersion, schemaVersion} }
+func migrationVersions() []int64 { return []int64{initialVersion, indexVersion, schemaVersion} }
 
 // Status is read-only, including on an empty database. Goose's Provider.Status
 // initializes its version table, so it is deliberately not used for this command.
@@ -154,8 +156,8 @@ func (s *Store) MigrateTo(ctx context.Context, target int64) (result error) {
 	case 1:
 		target = initialVersion
 	case 2:
-		target = schemaVersion
-	case initialVersion, schemaVersion:
+		target = indexVersion
+	case initialVersion, indexVersion, schemaVersion:
 	default:
 		return errors.New("unknown migration target; use a registered timestamp or alias 1/2; down migrations are disabled")
 	}
@@ -243,7 +245,7 @@ func (s *Store) normalizeMigrationVersions(ctx context.Context) error {
 		if !before.numeric {
 			return nil
 		}
-		result, err := tx.Exec(ctx, "UPDATE goose_db_version SET version_id=CASE version_id WHEN 1 THEN $1::bigint WHEN 2 THEN $2::bigint END WHERE version_id IN (1,2)", int64(initialVersion), int64(schemaVersion))
+		result, err := tx.Exec(ctx, "UPDATE goose_db_version SET version_id=CASE version_id WHEN 1 THEN $1::bigint WHEN 2 THEN $2::bigint END WHERE version_id IN (1,2)", int64(initialVersion), int64(indexVersion))
 		if err != nil {
 			return dbError(err)
 		}
@@ -328,6 +330,8 @@ func inspectMigrations(ctx context.Context, q querier) (migrationState, error) {
 	case schemaV1Fingerprint:
 		physicalVersion = initialVersion
 	case schemaV2Fingerprint:
+		physicalVersion = indexVersion
+	case schemaV3Fingerprint:
 		physicalVersion = schemaVersion
 	default:
 		return state, ErrSchema
@@ -376,6 +380,9 @@ func inspectMigrations(ctx context.Context, q querier) (migrationState, error) {
 			}
 			expected := versions[position]
 			if state.numeric {
+				if position > 2 {
+					return state, ErrSchema
+				}
 				expected = int64(position)
 			}
 			if version != expected {

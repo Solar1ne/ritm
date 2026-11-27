@@ -91,7 +91,7 @@ def run(args, logs, fixture):
             require([row['version_id'] for row in baseline] == [0, INITIAL_VERSION], 'Unexpected Goose baseline history')
             require([row['version_id'] for row in history] == [0, INITIAL_VERSION, INDEX_VERSION] and history[:2] == baseline
                     and all(row['is_applied'] for row in history), 'Unexpected Goose v2 history')
-            runner.run('repeat-migrate', [*dbctl, 'migrate'])
+            runner.run('repeat-migrate', [*dbctl, 'migrate-to', str(INDEX_VERSION)])
             require(query('history-after-repeat', HISTORY) == history and query('records-after-repeat', DIARIES) == before,
                     'A repeated migration changed history or records')
 

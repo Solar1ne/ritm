@@ -33,6 +33,7 @@ services:
     restart: unless-stopped
     environment:
       ADDR: ":8080"
+      TIME_ZONE: "${TIME_ZONE:-Europe/Moscow}"
       DATA_DIR: /data
       DATABASE_URL: "postgres://rhythm_app@db:5432/rhythm?sslmode=disable"
       PGPASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}"
@@ -47,6 +48,20 @@ services:
       AI_HOURLY_LIMIT: "${AI_HOURLY_LIMIT:-60}"
     volumes:
       - rhythm-data:/data
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+  worker:
+    build: .
+    entrypoint: [/rhythm-workout-worker]
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: "postgres://rhythm_app@db:5432/rhythm?sslmode=disable"
+      PGPASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}"
+      TIME_ZONE: "${TIME_ZONE:-Europe/Moscow}"
     depends_on:
       migrate:
         condition: service_completed_successfully

@@ -1,7 +1,6 @@
 package httpapi
 
 import (
-	"crypto/sha256"
 	"encoding/hex"
 	"net/http"
 	"slices"
@@ -57,12 +56,17 @@ func (s *Server) serveExtras(w http.ResponseWriter, r *http.Request) bool {
 	case "POST /api/nutrition/preview":
 		s.nutritionPreview(w, r)
 	default:
+		if r.Method == http.MethodGet && (r.URL.Path == importJobsPath || strings.HasPrefix(r.URL.Path, importJobsPath+"/")) {
+			s.readImportJobs(w, r)
+			return true
+		}
 		return false
 	}
 	return true
 }
 
 type importInput struct {
+	RequestID       string  `json:"requestId,omitempty"`
 	Revision        *uint64 `json:"revision"`
 	Format          string  `json:"format"`
 	Content         string  `json:"content"`
@@ -87,23 +91,14 @@ func (s *Server) importWorkouts(w http.ResponseWriter, r *http.Request, preview 
 		s.fail(w, 400, "validation", "Нужно передать revision.")
 		return
 	}
-	format := workoutimport.Format(input.Format)
-	parsed, err := workoutimport.Parse(r.Context(), strings.NewReader(input.Content), format, s.location)
+	if !preview && s.imports != nil {
+		s.enqueueImport(w, r, id, input)
+		return
+	}
+	workouts, err := workoutimport.DecodeWorkouts(r.Context(), input.Content, workoutimport.Format(input.Format), s.location)
 	if err != nil {
 		s.fail(w, 400, "import_invalid", err.Error())
 		return
-	}
-	workouts := make([]rhythm.Workout, len(parsed))
-	for i, item := range parsed {
-		sum := sha256.Sum256([]byte(item.ExternalID))
-		kind := item.Kind
-		if kind == "running" {
-			kind = "run"
-		}
-		if kind == "walking" {
-			kind = "walk"
-		}
-		workouts[i] = rhythm.Workout{ID: hex.EncodeToString(sum[:]), Date: item.StartedAt.In(s.location).Format(time.DateOnly), StartedAt: item.StartedAt.UTC().Format(time.RFC3339Nano), Kind: kind, Source: input.Format, Minutes: item.Duration.Minutes(), DistanceMeters: item.DistanceMeters}
 	}
 	now := s.now()
 	if preview {

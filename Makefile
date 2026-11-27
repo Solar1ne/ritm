@@ -1,4 +1,4 @@
-.PHONY: run test check rat qa-release release db-create db-migrate db-status quest-7-check
+.PHONY: run test check rat qa-release release db-create db-migrate db-status quest-7-check quest-8-check worker
 export NAME
 run:
 	go run ./backend/cmd/server
@@ -22,6 +22,12 @@ db-status:
 
 quest-7-check:
 	python3 scripts/quest_7_check.py $(QUEST_ARGS)
+
+quest-8-check:
+	python3 scripts/quest_8_check.py $(QUEST_ARGS)
+
+worker:
+	python3 scripts/dev.py worker $(WORKER_ARGS)
 
 qa-release:
 	python3 scripts/qa.py $(QA_ARGS)

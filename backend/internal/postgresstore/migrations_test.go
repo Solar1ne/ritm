@@ -104,7 +104,7 @@ func TestGooseFreshStatusPopulatedUpgradeAndRepeat(t *testing.T) {
 	s, _ := testDatabase(t, false)
 	ctx := context.Background()
 	initial, err := s.Status(ctx)
-	if err != nil || initial.CurrentVersion != 0 || initial.TargetVersion != schemaVersion || initial.Legacy || len(initial.Versions) != 2 || initial.Versions[0].State != "pending" || initial.Versions[1].State != "pending" {
+	if err != nil || initial.CurrentVersion != 0 || initial.TargetVersion != schemaVersion || initial.Legacy || len(initial.Versions) != 3 || initial.Versions[0].State != "pending" || initial.Versions[1].State != "pending" {
 		t.Fatalf("fresh status: %+v %v", initial, err)
 	}
 	var absent bool
@@ -129,7 +129,7 @@ func TestGooseFreshStatusPopulatedUpgradeAndRepeat(t *testing.T) {
 		t.Fatal(err)
 	}
 	after, err := s.Status(ctx)
-	if err != nil || after.CurrentVersion != schemaVersion || after.Versions[1].State != "applied" || !reflect.DeepEqual(first.Versions[0], after.Versions[0]) {
+	if err != nil || after.CurrentVersion != indexVersion || after.Versions[1].State != "applied" || after.Versions[2].State != "pending" || !reflect.DeepEqual(first.Versions[0], after.Versions[0]) {
 		t.Fatalf("v2 status: %+v %v", after, err)
 	}
 	if !reflect.DeepEqual(before, businessRows(t, s)) {
@@ -143,13 +143,20 @@ func TestGooseFreshStatusPopulatedUpgradeAndRepeat(t *testing.T) {
 	if err := s.Migrate(ctx); err != nil {
 		t.Fatal(err)
 	}
+	head, err := s.Status(ctx)
+	if err != nil || head.CurrentVersion != schemaVersion || head.Versions[2].State != "applied" || !reflect.DeepEqual(before, businessRows(t, s)) {
+		t.Fatalf("outbox migration failed to preserve populated v2 database: %+v %v", head, err)
+	}
+	if err := s.Migrate(ctx); err != nil {
+		t.Fatal(err)
+	}
 	repeated, err := s.Status(ctx)
-	if err != nil || !reflect.DeepEqual(after, repeated) {
+	if err != nil || !reflect.DeepEqual(head, repeated) {
 		t.Fatalf("repeat changed migration history: %v", err)
 	}
 	var repeatedOID uint32
 	var versions int
-	if err := s.pool.QueryRow(ctx, "SELECT 'rhythm_diaries_updated_at'::regclass::oid, (SELECT count(*) FROM goose_db_version)").Scan(&repeatedOID, &versions); err != nil || repeatedOID != indexOID || versions != 3 {
+	if err := s.pool.QueryRow(ctx, "SELECT 'rhythm_diaries_updated_at'::regclass::oid, (SELECT count(*) FROM goose_db_version)").Scan(&repeatedOID, &versions); err != nil || repeatedOID != indexOID || versions != 4 {
 		t.Fatalf("repeat recreated index or version rows: %v", err)
 	}
 	if err := s.MigrateTo(ctx, 1); err == nil {
@@ -329,7 +336,7 @@ func TestGooseConcurrentMigratorsDoNotExhaustApplicationPool(t *testing.T) {
 		}
 	}
 	var count int
-	if err := s.pool.QueryRow(context.Background(), "SELECT count(*) FROM goose_db_version").Scan(&count); err != nil || count != 3 {
+	if err := s.pool.QueryRow(context.Background(), "SELECT count(*) FROM goose_db_version").Scan(&count); err != nil || count != 4 {
 		t.Fatalf("concurrent migration history=%d err=%v", count, err)
 	}
 }

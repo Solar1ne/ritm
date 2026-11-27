@@ -1,3 +1,4 @@
+import { confirmImport } from './import-check-helpers.mjs';
 // Browser acceptance for the full lifecycle. All accounts/data are synthetic,
 // isolated to this run and cleaned up. No Telegram messages or cloud API calls.
 import { createRequire } from 'node:module';
@@ -31,7 +32,7 @@ const close = () => page.locator('dialog').waitFor({state:'hidden'});
 async function importFile(content, filename = 'activities.csv') {
   await action('import-open').click();
   await page.locator('#import-preview-form input[type=file]').setInputFiles({name:filename,mimeType:filename.endsWith('tcx')?'application/xml':'text/csv',buffer:Buffer.from(content)});
-  await page.locator('#import-preview-form button[type=submit]').click();
+  await page.locator('#import-preview-form button[value=preview]').click();
   await page.locator('#import-save-form').waitFor();
 }
 try {
@@ -89,21 +90,44 @@ try {
   await page.goto(`${base}/#activities`,{waitUntil:'networkidle'});
   const csv = `id,date,kind,minutes,distance\nwalk-fixture,${firstSession.date},walking,32,2400\nrun-fixture,${isoDate()},running,20,3000\n`;
   await importFile(csv);await page.locator('#import-save-form input[type=checkbox]').check();
-  await page.locator('#import-save-form button[type=submit]').click();await close();
+  await confirmImport(page);
   data = await snapshot(ctx);assert.equal(data.workouts.length,2);assert.equal(data.workouts.find(w=>w.kind==='walk').sessionId,firstSession.date);assert.equal(data.plan.sessions[0].status,'done');
   const importedRevision=data.revision;
-  await importFile(csv);await page.locator('#import-save-form input[type=checkbox]').check();await page.locator('#import-save-form button[type=submit]').click();await close();
+  await importFile(csv);await page.locator('#import-save-form input[type=checkbox]').check();await confirmImport(page);
   data=await snapshot(ctx);assert.equal(data.workouts.length,2);assert.equal(data.revision,importedRevision);
   await page.locator('#toast').waitFor({state:'hidden'});
   await page.screenshot({path:resolve(output,'activities.png'),fullPage:true});
   check('CSV preview, explicit plan linking and repeated-file idempotency work through the UI');
 
+  if (data.importMode === 'queued') {
+    await action('import-open').click();
+    const fileInput = page.locator('#import-preview-form input[type=file]');
+    await fileInput.setInputFiles({ name: 'invalid-direct.csv', mimeType: 'text/csv', buffer: Buffer.from('bad header\n') });
+    const previews = [];
+    const capture = req => { if (new URL(req.url()).pathname === '/api/import/preview') previews.push(req.url()); };
+    page.on('request', capture);
+    const [accepted] = await Promise.all([
+      page.waitForResponse(resp => new URL(resp.url()).pathname === '/api/import' && resp.request().method() === 'POST'),
+      page.getByRole('button', { name: 'Импортировать в фоне', exact: true }).click(),
+    ]);
+    page.off('request', capture);
+    assert.deepEqual(previews, []);
+    assert.equal(accepted.status(), 202);
+    const receipt = await accepted.json();
+    await close();
+    await page.reload({ waitUntil: 'networkidle' });
+    await page.locator(`[data-job-id="${receipt.jobId}"][data-job-status="failed"]`).waitFor();
+    assert.equal((await snapshot(ctx)).revision, importedRevision);
+    check('Direct upload skips HTTP preview, recovers the same receipt after reload and shows a failed import without partial writes');
+  }
+
+
   await action('import-open').click();
   await page.locator('#import-preview-form input[type=file]').setInputFiles({name:'invalid.csv',mimeType:'text/csv',buffer:Buffer.from(`id,date,kind,minutes\nnew,${isoDate()},walking,20\nwalk-fixture,${firstSession.date},walking,99\n`)});
-  await page.locator('#import-preview-form button[type=submit]').click();await page.locator('#form-error').filter({hasText:'идентификатор'}).waitFor();
+  await page.locator('#import-preview-form button[value=preview]').click();await page.locator('#form-error').filter({hasText:'идентификатор'}).waitFor();
   assert.equal((await snapshot(ctx)).revision,importedRevision);await action('close').click();
   const tcx=`<?xml version="1.0"?><TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="Running"><Id>${isoDate()}T01:00:00Z</Id><Lap StartTime="${isoDate()}T01:00:00Z"><TotalTimeSeconds>600</TotalTimeSeconds><DistanceMeters>1500</DistanceMeters></Lap></Activity></Activities></TrainingCenterDatabase>`;
-  await importFile(tcx,'activity.tcx');await page.locator('#import-save-form button[type=submit]').click();await close();assert.equal((await snapshot(ctx)).workouts.length,3);
+  await importFile(tcx,'activity.tcx');await confirmImport(page);assert.equal((await snapshot(ctx)).workouts.length,3);
   await action('workout-delete').click();await page.locator('#fact-delete-form button[type=submit]').click();await close();assert.equal((await snapshot(ctx)).workouts.length,2);
   check('Conflicting import is atomic; TCX import and independent activity deletion work');
 

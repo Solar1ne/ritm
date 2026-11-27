@@ -38,6 +38,7 @@ func run(logger *slog.Logger) error {
 		return fmt.Errorf("load time zone: %w", err)
 	}
 	var repository httpapi.Repository
+	var importJobs httpapi.ImportJobs
 	var credentials accounts.Repository
 	var secret []byte
 	storage := "file"
@@ -54,7 +55,7 @@ func run(logger *slog.Logger) error {
 		if err != nil {
 			return err
 		}
-		repository, credentials, storage = store, store, "postgresql"
+		repository, credentials, importJobs, storage = store, store, store, "postgresql"
 	} else {
 		store, err := filestore.New(env("DATA_DIR", ".data"))
 		if err != nil {
@@ -82,7 +83,7 @@ func run(logger *slog.Logger) error {
 	if err != nil || aiHourlyLimit < 1 || aiHourlyLimit > 10000 {
 		return errors.New("AI_HOURLY_LIMIT must be an integer between 1 and 10000")
 	}
-	handler, err := httpapi.New(httpapi.Config{Repository: repository, Storage: storage, Secret: secret, BotToken: os.Getenv("TELEGRAM_BOT_TOKEN"), PublicURL: os.Getenv("PUBLIC_URL"), Location: location, Static: static, Logger: logger, AI: ai.client, AIProvider: ai.provider, AIModel: ai.model, AITimeout: ai.timeout, AIHourlyLimit: aiHourlyLimit, Accounts: accountService, TrustedProxyCIDRs: os.Getenv("TRUSTED_PROXY_CIDRS")})
+	handler, err := httpapi.New(httpapi.Config{ImportJobs: importJobs, Repository: repository, Storage: storage, Secret: secret, BotToken: os.Getenv("TELEGRAM_BOT_TOKEN"), PublicURL: os.Getenv("PUBLIC_URL"), Location: location, Static: static, Logger: logger, AI: ai.client, AIProvider: ai.provider, AIModel: ai.model, AITimeout: ai.timeout, AIHourlyLimit: aiHourlyLimit, Accounts: accountService, TrustedProxyCIDRs: os.Getenv("TRUSTED_PROXY_CIDRS")})
 	if err != nil {
 		return err
 	}

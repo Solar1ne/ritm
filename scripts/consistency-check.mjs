@@ -1,3 +1,4 @@
+import { importedState } from './import-check-helpers.mjs';
 // Real local Go/PostgreSQL acceptance with synthetic accounts; no AI or Telegram.
 import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -24,6 +25,7 @@ async function mutate(context, path, current, fields) {
     headers: { Origin: base, 'X-Rhythm-Session': current.sessionBinding },
     data: { revision: current.revision, ...fields },
   });
+  if (path === '/api/import') return importedState(context, base, current, response);
   assert.equal(response.status(), 200, await response.text());
   return response.json();
 }
