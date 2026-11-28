@@ -37,6 +37,24 @@ class DevConfigTest(unittest.TestCase):
         self.assertNotEqual(environment['PATH'], 'untrusted')
         self.assertEqual(environment['DATABASE_URL'], 'postgres://fixture@localhost/rhythm_test')
 
+    def test_custom_yaml_reaches_commands_without_a_private_database_file(self):
+        overrides = {'DATABASE_URL': '', 'RHYTHM_CONFIG': '/tmp/synthetic-app.yml'}
+        for command in ('start', 'worker', 'migrate', 'status'):
+            with self.subTest(command=command), patch('subprocess.run') as check:
+                env = self.run_script('', overrides=overrides, args=[command])
+                self.assertEqual(env['RHYTHM_CONFIG'], overrides['RHYTHM_CONFIG'])
+                self.assertNotIn('ADDR', env)
+                if command == 'start':
+                    self.assertEqual(check.call_args.args[0], ['go', 'run', './backend/cmd/db', 'status'])
+                else:
+                    check.assert_not_called()
+
+    def test_explicit_profile_only_imports_credentials_from_legacy_integrations_file(self):
+        env = self.run_script('AI_HOURLY_LIMIT=5\nDEEPSEEK_API_KEY=fixture\n',
+                              overrides={'RHYTHM_CONFIG': '/tmp/synthetic-app.yml'})
+        self.assertNotIn('AI_HOURLY_LIMIT', env)
+        self.assertEqual(env['DEEPSEEK_API_KEY'], 'fixture')
+
     def test_process_environment_takes_precedence(self):
         environment = self.run_script('DEEPSEEK_API_KEY=old-fixture\n', overrides={'DEEPSEEK_API_KEY': 'new-fixture'})
         self.assertEqual(environment['DEEPSEEK_API_KEY'], 'new-fixture')

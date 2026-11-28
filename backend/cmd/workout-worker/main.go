@@ -16,6 +16,7 @@ import (
 	"time"
 	_ "time/tzdata"
 
+	"rhythm/config"
 	"rhythm/internal/importjobs"
 	"rhythm/internal/postgresstore"
 )
@@ -26,14 +27,14 @@ type options struct {
 	delay, lease, poll time.Duration
 }
 
-func parseOptions(args []string, output io.Writer) (options, error) {
+func parseOptions(args []string, output io.Writer, defaults config.WorkerConfig) (options, error) {
 	var o options
 	fs := flag.NewFlagSet("workout-worker", flag.ContinueOnError)
 	fs.SetOutput(output)
-	fs.StringVar(&o.role, "role", "both", "run relay, worker, or both")
+	fs.StringVar(&o.role, "role", defaults.Role, "run relay, worker, or both")
 	fs.StringVar(&o.workerID, "worker-id", "", "identifier shown in job history (default: generated per process)")
-	fs.DurationVar(&o.poll, "poll", 500*time.Millisecond, "interval while the queue is empty")
-	fs.DurationVar(&o.lease, "lease", 30*time.Second, "duration of each processing claim")
+	fs.DurationVar(&o.poll, "poll", defaults.Poll, "interval while the queue is empty")
+	fs.DurationVar(&o.lease, "lease", defaults.Lease, "duration of each processing claim")
 	fs.BoolVar(&o.once, "once", false, "perform one iteration and exit (also exits on an empty queue)")
 	fs.BoolVar(&o.crash, "crash-after-claim", false, "exit with status 75 after a committed claim; requires --once")
 	fs.BoolVar(&o.wait, "wait-after-claim", false, "wait for SIGUSR1 after claiming; requires --once")
@@ -84,27 +85,26 @@ func main() {
 }
 
 func run(logger *slog.Logger) error {
-	o, err := parseOptions(os.Args[1:], os.Stderr)
+	cfg, err := config.Load()
 	if err != nil {
 		return err
 	}
-	zone := os.Getenv("TIME_ZONE")
-	if zone == "" {
-		zone = "Europe/Moscow"
+	o, err := parseOptions(os.Args[1:], os.Stderr, cfg.Worker)
+	if err != nil {
+		return err
 	}
-	loc, err := time.LoadLocation(zone)
+	loc, err := time.LoadLocation(cfg.TimeZone)
 	if err != nil {
 		return fmt.Errorf("load TIME_ZONE: %w", err)
 	}
-	url := os.Getenv("DATABASE_URL")
-	if url == "" {
-		return errors.New("DATABASE_URL is required for the PostgreSQL import queue")
+	if cfg.Database.URL == "" {
+		return errors.New("configure database.url or set DATABASE_URL for the PostgreSQL import queue")
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 	setup, cancel := context.WithTimeout(ctx, 15*time.Second)
 	defer cancel()
-	store, err := postgresstore.Open(setup, url)
+	store, err := postgresstore.Open(setup, cfg.Database.URL)
 	if err != nil {
 		return err
 	}

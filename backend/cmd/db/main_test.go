@@ -45,6 +45,7 @@ func TestCreateMigrationIsOfflineUTCTimestampAndForwardOnly(t *testing.T) {
 	t.Cleanup(func() { os.Args = original })
 	// Even an unusable configured URL must not be parsed or opened for authoring.
 	t.Setenv("DATABASE_URL", "this-is-not-a-database-url")
+	t.Setenv("RHYTHM_CONFIG", filepath.Join(dir, "missing.yml"))
 	os.Args = []string{"rhythm-db", "create", "-dir", dir, "diary_index"}
 	before := time.Now().UTC().Truncate(time.Second)
 	if err := run(); err != nil {

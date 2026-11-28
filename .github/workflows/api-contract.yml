@@ -16,6 +16,10 @@ on:
 permissions:
   contents: read
 
+env:
+  CI_GO_VERSION: '1.25.x'
+  CI_NODE_VERSION: '24'
+
 jobs:
   lint:
     runs-on: ubuntu-24.04
@@ -26,11 +30,11 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
-          go-version: '1.25.x'
+          go-version: ${{ env.CI_GO_VERSION }}
           cache-dependency-path: backend/go.sum
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version: '24'
+          node-version: ${{ env.CI_NODE_VERSION }}
           cache: npm
       - run: npm ci --ignore-scripts
       - run: make lint
@@ -45,7 +49,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
-          go-version: '1.25.x'
+          go-version: ${{ env.CI_GO_VERSION }}
           cache-dependency-path: backend/go.sum
       - name: Install contract and database tools
         run: |
@@ -64,11 +68,11 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
-          go-version: '1.25.x'
+          go-version: ${{ env.CI_GO_VERSION }}
           cache-dependency-path: backend/go.sum
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
-          node-version: '24'
+          node-version: ${{ env.CI_NODE_VERSION }}
           cache: npm
       - name: Install test dependencies
         run: |
@@ -109,7 +113,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
-          go-version: '1.25.x'
+          go-version: ${{ env.CI_GO_VERSION }}
           cache-dependency-path: backend/go.sum
       - name: Build the Linux archive
         id: build

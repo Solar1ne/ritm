@@ -18,22 +18,23 @@ Push в ветку запускает четыре проверки в GitHub Ac
    sudo -u postgres createuser --no-superuser --no-createdb --no-createrole rhythm
    sudo -u postgres createdb --owner=rhythm rhythm
    sudo install -d -m 0755 /opt/rhythm /opt/rhythm/releases
-   sudo install -d -m 0700 /etc/rhythm
+   sudo install -d -o root -g rhythm -m 0750 /etc/rhythm
    sudo install -d -o rhythm -g rhythm -m 0700 /var/lib/rhythm
    sudo install -d -o postgres -g postgres -m 0700 /var/backups/rhythm
    sudo install -o root -g root -m 0600 /dev/null /etc/rhythm/app.env
-   sudoedit /etc/rhythm/app.env
+   sudo install -o root -g rhythm -m 0640 deploy/native/app.yml /etc/rhythm/app.yml
+   sudoedit /etc/rhythm/app.yml /etc/rhythm/app.env
    ```
 
-   В `app.env` укажите конфигурацию ниже, подставив фактический публичный HTTPS-адрес. `TRUSTED_PROXY_CIDRS` предполагает локальный обратный прокси, который сам устанавливает `X-Real-IP`. Настройте на нём TLS для нового адреса и передачу запросов на `127.0.0.1:8080`. Для AI и Telegram добавьте действующие секреты соответствующих интеграций. [Пример переменных](../.env.example) · [Шаблон Nginx](../deploy/native/nginx.conf.template).
+   В `/etc/rhythm/app.env` укажите путь к профилю. Здесь же задаются секреты интеграций, которые читает systemd.
 
    ```ini
-   DATABASE_URL=postgresql:///rhythm?host=/var/run/postgresql&sslmode=disable
-   ADDR=127.0.0.1:8080
-   PUBLIC_URL=https://ritm.example.org
-   TRUSTED_PROXY_CIDRS=127.0.0.1/32
-   TIME_ZONE=Europe/Moscow
+   RHYTHM_CONFIG=/etc/rhythm/app.yml
    ```
+
+   В `/etc/rhythm/app.yml` задайте `server.public_url` равным вашему фактическому публичному HTTPS-адресу. В [профиле VPS](../deploy/native/app.yml) указан Unix-сокет PostgreSQL и доверенный локальный прокси. На прокси настройте TLS, установку заголовка `X-Real-IP` и передачу запросов на `127.0.0.1:8080`. Для этого профиля оставьте адрес API `127.0.0.1:8080`, который используют прокси и проверка здоровья при обновлении. Файл YAML доступен для чтения группе `rhythm` и сохраняется между релизами. [Шаблон Nginx](../deploy/native/nginx.conf.template).
+
+   На существующем сервере с более старым бинарником сохраните рабочие переменные в `app.env` на период возможного отката. После перехода на версию с поддержкой YAML удалите перенесённые значения из окружения при плановом перезапуске. Непустая переменная имеет приоритет над одноимённой настройкой файла.
 
 2. Из корня проверенной копии репозитория установите инструменты администратора. Они обновляются вручную при изменении механизма деплоя. Устанавливаемый релиз содержит исполняемые файлы приложения, воркера, бота и Goose CLI проекта, а также файлы для эксплуатации.
 

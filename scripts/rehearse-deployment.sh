@@ -65,12 +65,9 @@ ln -sfnT "$root/releases/bootstrap" "$root/current"
 useradd --system --user-group --home-dir /var/lib/rhythm --no-create-home --shell /usr/sbin/nologin rhythm
 install -d -m 0700 -o rhythm -g rhythm /var/lib/rhythm
 install -d -m 0700 -o postgres -g postgres "$backups"
-install -d -m 0700 /etc/rhythm
-(umask 077; cat > /etc/rhythm/app.env <<'ENV'
-DATABASE_URL=postgresql:///rhythm?host=/var/run/postgresql&sslmode=disable
-ADDR=127.0.0.1:8080
-ENV
-)
+install -d -m 0750 -g rhythm /etc/rhythm
+install -m 0640 -g rhythm "$repo/deploy/native/app.yml" /etc/rhythm/app.yml
+(umask 077; printf '%s\n' 'RHYTHM_CONFIG=/etc/rhythm/app.yml' > /etc/rhythm/app.env)
 postgres 'CREATE ROLE rhythm LOGIN'
 postgres 'CREATE DATABASE rhythm OWNER rhythm'
 for unit in "${units[@]}"; do

@@ -1,0 +1,22 @@
+# Built into each Go service. RHYTHM_CONFIG selects an optional partial override.
+# Supply credentials via the environment. Environment overrides take precedence.
+time_zone: Europe/Moscow
+server:
+  address: "127.0.0.1:8080"
+  data_dir: .data
+  public_url: ""
+  trusted_proxy_cidrs: ""
+database:
+  # Empty selects file storage for the web server. The worker requires PostgreSQL.
+  url: ""
+ai:
+  # An empty provider selects by the available credential.
+  provider: ""
+  deepseek_model: deepseek-flash
+  openai_model: gpt-4.1-mini
+  timeout_seconds: 0 # Provider default
+  hourly_limit: 60
+worker:
+  role: both
+  poll: 500ms
+  lease: 30s

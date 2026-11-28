@@ -10,11 +10,11 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
-	"strconv"
 	"syscall"
 	"time"
 	_ "time/tzdata"
 
+	"rhythm/config"
 	"rhythm/frontend"
 	"rhythm/internal/accounts"
 	"rhythm/internal/filestore"
@@ -33,7 +33,15 @@ func main() {
 func run(logger *slog.Logger) error {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	location, err := time.LoadLocation(env("TIME_ZONE", "Europe/Moscow"))
+	cfg, err := config.Load()
+	if err != nil {
+		return err
+	}
+	ai, err := configureAI(cfg.AI, os.Getenv("OPENAI_API_KEY"), os.Getenv("DEEPSEEK_API_KEY"))
+	if err != nil {
+		return err
+	}
+	location, err := time.LoadLocation(cfg.TimeZone)
 	if err != nil {
 		return fmt.Errorf("load time zone: %w", err)
 	}
@@ -42,8 +50,8 @@ func run(logger *slog.Logger) error {
 	var credentials accounts.Repository
 	var secret []byte
 	storage := "file"
-	if url := os.Getenv("DATABASE_URL"); url != "" {
-		store, err := postgresstore.Open(ctx, url)
+	if cfg.Database.URL != "" {
+		store, err := postgresstore.Open(ctx, cfg.Database.URL)
 		if err != nil {
 			return err
 		}
@@ -57,7 +65,7 @@ func run(logger *slog.Logger) error {
 		}
 		repository, credentials, importJobs, storage = store, store, store, "postgresql"
 	} else {
-		store, err := filestore.New(env("DATA_DIR", ".data"))
+		store, err := filestore.New(cfg.Server.DataDir)
 		if err != nil {
 			return err
 		}
@@ -75,27 +83,24 @@ func run(logger *slog.Logger) error {
 	if err != nil {
 		return fmt.Errorf("load website: %w", err)
 	}
-	ai, err := configureAI(os.Getenv)
+	botToken := os.Getenv("TELEGRAM_BOT_TOKEN")
+	handler, err := httpapi.New(httpapi.Config{
+		ImportJobs: importJobs, Repository: repository, Storage: storage, Accounts: accountService,
+		Secret: secret, BotToken: botToken, PublicURL: cfg.Server.PublicURL, TrustedProxyCIDRs: cfg.Server.TrustedProxyCIDRs,
+		Location: location, Static: static, Logger: logger,
+		AI: ai.client, AIProvider: ai.provider, AIModel: ai.model, AITimeout: ai.timeout, AIHourlyLimit: cfg.AI.HourlyLimit,
+	})
 	if err != nil {
 		return err
 	}
-	aiHourlyLimit, err := strconv.Atoi(env("AI_HOURLY_LIMIT", "60"))
-	if err != nil || aiHourlyLimit < 1 || aiHourlyLimit > 10000 {
-		return errors.New("AI_HOURLY_LIMIT must be an integer between 1 and 10000")
-	}
-	handler, err := httpapi.New(httpapi.Config{ImportJobs: importJobs, Repository: repository, Storage: storage, Secret: secret, BotToken: os.Getenv("TELEGRAM_BOT_TOKEN"), PublicURL: os.Getenv("PUBLIC_URL"), Location: location, Static: static, Logger: logger, AI: ai.client, AIProvider: ai.provider, AIModel: ai.model, AITimeout: ai.timeout, AIHourlyLimit: aiHourlyLimit, Accounts: accountService, TrustedProxyCIDRs: os.Getenv("TRUSTED_PROXY_CIDRS")})
-	if err != nil {
-		return err
-	}
-	address := env("ADDR", "127.0.0.1:8080")
-	listener, err := net.Listen("tcp", address)
+	listener, err := net.Listen("tcp", cfg.Server.Address)
 	if err != nil {
 		return fmt.Errorf("listen: %w", err)
 	}
 	server := &http.Server{Handler: handler, ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 15 * time.Second, WriteTimeout: max(15*time.Second, ai.timeout+10*time.Second), IdleTimeout: 60 * time.Second, MaxHeaderBytes: 16 * 1024}
 	served := make(chan error, 1)
 	go func() { served <- server.Serve(listener) }()
-	logger.Info("rhythm listening", "address", listener.Addr().String(), "timezone", location.String(), "storage", storage, "telegram_configured", os.Getenv("TELEGRAM_BOT_TOKEN") != "", "ai_configured", ai.client != nil, "ai_provider", ai.provider, "ai_model", ai.model)
+	logger.Info("rhythm listening", "address", listener.Addr().String(), "timezone", location.String(), "storage", storage, "telegram_configured", botToken != "", "ai_configured", ai.client != nil, "ai_provider", ai.provider, "ai_model", ai.model)
 	select {
 	case err := <-served:
 		if errors.Is(err, http.ErrServerClosed) {
@@ -115,11 +120,4 @@ func run(logger *slog.Logger) error {
 		return err
 	}
 	return nil
-}
-
-func env(key, fallback string) string {
-	if value := os.Getenv(key); value != "" {
-		return value
-	}
-	return fallback
 }

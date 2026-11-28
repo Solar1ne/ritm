@@ -100,9 +100,9 @@ class SourceFingerprintTest(unittest.TestCase):
     def test_added_and_removed_source_changes_fingerprint(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            (root / 'scripts').mkdir()
+            (root / 'backend/config').mkdir(parents=True)
             before = qa.source_manifest(root)
-            source = root / 'scripts/new.py'
+            source = root / 'backend/config/app.yml'
             source.write_text('fixture')
             self.assertNotEqual(qa.source_manifest(root)['sha256'], before['sha256'])
             source.unlink()

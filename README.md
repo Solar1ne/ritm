@@ -19,6 +19,31 @@
 
 После запуска сайта откройте [справочник импорта тренировок](http://127.0.0.1:8080/api-docs.html). Он показывает запросы, ответы и примеры из той же спецификации, которую возвращает сервер. Для проверки выполните `make api-contract-setup`, затем `make api-contract-check`. [OpenAPI 3.1](frontend/static/docs/openapi.json) · [Сценарий для разработчика и защиты](quest_9.md) · [Остальные HTTP-маршруты](docs/api.md).
 
+## Настройки приложения
+
+API, Telegram-бот, воркер и команда миграций читают общий [базовый YAML](backend/config/app.yml). Он встраивается при сборке. Чтобы изменить уже собранное приложение, укажите путь к своему файлу через `RHYTHM_CONFIG` и перезапустите нужные процессы. Пропущенные поля берутся из базового YAML.
+
+| Среда | Как выбрать файл |
+| --- | --- |
+| Локальный запуск | `RHYTHM_CONFIG="$PWD/.local/app.yml" make run`. По умолчанию API слушает `127.0.0.1:8080`. При пустом адресе БД он использует файловое хранилище. |
+| Docker Compose | [Профиль Compose](deploy/compose-app.yml) монтируется в API, мигратор и воркер. Для своей копии выполните `mkdir -p .local && cp deploy/compose-app.yml .local/compose-app.yml`, измените файл и укажите `RHYTHM_CONFIG=./.local/compose-app.yml` в `.env`. |
+| VPS с systemd | Скопируйте [профиль VPS](deploy/native/app.yml) в `/etc/rhythm/app.yml`. Путь задаёт `/etc/rhythm/app.env`. [Подготовка сервера](docs/vps-cd.md). |
+
+Файл, выбранный в Compose, заменяет профиль контейнеров целиком. Сохраните в нём адрес `:8080`, каталог `/data` и `database.url`, чтобы прокси, API и мигратор работали с той же БД. В Compose за пароль роли приложения отвечает `POSTGRES_PASSWORD`, за адрес БД — YAML.
+
+Например, с таким содержимым `.local/app.yml` сайт будет слушать порт 8081, а воркер с PostgreSQL будет опрашивать очередь раз в секунду.
+
+```yaml
+server:
+  address: "127.0.0.1:8081"
+ai:
+  hourly_limit: 30
+worker:
+  poll: 1s
+```
+
+Приоритет значений от низшего к высшему — базовый YAML, выбранный файл, непустые переменные окружения, явные флаги воркера. Для PostgreSQL задайте `database.url` без пароля и передайте `PGPASSWORD` через окружение либо используйте приватный `DATABASE_URL`. Ключи AI, `TELEGRAM_BOT_TOKEN` и `SESSION_SECRET` также передаются отдельно. [Переменные для запуска через Compose](.env.example).
+
 ## Запустить сайт
 
 Выполняйте команды из корня проекта, где лежат `Makefile` и `compose.yaml`. Для разработки на компьютере используйте локальный запуск. Для размещения с HTTPS можно использовать Docker Compose.
@@ -81,7 +106,7 @@ docker compose logs --tail=40 migrate app
 
 | Команда | Что выполняет |
 | --- | --- |
-| `make run` или `make` | Запускает `go run ./backend/cmd/server` с переменными текущего окружения. Для чтения `.local/database.env` используйте `python3 scripts/dev.py start`. |
+| `make run` или `make` | Запускает `go run ./backend/cmd/server` с общим YAML и переопределениями окружения. Для чтения `.local/database.env` используйте `python3 scripts/dev.py start`. |
 | `make db-status` | Показывает состояние миграций через `scripts/dev.py status`. |
 | `make db-migrate` | Применяет ожидающие миграции Goose через `scripts/dev.py migrate`. |
 | `make db-create NAME=add_example_index` | Создаёт шаблон SQL-миграции в `database/migrations/` с временным префиксом UTC. |
@@ -169,6 +194,8 @@ PLAYWRIGHT_MODULE=/absolute/path/to/node_modules/playwright node scripts/ai-prod
 Доказательства базового релиза: `docs/evidence/full-product/`. AI, варианты, измерения и питание: `docs/evidence/ai-product/`, [отчёт расширения](docs/ai-release.md). Ранние браузерные AI-ответы — явно помеченные fixtures; последующий [живой прогон DeepSeek](docs/deepseek.md) проверил все три AI-сценария отдельно. В ограниченной среде задайте writable caches: `GOCACHE=/tmp/rhythm-go-cache`, `STATICCHECK_CACHE=/tmp/rhythm-staticcheck-cache`.
 
 ## Настройки сервера
+
+В таблице перечислены поддерживаемые переменные окружения. Для общих настроек используйте [YAML-профиль](#настройки-приложения), для разового переопределения задайте переменную при запуске. В Compose значение `server.public_url` по умолчанию берётся из `https://` и домена `RHYTHM_DOMAIN`.
 
 | Переменная | По умолчанию | Назначение |
 |---|---|---|

@@ -1,3 +1,11 @@
+x-app-config: &app-config
+  type: bind
+  source: "${RHYTHM_CONFIG:-./deploy/compose-app.yml}"
+  target: /etc/rhythm/app.yml
+  read_only: true
+  bind:
+    create_host_path: false
+
 services:
   db:
     image: postgres:16-alpine
@@ -9,9 +17,14 @@ services:
       RHYTHM_APP_PASSWORD: "${POSTGRES_PASSWORD:?Set a unique POSTGRES_PASSWORD in .env}"
     volumes:
       - rhythm-postgres:/var/lib/postgresql/data
-      - ./deploy/postgres-init.sh:/docker-entrypoint-initdb.d/10-rhythm.sh:ro
+      - type: bind
+        source: ./deploy/postgres-init.sql
+        target: /docker-entrypoint-initdb.d/10-rhythm.sql
+        read_only: true
+        bind:
+          create_host_path: false
     healthcheck:
-      test: [CMD-SHELL, "pg_isready -U rhythm_owner -d rhythm"]
+      test: [CMD-SHELL, "pg_isready -h 127.0.0.1 -U rhythm_owner -d rhythm"]
       interval: 5s
       timeout: 3s
       retries: 10
@@ -19,8 +32,9 @@ services:
     build: .
     entrypoint: [/rhythm-db]
     command: [migrate]
+    volumes:
+      - *app-config
     environment:
-      DATABASE_URL: "postgres://rhythm_app@db:5432/rhythm?sslmode=disable"
       PGPASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}"
     depends_on:
       db:
@@ -32,21 +46,24 @@ services:
     build: .
     restart: unless-stopped
     environment:
-      ADDR: ":8080"
-      TIME_ZONE: "${TIME_ZONE:-Europe/Moscow}"
-      DATA_DIR: /data
-      DATABASE_URL: "postgres://rhythm_app@db:5432/rhythm?sslmode=disable"
+      ADDR:
+      DATA_DIR:
+      TIME_ZONE:
       PGPASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}"
-      PUBLIC_URL: "https://${RHYTHM_DOMAIN:?Set RHYTHM_DOMAIN in .env}"
-      TELEGRAM_BOT_TOKEN: "${TELEGRAM_BOT_TOKEN:-}"
-      AI_PROVIDER: "${AI_PROVIDER:-}"
-      DEEPSEEK_API_KEY: "${DEEPSEEK_API_KEY:-}"
-      DEEPSEEK_MODEL: "${DEEPSEEK_MODEL:-deepseek-flash}"
-      OPENAI_API_KEY: "${OPENAI_API_KEY:-}"
-      OPENAI_MODEL: "${OPENAI_MODEL:-gpt-4.1-mini}"
-      AI_TIMEOUT_SECONDS: "${AI_TIMEOUT_SECONDS:-}"
-      AI_HOURLY_LIMIT: "${AI_HOURLY_LIMIT:-60}"
+      RHYTHM_DOMAIN: "${RHYTHM_DOMAIN:?Set RHYTHM_DOMAIN in .env}"
+      PUBLIC_URL:
+      TRUSTED_PROXY_CIDRS:
+      SESSION_SECRET:
+      TELEGRAM_BOT_TOKEN:
+      AI_PROVIDER:
+      DEEPSEEK_API_KEY:
+      DEEPSEEK_MODEL:
+      OPENAI_API_KEY:
+      OPENAI_MODEL:
+      AI_TIMEOUT_SECONDS:
+      AI_HOURLY_LIMIT:
     volumes:
+      - *app-config
       - rhythm-data:/data
     depends_on:
       migrate:
@@ -57,11 +74,12 @@ services:
   worker:
     build: .
     entrypoint: [/rhythm-workout-worker]
+    volumes:
+      - *app-config
     restart: unless-stopped
     environment:
-      DATABASE_URL: "postgres://rhythm_app@db:5432/rhythm?sslmode=disable"
       PGPASSWORD: "${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}"
-      TIME_ZONE: "${TIME_ZONE:-Europe/Moscow}"
+      TIME_ZONE:
     depends_on:
       migrate:
         condition: service_completed_successfully

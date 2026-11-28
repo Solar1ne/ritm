@@ -7,12 +7,14 @@ import (
 	"io"
 	"log/slog"
 	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"syscall"
 	"testing"
 	"time"
 
+	"rhythm/config"
 	"rhythm/internal/importjobs"
 	"rhythm/internal/rhythm"
 )
@@ -149,6 +151,11 @@ func TestRelayRoleAndEmptyQueue(t *testing.T) {
 }
 
 func TestOptionsRejectUnboundedOrUnsafeModes(t *testing.T) {
+	t.Setenv("RHYTHM_CONFIG", "")
+	cfg, err := config.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, args := range [][]string{
 		{"--role=x"}, {"--lease=0"}, {"--poll=0"}, {"--delay-after-claim=-1s"}, {"--delay-after-claim=1s"},
 		{"--once", "--role=relay", "--crash-after-claim"}, {"--once", "--delay-after-claim=1s", "--crash-after-claim"},
@@ -156,13 +163,33 @@ func TestOptionsRejectUnboundedOrUnsafeModes(t *testing.T) {
 		{"--wait-after-claim"}, {"--once", "--role=relay", "--wait-after-claim"},
 		{"--once", "--wait-after-claim", "--crash-after-claim"}, {"--once", "--wait-after-claim", "--delay-after-claim=1s"},
 	} {
-		if _, err := parseOptions(args, io.Discard); err == nil {
+		if _, err := parseOptions(args, io.Discard, cfg.Worker); err == nil {
 			t.Errorf("accepted %v", args)
 		}
 	}
-	a, err := parseOptions(nil, io.Discard)
+	a, err := parseOptions(nil, io.Discard, cfg.Worker)
 	if err != nil || a.workerID == "" || a.role != "both" {
 		t.Fatalf("bad defaults: %+v, %v", a, err)
+	}
+}
+
+func TestWorkerOptionsFromYAMLAndExplicitFlags(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "app.yml")
+	if err := os.WriteFile(path, []byte("worker:\n  role: relay\n  poll: 250ms\n  lease: 5s\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("RHYTHM_CONFIG", path)
+	cfg, err := config.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	options, err := parseOptions(nil, io.Discard, cfg.Worker)
+	if err != nil || options.role != "relay" || options.poll != 250*time.Millisecond || options.lease != 5*time.Second {
+		t.Fatalf("YAML defaults: %+v, err=%v", options, err)
+	}
+	options, err = parseOptions([]string{"--role=worker", "--lease=6s"}, io.Discard, cfg.Worker)
+	if err != nil || options.role != "worker" || options.poll != 250*time.Millisecond || options.lease != 6*time.Second {
+		t.Fatalf("flag overrides: %+v, err=%v", options, err)
 	}
 }
 

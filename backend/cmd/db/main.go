@@ -18,6 +18,7 @@ import (
 
 	"github.com/pressly/goose/v3"
 
+	"rhythm/config"
 	"rhythm/internal/filestore"
 	"rhythm/internal/postgresstore"
 )
@@ -59,11 +60,14 @@ func run() error {
 	defer stop()
 	ctx, cancel := context.WithTimeout(ctx, 2*time.Minute)
 	defer cancel()
-	url := os.Getenv("DATABASE_URL")
-	if url == "" {
-		return errors.New("DATABASE_URL is required")
+	cfg, err := config.Load()
+	if err != nil {
+		return err
 	}
-	s, err := postgresstore.Open(ctx, url)
+	if cfg.Database.URL == "" {
+		return errors.New("configure database.url or set DATABASE_URL")
+	}
+	s, err := postgresstore.Open(ctx, cfg.Database.URL)
 	if err != nil {
 		return err
 	}
@@ -92,7 +96,7 @@ func run() error {
 		return json.NewEncoder(os.Stdout).Encode(status)
 	case "import-json":
 		flags := flag.NewFlagSet("import-json", flag.ContinueOnError)
-		dir := flags.String("dir", ".data", "offline source directory (stop the old server first)")
+		dir := flags.String("dir", cfg.Server.DataDir, "offline source directory (stop the old server first)")
 		if err := flags.Parse(os.Args[2:]); err != nil {
 			return err
 		}
@@ -102,11 +106,7 @@ func run() error {
 		if err := s.Check(ctx); err != nil {
 			return err
 		}
-		zone := os.Getenv("TIME_ZONE")
-		if zone == "" {
-			zone = "Europe/Moscow"
-		}
-		location, err := time.LoadLocation(zone)
+		location, err := time.LoadLocation(cfg.TimeZone)
 		if err != nil {
 			return errors.New("invalid TIME_ZONE")
 		}

@@ -18,7 +18,7 @@ class QATest(unittest.TestCase):
                     'DATABASE_URL': 'private', 'RHYTHM_TEST_DATABASE_URL': 'private',
                     'OPENAI_API_KEY': 'private', 'DEEPSEEK_API_KEY': 'private',
                     'SESSION_SECRET': 'private', 'TELEGRAM_BOT_TOKEN': 'private',
-                    'PGSERVICE': 'private', 'PGPASSFILE': 'private',
+                    'PGSERVICE': 'private', 'PGPASSFILE': 'private', 'RHYTHM_CONFIG': 'private.yml',
                     'GOFLAGS': '-overlay=private', 'NODE_OPTIONS': '--require=private',
                     'PYTHONPATH': 'private', 'HTTP_PROXY': 'private'}
         env = qa.clean_environment(incoming, Path('/tmp/owned'))

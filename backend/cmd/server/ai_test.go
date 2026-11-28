@@ -1,8 +1,12 @@
 package main
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
+
+	"rhythm/config"
 )
 
 func TestAIProviderSelection(t *testing.T) {
@@ -26,7 +30,15 @@ func TestAIProviderSelection(t *testing.T) {
 		{name: "timeout_nan", env: map[string]string{"AI_TIMEOUT_SECONDS": "forever"}, fail: true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			got, err := configureAI(func(key string) string { return tc.env[key] })
+			t.Setenv("RHYTHM_CONFIG", "")
+			for _, key := range []string{"AI_PROVIDER", "OPENAI_MODEL", "DEEPSEEK_MODEL", "AI_TIMEOUT_SECONDS", "AI_HOURLY_LIMIT"} {
+				t.Setenv(key, tc.env[key])
+			}
+			cfg, err := config.Load()
+			if err != nil {
+				t.Fatal(err)
+			}
+			got, err := configureAI(cfg.AI, tc.env["OPENAI_API_KEY"], tc.env["DEEPSEEK_API_KEY"])
 			if (err != nil) != tc.fail {
 				t.Fatalf("error=%v", err)
 			}
@@ -37,5 +49,27 @@ func TestAIProviderSelection(t *testing.T) {
 				t.Fatalf("unexpected configuration: provider=%s model=%s timeout=%s enabled=%v", got.provider, got.model, got.timeout, got.client != nil)
 			}
 		})
+	}
+}
+
+func TestAISettingsFromYAML(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "app.yml")
+	if err := os.WriteFile(path, []byte("ai:\n  provider: deepseek\n  deepseek_model: custom-model\n  timeout_seconds: 17\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("RHYTHM_CONFIG", path)
+	for _, key := range []string{"AI_PROVIDER", "DEEPSEEK_MODEL", "AI_TIMEOUT_SECONDS", "AI_HOURLY_LIMIT"} {
+		t.Setenv(key, "")
+	}
+	cfg, err := config.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := configureAI(cfg.AI, "", "fixture")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.provider != "DeepSeek" || got.model != "custom-model" || got.timeout != 17*time.Second || got.client == nil {
+		t.Fatalf("effective AI configuration: provider=%q model=%q timeout=%v enabled=%v", got.provider, got.model, got.timeout, got.client != nil)
 	}
 }

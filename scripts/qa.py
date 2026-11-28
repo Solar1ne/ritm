@@ -30,7 +30,7 @@ SOURCE_FILES = ('go.work', 'go.work.sum', 'backend/go.mod', 'backend/go.sum',
                 '.github/workflows/api-contract.yml', '.github/workflows/release.yml')
 SOURCE_SUFFIXES = {'.go', '.sql', '.js', '.mjs', '.json', '.html', '.css', '.svg',
                    '.ttf', '.woff', '.woff2', '.py', '.sh', '.service', '.timer',
-                   '.template', '.png', '.ico', '.webmanifest', '.md', '.txt'}
+                   '.template', '.png', '.ico', '.webmanifest', '.md', '.txt', '.yml', '.yaml'}
 
 
 def source_manifest(root):
@@ -222,9 +222,14 @@ def run_gate(args, evidence, fixture):
             runner.run('rat', ['go', 'run', './backend/cmd/rat', '-json'])
             runner.run('build-server', ['go', 'build', '-o', str(fixture / 'rhythm'), './backend/cmd/server'])
             runner.run('build-worker', ['go', 'build', '-o', str(fixture / 'workout-worker'), './backend/cmd/workout-worker'])
-            env['DATABASE_URL'] = f'postgres://rhythm_qa@127.0.0.1:{args.pg_port}/rhythm_application_test?sslmode=disable'
-            env.update(ADDR='127.0.0.1:18081', DATA_DIR=str(fixture / 'unused-file-store'),
-                       TIME_ZONE='Europe/Moscow', RHYTHM_URL='http://127.0.0.1:18081',
+            app_config = fixture / 'app.yml'
+            app_config.write_text(
+                'server:\n  address: "127.0.0.1:18081"\n'
+                f'  data_dir: {json.dumps(str(fixture / "unused-file-store"))}\n'
+                'database:\n'
+                f'  url: "postgres://rhythm_qa@127.0.0.1:{args.pg_port}/rhythm_application_test?sslmode=disable"\n'
+            )
+            env.update(RHYTHM_CONFIG=str(app_config), RHYTHM_URL='http://127.0.0.1:18081',
                        PLAYWRIGHT_MODULE=args.playwright_module)
             runner.run('migrate', ['go', 'run', './backend/cmd/db', 'migrate'])
             server = runner.start('server', [str(fixture / 'rhythm')])
