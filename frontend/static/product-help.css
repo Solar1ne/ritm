@@ -9,3 +9,7 @@
 .data-usage-list a { display: inline-block; padding: 10px 0; min-height: 44px; box-sizing: border-box; }
 .data-usage-list [data-capacity-state="near"] meter { accent-color: #a66a14; }
 .data-usage-list [data-capacity-state="full"] meter { accent-color: #b33b34; }
+
+.public-reader { font-size:14px; line-height:1.65; }
+.public-reader h3 { margin:20px 0 6px; }
+.public-reader p { margin:0 0 12px; }

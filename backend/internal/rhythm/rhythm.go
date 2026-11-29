@@ -73,20 +73,23 @@ type Decision struct {
 // Record is a persisted aggregate. Receipts retain bounded idempotency history;
 // they are deliberately not part of the public state response.
 type Record struct {
-	Version            int                 `json:"version,omitempty"`
-	Revision           uint64              `json:"revision"`
-	Profile            *Profile            `json:"profile"`
-	Entries            []Entry             `json:"entries"`
-	Receipts           []Entry             `json:"receipts,omitempty"`
-	Weeks              []WeekSnapshot      `json:"weeks,omitempty"`
-	Workouts           []Workout           `json:"workouts,omitempty"`
-	Reminder           ReminderSettings    `json:"reminder"`
-	SessionAdjustments []SessionAdjustment `json:"sessionAdjustments,omitempty"`
-	HRVEntries         []HRVEntry          `json:"hrvEntries,omitempty"`
-	HRVReceipts        []HRVEntry          `json:"hrvReceipts,omitempty"`
-	BodyEntries        []BodyEntry         `json:"bodyEntries,omitempty"`
-	BodyReceipts       []BodyEntry         `json:"bodyReceipts,omitempty"`
-	MealSelections     []MealSelection     `json:"mealSelections,omitempty"`
+	Version            int                  `json:"version,omitempty"`
+	Revision           uint64               `json:"revision"`
+	Profile            *Profile             `json:"profile"`
+	Entries            []Entry              `json:"entries"`
+	Receipts           []Entry              `json:"receipts,omitempty"`
+	Weeks              []WeekSnapshot       `json:"weeks,omitempty"`
+	Workouts           []Workout            `json:"workouts,omitempty"`
+	MovementGoals      []MovementGoalPeriod `json:"movementGoals,omitempty"`
+	Reminder           ReminderSettings     `json:"reminder"`
+	SessionAdjustments []SessionAdjustment  `json:"sessionAdjustments,omitempty"`
+	HRVEntries         []HRVEntry           `json:"hrvEntries,omitempty"`
+	HRVReceipts        []HRVEntry           `json:"hrvReceipts,omitempty"`
+	BodyEntries        []BodyEntry          `json:"bodyEntries,omitempty"`
+	BodyReceipts       []BodyEntry          `json:"bodyReceipts,omitempty"`
+	Habits             []Habit              `json:"habits,omitempty"`
+	MealSelections     []MealSelection      `json:"mealSelections,omitempty"`
+	FavoriteRecipeIDs  []string             `json:"favoriteRecipeIds,omitempty"`
 }
 
 type Projection struct {
@@ -98,37 +101,43 @@ type Projection struct {
 func Blank() Record { return Record{Entries: []Entry{}} }
 
 func Clone(r Record) Record {
-	if r.Profile != nil {
-		p := *r.Profile
-		p.Days = slices.Clone(p.Days)
-		r.Profile = &p
-	}
+	r.Profile = cloneProfile(r.Profile)
 	r.Entries = cloneEntries(r.Entries)
 	r.Receipts = cloneEntries(r.Receipts)
 	r.Weeks = cloneWeeks(r.Weeks)
+	r.MovementGoals = slices.Clone(r.MovementGoals)
 	r.Workouts = cloneWorkouts(r.Workouts)
 	r.SessionAdjustments = slices.Clone(r.SessionAdjustments)
 	r.HRVEntries = slices.Clone(r.HRVEntries)
 	r.HRVReceipts = slices.Clone(r.HRVReceipts)
 	r.BodyEntries = cloneBodyEntries(r.BodyEntries)
 	r.BodyReceipts = cloneBodyEntries(r.BodyReceipts)
+	r.Habits = cloneHabits(r.Habits)
 	r.MealSelections = slices.Clone(r.MealSelections)
+	r.FavoriteRecipeIDs = slices.Clone(r.FavoriteRecipeIDs)
+	for i := range r.MealSelections {
+		r.MealSelections[i].PurchasedIngredients = slices.Clone(r.MealSelections[i].PurchasedIngredients)
+	}
 	return r
 }
 func cloneEntries(entries []Entry) []Entry {
 	out := make([]Entry, len(entries))
 	for i, e := range entries {
-		out[i] = e
-		if e.Sleep != nil {
-			v := *e.Sleep
-			out[i].Sleep = &v
-		}
-		if e.Fatigue != nil {
-			v := *e.Fatigue
-			out[i].Fatigue = &v
-		}
+		out[i] = cloneEntry(e)
 	}
 	return out
+}
+
+func cloneEntry(e Entry) Entry {
+	if e.Sleep != nil {
+		sleep := *e.Sleep
+		e.Sleep = &sleep
+	}
+	if e.Fatigue != nil {
+		fatigue := *e.Fatigue
+		e.Fatigue = &fatigue
+	}
+	return e
 }
 
 func ValidateProfile(p Profile) error {
@@ -255,15 +264,14 @@ func AddEntry(r Record, revision uint64, e Entry, now time.Time) (Record, error)
 	if err := validateHistoricalEntry(e, r, now); err != nil {
 		return Record{}, err
 	}
-	r = Clone(r)
-	r.Entries = upsert(r.Entries, e)
+	r.Entries = upsertEntry(r.Entries, e)
 	if len(r.Entries) > MaxEntries {
 		return Record{}, invalid("Достигнут лимит 500 записей. Экспортируйте историю и удалите ненужные записи перед добавлением новых.")
 	}
-	r.Receipts = append(r.Receipts, cloneEntries([]Entry{e})[0])
-	if len(r.Receipts) > MaxEntries {
-		r.Receipts = slices.Clone(r.Receipts[len(r.Receipts)-MaxEntries:])
+	if len(r.Receipts) >= MaxEntries {
+		r.Receipts = slices.Delete(r.Receipts, 0, len(r.Receipts)-MaxEntries+1)
 	}
+	r.Receipts = append(r.Receipts, cloneEntry(e))
 	r.Revision++
 	return r, nil
 }
@@ -277,8 +285,9 @@ func Reset(r Record, revision uint64) (Record, error) {
 	return blank, nil
 }
 
-func upsert(entries []Entry, e Entry) []Entry {
-	out := make([]Entry, 0, len(entries)+1)
+// upsertEntry reuses the caller-owned slice and moves the corrected fact to the end.
+func upsertEntry(entries []Entry, e Entry) []Entry {
+	out := entries[:0]
 	for _, previous := range entries {
 		if e.SessionID != "" && previous.SessionID == e.SessionID || e.Status == "wellbeing" && previous.Status == "wellbeing" && previous.Date == e.Date {
 			// An omitted/null metric is unknown, not a request to erase a
@@ -293,8 +302,8 @@ func upsert(entries []Entry, e Entry) []Entry {
 		}
 		out = append(out, previous)
 	}
-	out = append(out, cloneEntries([]Entry{e})[0])
-	return out
+	clear(entries[len(out):])
+	return append(out, cloneEntry(e))
 }
 
 // Preview validates synthetic examples without allowing them to become diary facts.
@@ -318,7 +327,7 @@ func Preview(p Profile, entries []Entry, now time.Time) (Projection, error) {
 			continue
 		}
 		unique[e.ID] = e
-		normalized = upsert(normalized, e)
+		normalized = upsertEntry(normalized, e)
 	}
 	return Project(Record{Profile: &p, Entries: normalized}, now), nil
 }

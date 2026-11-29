@@ -20,3 +20,16 @@ test('unknown recipes fail explicitly rather than silently omitting shopping ite
   assert.throws(() => shoppingFor([{ recipeId: 'missing' }], recipes), /неизвестный рецепт/);
   assert.deepEqual(shoppingFor([], recipes), []);
 });
+
+test('shopping separates already purchased portions and retains incompatible units', () => {
+  const meals = [
+    { recipeId: 'a', purchasedIngredients: ['Яблоко'] },
+    { recipeId: 'b', purchasedIngredients: ['Йогурт'] },
+    { recipeId: 'a' },
+  ];
+  const items = shoppingFor(meals, recipes);
+  const apple = items.find(item => item.name === 'Яблоко');
+  assert.equal(quantityLabel(apple), '2 × 1 шт. + 100 г');
+  assert.equal(quantityLabel({ quantities: apple.remaining }), '1 шт. + 100 г');
+  assert.deepEqual(items.find(item => item.name === 'Йогурт').remaining, []);
+});

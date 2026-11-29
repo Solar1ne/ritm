@@ -1,0 +1,22 @@
+.workout-records { margin-block:24px; }
+.workout-records > h2 { font-size:20px; font-weight:550; }
+.workout-records > p { margin:5px 0 14px; }
+.record-sport { border-top:1px solid var(--line); }
+.record-sport > summary, .record-ties > summary { cursor:pointer; min-height:44px; padding:12px 2px; }
+.record-sport > summary strong { font-size:15px; font-weight:550; }
+.record-sport > summary span { color:var(--muted); margin-inline-start:8px; font-size:12px; }
+.record-sport > dl { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,175px),1fr)); gap:10px; margin:2px 0 10px; }
+.record-row { min-width:0; padding:14px; border-radius:10px; background:var(--bg); }
+.record-row dt { color:var(--muted); font-size:13px; }
+.record-row dd { margin:4px 0 0; }
+.record-row dd > strong { display:block; color:var(--ink); font-size:21px; font-variant-numeric:tabular-nums; }
+.record-source { display:flex; align-items:center; gap:5px; min-height:44px; padding:3px 1px; text-align:start; font-size:12px; color:var(--green); text-decoration:underline; text-underline-offset:3px; }
+.record-source .icon { height:14px; width:14px; }
+.record-ties { font-size:12px; }
+.record-sport > .small-print { margin:2px 0 12px; }
+.workout-records summary:focus-visible, .activity-row h3[tabindex]:focus { outline:2px solid var(--green); outline-offset:3px; }
+.activity-row h3[tabindex] { scroll-margin-block:24px; }
+@media(max-width:520px) {
+  .record-sport > dl { grid-template-columns:1fr; }
+  .record-row { padding:10px 12px 4px; }
+}

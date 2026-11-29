@@ -86,6 +86,21 @@ services:
     read_only: true
     cap_drop: [ALL]
     security_opt: [no-new-privileges:true]
+  bot:
+    profiles: [telegram]
+    build: .
+    entrypoint: [/rhythm-bot]
+    restart: unless-stopped
+    volumes:
+      - *app-config
+    environment:
+      TELEGRAM_BOT_TOKEN:
+      RHYTHM_DOMAIN: "${RHYTHM_DOMAIN:?Set RHYTHM_DOMAIN in .env}"
+      PUBLIC_URL:
+    depends_on: [app]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
   proxy:
     image: caddy:2-alpine
     restart: unless-stopped

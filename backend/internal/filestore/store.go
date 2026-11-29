@@ -94,6 +94,9 @@ func (s *Store) Update(ctx context.Context, principal string, apply func(rhythm.
 	if next.Revision == current.Revision {
 		return rhythm.Clone(current), nil
 	}
+	if err := next.ValidateFavoriteRecipes(); err != nil {
+		return rhythm.Record{}, err
+	}
 	data, err := json.Marshal(next)
 	if err != nil {
 		return rhythm.Record{}, fmt.Errorf("encode record: %w", err)
@@ -145,13 +148,16 @@ func (s *Store) read(ctx context.Context, principal string) (rhythm.Record, erro
 	if err := dec.Decode(new(any)); !errors.Is(err, io.EOF) {
 		return rhythm.Record{}, errors.New("record contains trailing data")
 	}
-	if len(r.Entries) > rhythm.MaxEntries || len(r.Receipts) > rhythm.MaxEntries || len(r.Weeks) > rhythm.MaxWeeks || len(r.Workouts) > rhythm.MaxWorkouts || len(r.HRVEntries) > rhythm.MaxWellnessEntries || len(r.HRVReceipts) > rhythm.MaxWellnessEntries || len(r.BodyEntries) > rhythm.MaxWellnessEntries || len(r.BodyReceipts) > rhythm.MaxWellnessEntries || len(r.MealSelections) > rhythm.MaxMealSelections {
+	if len(r.Entries) > rhythm.MaxEntries || len(r.Receipts) > rhythm.MaxEntries || len(r.Weeks) > rhythm.MaxWeeks || len(r.Workouts) > rhythm.MaxWorkouts || len(r.HRVEntries) > rhythm.MaxWellnessEntries || len(r.HRVReceipts) > rhythm.MaxWellnessEntries || len(r.BodyEntries) > rhythm.MaxWellnessEntries || len(r.BodyReceipts) > rhythm.MaxWellnessEntries || len(r.MealSelections) > rhythm.MaxMealSelections || len(r.Habits) > rhythm.MaxHabits {
 		return rhythm.Record{}, errors.New("record exceeds history limit")
 	}
 	if r.Profile != nil {
 		if err := rhythm.ValidateProfile(*r.Profile); err != nil {
 			return rhythm.Record{}, fmt.Errorf("invalid stored profile: %v", err)
 		}
+	}
+	if err := r.ValidateFavoriteRecipes(); err != nil {
+		return rhythm.Record{}, fmt.Errorf("invalid stored favorites: %v", err)
 	}
 	if err := ctx.Err(); err != nil {
 		return rhythm.Record{}, err

@@ -1,0 +1,22 @@
+.today-goals { margin-top:clamp(20px, 2.5vw, 32px); }
+.today-goals .section-title { flex-wrap: wrap; gap: .75rem; }
+.today-goals-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.today-goal-group { min-width: 0; }
+.today-goal-group + .today-goal-group { border-inline-start: 1px solid var(--line); padding-inline-start: 1.5rem; }
+.today-goal-group h3 { margin: 0 0 .35rem; font-size: 1.05rem; }
+.today-goal-group p { margin: .35rem 0 .75rem; }
+.today-goal-group .today-goal-value { font-size: 1.3rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.today-habit-list { display: grid; gap: .4rem; margin-block: .5rem; }
+.today-habit { display: flex; align-items: center; text-align: start; gap: .6rem; min-height: 44px; padding: .35rem .65rem; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: .6rem; overflow-wrap: anywhere; }
+.today-habit[aria-pressed="true"] { background: var(--accent-soft); }
+.today-habit-mark { display: inline-flex; flex-shrink: 0; }
+.today-habit-mark svg { width: 18px; height: 18px; }
+@media (max-width: 650px) {
+  .today-goals-grid { grid-template-columns: 1fr; gap: 1rem; }
+  .today-goal-group + .today-goal-group { border-inline-start: 0; padding-inline-start: 0; border-top: 1px solid var(--line); padding-top: 1rem; }
+}
+.weekly-report-tabs { flex-wrap: wrap; }
+.weekly-report-rows { margin: 1rem 0; }
+.weekly-report-rows > div { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: .7rem 0; border-bottom: 1px solid var(--line); }
+.weekly-report-rows dt, .weekly-report-rows dd { margin: 0; }
+.weekly-report-rows dd { font-weight: 600; font-variant-numeric: tabular-nums; }

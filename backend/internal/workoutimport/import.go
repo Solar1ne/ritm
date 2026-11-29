@@ -1,5 +1,5 @@
-// Package workoutimport reads bounded workout files. It never contacts a device,
-// fetches an XML schema, persists records, or marks planned sessions complete.
+// Package workoutimport parses bounded workout files and handles diary import
+// commands, previews and job queries.
 package workoutimport
 
 import (

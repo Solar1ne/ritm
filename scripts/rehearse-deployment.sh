@@ -19,7 +19,7 @@ for path in "$root" "$installer" "$backups" /etc/rhythm /var/lib/rhythm /var/lib
     [[ ! -e $path && ! -L $path ]] || die "existing path $path"
 done
 if getent passwd rhythm >/dev/null || getent group rhythm >/dev/null; then die 'existing rhythm identity'; fi
-units=(rhythm rhythm-migrate rhythm-workout-worker rhythm-backup)
+units=(rhythm rhythm-migrate rhythm-workout-worker rhythm-backup rhythm-bot)
 for unit in "${units[@]}" rhythm-update; do
     [[ $(systemctl show -p LoadState --value "$unit.service") == not-found ]] || die "existing $unit.service"
     [[ ! -e /etc/systemd/system/$unit.service.d && ! -L /etc/systemd/system/$unit.service.d ]] || die 'existing unit override'
@@ -30,7 +30,9 @@ name=$(basename "$archive")
 [[ $name =~ ^ritm-(v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*))-linux-amd64\.tar\.gz$ ]] || die 'unexpected release filename'
 tag=${BASH_REMATCH[1]}
 # The failed candidate must be newer, including when rehearsing v0.0.0.
-bad_tag=$(python3 -c 'import sys; print(f"v{int(sys.argv[1]) + 1}.0.0")' "${BASH_REMATCH[2]}")
+major=${BASH_REMATCH[2]}
+bot_tag=$(python3 -c 'import sys; print(f"v{int(sys.argv[1]) + 1}.0.0")' "$major")
+bad_tag=$(python3 -c 'import sys; print(f"v{int(sys.argv[1]) + 2}.0.0")' "$major")
 read -r digest recorded_name < "$archive.sha256"
 [[ $recorded_name == "$name" && $digest =~ ^[0-9a-f]{64}$ ]] || die 'invalid checksum sidecar'
 repo=$(cd -- "$(dirname -- "$0")/.." && pwd)
@@ -41,10 +43,11 @@ postgres() { runuser -u postgres -- psql -X -qAt -h /var/run/postgresql -p 5432 
 [[ -z $(ss -H -ltn 'sport = :8080') ]] || die 'port 8080 already in use'
 
 report_failure() {
+    if [[ -n ${fixture_pid:-} ]]; then kill "$fixture_pid" 2>/dev/null || true; fi
     if (( $1 != 0 )); then
         echo '::error file=scripts/rehearse-deployment.sh::Deployment rehearsal failed on disposable runner.' >&2
         journalctl --boot --no-pager -n 35 -u rhythm-update.service -u rhythm-migrate.service \
-            -u rhythm-backup.service -u rhythm.service -u rhythm-workout-worker.service >&2 || true
+            -u rhythm-backup.service -u rhythm.service -u rhythm-workout-worker.service -u rhythm-bot.service >&2 || true
     fi
 }
 trap 'report_failure "$?"' EXIT
@@ -67,7 +70,12 @@ install -d -m 0700 -o rhythm -g rhythm /var/lib/rhythm
 install -d -m 0700 -o postgres -g postgres "$backups"
 install -d -m 0750 -g rhythm /etc/rhythm
 install -m 0640 -g rhythm "$repo/deploy/native/app.yml" /etc/rhythm/app.yml
-(umask 077; printf '%s\n' 'RHYTHM_CONFIG=/etc/rhythm/app.yml' > /etc/rhythm/app.env)
+(umask 077; {
+    printf '%s\n' 'RHYTHM_CONFIG=/etc/rhythm/app.yml' 'PUBLIC_URL=https://rhythm.invalid'
+    printf 'TELEGRAM_BOT_TOKEN=qa-only-'
+    openssl rand -hex 24
+} > /etc/rhythm/app.env)
+config_hash=$(sha256sum /etc/rhythm/app.env /etc/rhythm/app.yml)
 postgres 'CREATE ROLE rhythm LOGIN'
 postgres 'CREATE DATABASE rhythm OWNER rhythm'
 for unit in "${units[@]}"; do
@@ -105,7 +113,9 @@ deploy() {
         systemctl start rhythm-update.service
 }
 serving() {
-    [[ $(readlink -f "$root/current") == "$root/releases/$tag" ]]
+    [[ $(readlink -f "$root/current") == "$root/releases/$1" ]]
+    [[ $(sha256sum /etc/rhythm/app.env /etc/rhythm/app.yml) == "$config_hash" ]]
+    [[ $(stat -c '%U:%G:%a' /etc/rhythm/app.env) == 'root:root:600' ]]
     systemctl is-active --quiet rhythm.service
     systemctl is-active --quiet rhythm-workout-worker.service
     systemctl is-enabled --quiet rhythm-workout-worker.service
@@ -113,7 +123,9 @@ serving() {
     [[ ! -e $root/.deploy-pending.json ]]
 }
 deploy "$tag" bootstrap
-serving
+serving "$tag"
+[[ $(systemctl is-enabled rhythm-bot.service) == disabled && $(systemctl is-active rhythm-bot.service) == inactive ]] ||
+    die 'release activated the opt-in bot without an operator'
 dumps=("$backups"/*.dump)
 [[ ${#dumps[@]} == 1 ]] || die 'expected one pre-migration dump'
 saved=$(runuser -u postgres -- pg_restore --data-only --table=deploy_rehearsal --file=- "${dumps[0]}")
@@ -125,6 +137,51 @@ deploy "$tag" "$tag"
 repeated=("$backups"/*.dump)
 [[ ${#repeated[@]} == 1 && $(sql "SELECT count(*) FROM deploy_rehearsal WHERE value='after_cutover'") == "$migrations" ]] || die 'retry repeated a backup or migration'
 echo 'PASS cutover, PostgreSQL backup ordering and idempotent retry'
+
+# Exercise the real packaged binary using a local TLS service and a private
+# /etc/hosts for this unit. The unit can reach loopback only.
+[[ -z $(ss -H -ltn 'sport = :443') ]] || die 'fixture TLS port unavailable'
+openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj '/CN=api.telegram.org' \
+    -addext 'subjectAltName=DNS:api.telegram.org' -keyout "$root/rehearsal.key" -out "$root/rehearsal.crt" >/dev/null 2>&1
+chmod 0644 "$root/rehearsal.crt"
+printf '%s\n' '127.0.0.1 localhost api.telegram.org' > "$root/rehearsal.hosts"
+chmod 0644 "$root/rehearsal.hosts"
+python3 "$repo/scripts/rehearsal_bot_api.py" 443 "$root/rehearsal.crt" "$root/rehearsal.key" \
+    /etc/rhythm/app.env "$root/rehearsal-poll" &
+fixture_pid=$!
+for _ in {1..30}; do
+    if ss -H -ltnp 'sport = :443' | grep -Fq "pid=$fixture_pid,"; then break; fi
+    sleep 0.1
+done
+ss -H -ltnp 'sport = :443' | grep -Fq "pid=$fixture_pid," || die 'loopback fixture failed to start'
+install -d -m 0755 /etc/systemd/system/rhythm-bot.service.d
+cat > /etc/systemd/system/rhythm-bot.service.d/fixture.conf <<'UNIT'
+[Service]
+BindReadOnlyPaths=/opt/rhythm/rehearsal.hosts:/etc/hosts
+Environment=SSL_CERT_FILE=/opt/rhythm/rehearsal.crt NO_PROXY=* GODEBUG=netdns=go
+IPAddressDeny=any
+IPAddressAllow=localhost
+UNIT
+systemctl daemon-reload
+bot_polling() {
+    local previous=$1
+    for _ in {1..40}; do
+        if [[ -s $root/rehearsal-poll ]] && (( $(< "$root/rehearsal-poll") > previous )); then break; fi
+        sleep 0.25
+    done
+    [[ -s $root/rehearsal-poll ]] && (( $(< "$root/rehearsal-poll") > previous )) || die 'bot did not resume polling'
+    systemctl is-enabled --quiet rhythm-bot.service
+    systemctl is-active --quiet rhythm-bot.service
+    [[ /proc/$(systemctl show --value -p MainPID rhythm-bot.service)/exe -ef $root/current/rhythm-bot ]]
+}
+systemctl enable --now rhythm-bot.service
+bot_polling 0
+polls=$(< "$root/rehearsal-poll")
+deploy "$bot_tag" "$tag"
+serving "$bot_tag"
+bot_polling "$polls"
+polls=$(< "$root/rehearsal-poll")
+echo 'PASS opt-in bot polls with protected external configuration after switching releases'
 
 # Only the failed candidate's API startup is refused; recovery uses the actual previous binaries.
 cat > "$root/rehearsal-reject-start" <<FAULT
@@ -138,7 +195,8 @@ chmod 0755 "$root/rehearsal-reject-start"
 install -d /etc/systemd/system/rhythm.service.d
 printf '[Service]\nExecStartPre=/opt/rhythm/rehearsal-reject-start\n' > /etc/systemd/system/rhythm.service.d/fixture.conf
 systemctl daemon-reload
-if deploy "$bad_tag" "$tag"; then die 'broken candidate reported success'; fi
+if deploy "$bad_tag" "$bot_tag"; then die 'broken candidate reported success'; fi
 [[ -f /var/lib/rhythm/rehearsal-fault-observed ]] || die 'candidate did not reach injected fault'
-serving
-echo 'PASS failed startup restored the serving release and its workout worker'
+serving "$bot_tag"
+bot_polling "$polls"
+echo 'PASS rollback restored API, worker and polling bot with the same external configuration'

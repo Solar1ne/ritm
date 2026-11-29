@@ -100,7 +100,7 @@ func baseline(p Profile, start time.Time, source string) WeekSnapshot {
 func materialize(input Record, now time.Time) (Record, bool, error) {
 	r := Clone(input)
 	if r.Profile == nil {
-		if len(r.Entries) > 0 || len(r.Weeks) > 0 || len(r.Workouts) > 0 || len(r.SessionAdjustments) > 0 || len(r.HRVEntries) > 0 || len(r.BodyEntries) > 0 || len(r.MealSelections) > 0 {
+		if len(r.Entries) > 0 || len(r.Weeks) > 0 || len(r.MovementGoals) > 0 || len(r.Workouts) > 0 || len(r.SessionAdjustments) > 0 || len(r.HRVEntries) > 0 || len(r.BodyEntries) > 0 || len(r.MealSelections) > 0 || len(r.FavoriteRecipeIDs) > 0 || len(r.Habits) > 0 {
 			return Record{}, false, invalid("История не может существовать без профиля.")
 		}
 		return r, false, nil
@@ -185,6 +185,12 @@ func materialize(input Record, now time.Time) (Record, bool, error) {
 		start = start.AddDate(0, 0, 7)
 	}
 	return r, changed, nil
+}
+
+// NeedsCalendarAdvance reports whether opening a saved diary requires an explicit
+// write to convert its legacy format or persist the week that has just started.
+func NeedsCalendarAdvance(r Record, now time.Time) bool {
+	return r.Profile != nil && (r.Version < RecordVersion || snapshot(r, WeekStart(now).Format(time.DateOnly)) == nil)
 }
 
 // EnsureWeeks is safe to call inside a repository transaction on every state
@@ -329,7 +335,7 @@ func Week(r Record, weekStart string, now time.Time) (WeekView, error) {
 	statuses := map[string]string{}
 	for _, e := range r.Entries {
 		if e.Date >= weekStart && e.Date < end {
-			view.Entries = append(view.Entries, cloneEntries([]Entry{e})[0])
+			view.Entries = append(view.Entries, cloneEntry(e))
 			if e.SessionID != "" {
 				statuses[e.SessionID] = e.Status
 			}

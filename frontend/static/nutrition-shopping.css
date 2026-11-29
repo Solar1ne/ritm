@@ -1,0 +1,20 @@
+.shopping-summary { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:6px 18px; padding-block:12px; }
+.shopping-summary strong { font-variant-numeric:tabular-nums; font-size:1.35rem; }
+.shopping-filter { display:inline-flex; max-width:100%; margin-block:6px 2px; }
+.shopping-filter button { min-height:44px; }
+#shopping-checklist .shopping-list label { align-items:center; cursor:pointer; overflow-wrap:anywhere; min-height:48px; }
+#shopping-checklist .shopping-list input { margin:0; width:20px; height:20px; flex-basis:20px; }
+#shopping-checklist .shopping-remainder { color:var(--green); font-weight:600; }
+
+.nutrition-section-title { flex-wrap:wrap; gap:12px; }
+.recipe-filter button { min-height:44px; white-space:nowrap; }
+.recipe-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-block:-5px 0; }
+.recipe-heading .eyebrow { margin:0; }
+.recipe-bookmark { display:grid; place-items:center; flex:none; width:44px; height:44px; color:var(--muted); border:1px solid var(--line); border-radius:50%; background:var(--surface); }
+.recipe-bookmark .icon { width:18px; height:18px; }
+.recipe-bookmark[aria-pressed=true] { color:var(--green); background:var(--green-soft); border-color:currentColor; }
+.recipe-bookmark[aria-pressed=true] .icon { fill:currentColor; }
+.recipe-bookmark[aria-busy=true] { cursor:progress; opacity:.65; }
+.recipe-copy > .recipe-save-error { color:var(--ink); border-inline-start:2px solid currentColor; padding-inline-start:8px; margin:0 0 12px; }
+.favorite-shortcut { display:inline-flex; align-items:center; gap:8px; min-height:44px; margin-block:-4px 12px; }
+#recipe-catalog-title { scroll-margin-block-start:16px; }

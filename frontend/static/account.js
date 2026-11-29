@@ -72,8 +72,7 @@ export function createAccount(ctx) {
     if (action === 'account-delete') deletionForm();
     if (action === 'account-code-download' && shownCode) {
       const file = new Blob([`Ритм — резервный код восстановления\nЛогин: ${codeLogin}\nКод: ${shownCode}\n\nХраните отдельно от пароля. Код заменяется после использования или обновления.\n`], { type:'text/plain;charset=utf-8' });
-      const url = URL.createObjectURL(file), link = document.createElement('a'); link.href=url; link.download='rhythm-recovery-code.txt'; link.click(); setTimeout(() => URL.revokeObjectURL(url),1000);
-      ctx.toast('Резервный код сохранён в файл.');
+      ctx.saveFile(file, 'rhythm-recovery-code.txt');
     }
     if (['account-logout','account-logout-others','account-guest'].includes(action)) {
       capture();

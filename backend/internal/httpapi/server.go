@@ -20,12 +20,14 @@ import (
 	"time"
 
 	"rhythm/internal/accounts"
+	"rhythm/internal/diary"
 	"rhythm/internal/rhythm"
+	"rhythm/internal/workoutimport"
 )
 
 type Repository interface {
-	Read(context.Context, string) (rhythm.Record, error)
-	Update(context.Context, string, func(rhythm.Record) (rhythm.Record, error)) (rhythm.Record, error)
+	diary.Reader
+	diary.Writer
 	Check(context.Context) error
 }
 
@@ -52,7 +54,9 @@ type Config struct {
 }
 
 type Server struct {
-	imports        ImportJobs
+	diaryCommands  diary.Commands
+	importCommands *workoutimport.Commands
+	importQueries  *workoutimport.Queries
 	repo           Repository
 	storage        string
 	secret         []byte
@@ -96,7 +100,9 @@ func New(c Config) (*Server, error) {
 	if c.AITimeout < time.Second || c.AITimeout > 30*time.Second {
 		return nil, errors.New("AI timeout must be between 1 and 30 seconds")
 	}
-	s := &Server{imports: c.ImportJobs, repo: c.Repository, secret: append([]byte(nil), c.Secret...), botToken: c.BotToken, location: c.Location, logger: c.Logger, clock: c.Now, ai: c.AI, aiModel: c.AIModel, aiQuota: aiLimiter{hourly: c.AIHourlyLimit}, accounts: c.Accounts}
+	s := &Server{repo: c.Repository, secret: append([]byte(nil), c.Secret...), botToken: c.BotToken, location: c.Location, logger: c.Logger, clock: c.Now, ai: c.AI, aiModel: c.AIModel, aiQuota: aiLimiter{hourly: c.AIHourlyLimit}, accounts: c.Accounts}
+	s.importCommands = workoutimport.NewCommands(c.Repository, c.ImportJobs, c.Location, s.now)
+	s.importQueries = workoutimport.NewQueries(c.Repository, c.ImportJobs, c.Location, s.now)
 	var err error
 	s.trustedProxies, err = parseTrustedProxies(c.TrustedProxyCIDRs)
 	if err != nil {
@@ -107,7 +113,7 @@ func New(c Config) (*Server, error) {
 	if s.storage == "" {
 		s.storage = "file"
 	}
-	if s.storage == "postgresql" && s.imports == nil {
+	if s.storage == "postgresql" && !s.importCommands.Queued() {
 		return nil, errors.New("PostgreSQL workout import queue is required")
 	}
 	if s.storage != "file" && s.storage != "postgresql" {
@@ -119,6 +125,7 @@ func New(c Config) (*Server, error) {
 	if s.clock == nil {
 		s.clock = time.Now
 	}
+	s.diaryCommands = diary.NewCommands(c.Repository, s.now)
 	if c.Static != nil {
 		s.static = http.FileServerFS(c.Static)
 		s.assets = c.Static
@@ -146,27 +153,35 @@ type state struct {
 	Profile    *rhythm.Profile  `json:"profile"`
 	Entries    []rhythm.Entry   `json:"entries"`
 	rhythm.Projection
-	Identity            string                     `json:"identity"`
-	AccountsEnabled     bool                       `json:"accountsEnabled"`
-	SessionBinding      string                     `json:"sessionBinding"`
-	ExportVersion       int                        `json:"exportVersion"`
-	Today               string                     `json:"today"`
-	TimeZone            string                     `json:"timeZone"`
-	CurrentWeekStart    string                     `json:"currentWeekStart"`
-	HistoryEditableFrom string                     `json:"historyEditableFrom"`
-	Weeks               []rhythm.WeekSnapshot      `json:"weeks"`
-	AcceptedNextPlan    *rhythm.Plan               `json:"acceptedNextPlan"`
-	NextPlanToken       string                     `json:"nextPlanToken"`
-	Workouts            []rhythm.Workout           `json:"workouts"`
-	Reminder            rhythm.ReminderSettings    `json:"reminder"`
-	AI                  aiStatus                   `json:"ai"`
-	SessionAdjustments  []rhythm.SessionAdjustment `json:"sessionAdjustments,omitempty"`
-	HRVEntries          []rhythm.HRVEntry          `json:"hrvEntries"`
-	BodyEntries         []rhythm.BodyEntry         `json:"bodyEntries"`
-	MealSelections      []rhythm.MealSelection     `json:"mealSelections"`
+	Identity            string                          `json:"identity"`
+	AccountsEnabled     bool                            `json:"accountsEnabled"`
+	SessionBinding      string                          `json:"sessionBinding"`
+	ExportVersion       int                             `json:"exportVersion"`
+	Today               string                          `json:"today"`
+	TimeZone            string                          `json:"timeZone"`
+	CurrentWeekStart    string                          `json:"currentWeekStart"`
+	HistoryEditableFrom string                          `json:"historyEditableFrom"`
+	Weeks               []rhythm.WeekSnapshot           `json:"weeks"`
+	AcceptedNextPlan    *rhythm.Plan                    `json:"acceptedNextPlan"`
+	NextPlanToken       string                          `json:"nextPlanToken"`
+	Workouts            []rhythm.Workout                `json:"workouts"`
+	MovementGoals       []rhythm.MovementGoalPeriod     `json:"movementGoals,omitempty"`
+	MovementProgress    []rhythm.WeeklyMovementProgress `json:"movementProgress,omitempty"`
+	Reminder            rhythm.ReminderSettings         `json:"reminder"`
+	AI                  aiStatus                        `json:"ai"`
+	SessionAdjustments  []rhythm.SessionAdjustment      `json:"sessionAdjustments,omitempty"`
+	HRVEntries          []rhythm.HRVEntry               `json:"hrvEntries"`
+	BodyEntries         []rhythm.BodyEntry              `json:"bodyEntries"`
+	Habits              []rhythm.Habit                  `json:"habits"`
+	MealSelections      []rhythm.MealSelection          `json:"mealSelections"`
+	FavoriteRecipeIDs   []string                        `json:"favoriteRecipeIds"`
 }
 
 func (s *Server) state(r rhythm.Record, principal string) state {
+	return s.stateAt(r, principal, s.now())
+}
+
+func (s *Server) stateAt(r rhythm.Record, principal string, now time.Time) state {
 	identity := "guest"
 	if strings.HasPrefix(principal, "t_") {
 		identity = "telegram"
@@ -174,7 +189,6 @@ func (s *Server) state(r rhythm.Record, principal string) state {
 	if strings.HasPrefix(principal, "u_") {
 		identity = "account"
 	}
-	now := s.now()
 	projection := rhythm.Project(r, now)
 	if r.Workouts == nil {
 		r.Workouts = []rhythm.Workout{}
@@ -188,14 +202,26 @@ func (s *Server) state(r rhythm.Record, principal string) state {
 	if r.BodyEntries == nil {
 		r.BodyEntries = []rhythm.BodyEntry{}
 	}
+	if r.Habits == nil {
+		r.Habits = []rhythm.Habit{}
+	}
 	if r.MealSelections == nil {
 		r.MealSelections = []rhythm.MealSelection{}
 	}
+	if r.FavoriteRecipeIDs == nil {
+		r.FavoriteRecipeIDs = []string{}
+	}
+	var progress []rhythm.WeeklyMovementProgress
+	if r.Profile != nil {
+		for i := 0; i < 4; i++ {
+			progress = append(progress, rhythm.MovementGoalProgress(r, now.AddDate(0, 0, -7*i)))
+		}
+	}
 	mode := "immediate"
-	if s.imports != nil {
+	if s.importCommands.Queued() {
 		mode = "queued"
 	}
-	return state{ImportMode: mode, Limits: currentCollectionLimits(), Revision: r.Revision, Profile: r.Profile, Entries: r.Entries, Projection: projection, Identity: identity, AccountsEnabled: s.accounts != nil, SessionBinding: s.sessionBinding(principal), ExportVersion: rhythm.ExportVersion, Today: now.Format(time.DateOnly), TimeZone: s.location.String(), CurrentWeekStart: rhythm.WeekStart(now).Format(time.DateOnly), HistoryEditableFrom: rhythm.EditableFrom(now), Weeks: r.Weeks, AcceptedNextPlan: rhythm.AcceptedNextPlan(r, now), NextPlanToken: rhythm.ProposalToken(projection), Workouts: r.Workouts, Reminder: r.Reminder, AI: s.aiStatus(), SessionAdjustments: r.SessionAdjustments, HRVEntries: r.HRVEntries, BodyEntries: r.BodyEntries, MealSelections: r.MealSelections}
+	return state{ImportMode: mode, Limits: currentCollectionLimits(), Revision: r.Revision, Profile: r.Profile, Entries: r.Entries, Projection: projection, Identity: identity, AccountsEnabled: s.accounts != nil, SessionBinding: s.sessionBinding(principal), ExportVersion: rhythm.ExportVersion, Today: now.Format(time.DateOnly), TimeZone: s.location.String(), CurrentWeekStart: rhythm.WeekStart(now).Format(time.DateOnly), HistoryEditableFrom: rhythm.EditableFrom(now), Weeks: r.Weeks, AcceptedNextPlan: rhythm.AcceptedNextPlan(r, now), NextPlanToken: rhythm.ProposalToken(projection), Workouts: r.Workouts, Reminder: r.Reminder, MovementGoals: r.MovementGoals, MovementProgress: progress, AI: s.aiStatus(), SessionAdjustments: r.SessionAdjustments, HRVEntries: r.HRVEntries, BodyEntries: r.BodyEntries, MealSelections: r.MealSelections, FavoriteRecipeIDs: r.FavoriteRecipeIDs, Habits: r.Habits}
 }
 
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -346,13 +372,19 @@ func (s *Server) getState(w http.ResponseWriter, r *http.Request, export bool) {
 	}
 	// Opening a page must not create a persistent diary for every crawler or
 	// cookie-less request. The first mutation creates it transactionally.
-	record, err := s.repo.Read(r.Context(), id)
-	if err == nil && record.Profile != nil {
-		record, err = s.calendarRecord(r.Context(), id)
-	}
+	snapshot, err := diary.ReadState(r.Context(), s.repo, id, s.now)
 	if err != nil {
 		s.failure(w, r, err)
 		return
+	}
+	record, asOf := snapshot.Record, snapshot.AsOf
+	if snapshot.NeedsAdvance {
+		record, err = s.calendarRecord(r.Context(), id)
+		if err != nil {
+			s.failure(w, r, err)
+			return
+		}
+		asOf = s.now()
 	}
 	if fresh || !export && managedToken(r) == "" {
 		s.signCookie(w, id)
@@ -360,7 +392,7 @@ func (s *Server) getState(w http.ResponseWriter, r *http.Request, export bool) {
 	if export {
 		w.Header().Set("Content-Disposition", `attachment; filename="rhythm-data.json"`)
 	}
-	s.json(w, http.StatusOK, s.state(record, id))
+	s.json(w, http.StatusOK, s.stateAt(record, id, asOf))
 }
 
 func (s *Server) profile(w http.ResponseWriter, r *http.Request) {
@@ -379,9 +411,7 @@ func (s *Server) profile(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	record, err := s.repo.Update(r.Context(), id, func(current rhythm.Record) (rhythm.Record, error) {
-		return rhythm.SetProfileAt(current, *input.Revision, *input.Profile, s.now())
-	})
+	record, err := s.diaryCommands.SetProfile(r.Context(), id, *input.Revision, *input.Profile)
 	if err != nil {
 		s.failure(w, r, err)
 		return
@@ -405,10 +435,7 @@ func (s *Server) entry(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	now := s.now()
-	record, err := s.repo.Update(r.Context(), id, func(current rhythm.Record) (rhythm.Record, error) {
-		return rhythm.AddEntry(current, *input.Revision, *input.Entry, now)
-	})
+	record, err := s.diaryCommands.AddEntry(r.Context(), id, *input.Revision, *input.Entry)
 	if err != nil {
 		s.failure(w, r, err)
 		return
@@ -431,7 +458,7 @@ func (s *Server) reset(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	record, err := s.repo.Update(r.Context(), id, func(current rhythm.Record) (rhythm.Record, error) { return rhythm.Reset(current, *input.Revision) })
+	record, err := s.diaryCommands.Reset(r.Context(), id, *input.Revision)
 	if err != nil {
 		s.failure(w, r, err)
 		return

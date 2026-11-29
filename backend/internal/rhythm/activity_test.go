@@ -111,6 +111,7 @@ func TestImportRejectsInvalidBatchWithoutMutation(t *testing.T) {
 		{"before_epoch", func(w *rhythm.Workout) { w.Date = "1969-12-31"; w.StartedAt = "1969-12-31T09:00:00+03:00" }},
 		{"different_local_date", func(w *rhythm.Workout) { w.StartedAt = "2026-10-16T23:00:00Z" }},
 		{"unknown_kind", func(w *rhythm.Workout) { w.Kind = "unknown" }},
+		{"manual_source", func(w *rhythm.Workout) { w.Source = "manual" }},
 		{"unknown_source", func(w *rhythm.Workout) { w.Source = "remote" }},
 		{"zero_duration", func(w *rhythm.Workout) { w.Minutes = 0 }},
 		{"too_long", func(w *rhythm.Workout) { w.Minutes = 1440.01 }},

@@ -11,7 +11,7 @@ import (
 func TestStateCollectionLimits(t *testing.T) {
 	s, _ := setup(t, "")
 	cookie := guest(t, s)
-	want := map[string]int{"entries": rhythm.MaxEntries, "workouts": rhythm.MaxWorkouts, "hrvEntries": rhythm.MaxWellnessEntries, "bodyEntries": rhythm.MaxWellnessEntries, "mealSelections": rhythm.MaxMealSelections, "weeks": rhythm.MaxWeeks}
+	want := map[string]int{"entries": rhythm.MaxEntries, "workouts": rhythm.MaxWorkouts, "hrvEntries": rhythm.MaxWellnessEntries, "bodyEntries": rhythm.MaxWellnessEntries, "mealSelections": rhythm.MaxMealSelections, "weeks": rhythm.MaxWeeks, "habits": rhythm.MaxHabits}
 	for _, path := range []string{"/api/state", "/api/export"} {
 		t.Run(path, func(t *testing.T) {
 			w := request(t, s, "GET", path, nil, cookie)

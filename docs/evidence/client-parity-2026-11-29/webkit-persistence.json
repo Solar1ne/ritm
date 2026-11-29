@@ -1,0 +1,39 @@
+{
+  "dateUTC": "2026-11-29T16:05:22Z",
+  "engine": "Apple WKWebView on macOS",
+  "iOSSimulator": false,
+  "method": "production WebKit delegate; production DOM forms/actions, recreation of persistent WKWebView",
+  "nativeWindowThemeAndDraft": [
+    {
+      "background": "#f5f3ed",
+      "computed": "light",
+      "mediaDark": false,
+      "meta": "#f5f3ed",
+      "scheme": "light"
+    },
+    {
+      "background": "#18251f",
+      "computed": "dark",
+      "mediaDark": true,
+      "meta": "#18251f",
+      "scheme": "dark"
+    },
+    {
+      "background": "#f5f3ed",
+      "computed": "light",
+      "mediaDark": false,
+      "meta": "#f5f3ed",
+      "scheme": "light"
+    }
+  ],
+  "offlineProviderRuleAnswer": true,
+  "pass": true,
+  "physicalIPhone": false,
+  "savedFatigue": 4,
+  "savedSleepHours": 8,
+  "uniqueProfileAfterWebViewRecreation": true,
+  "viewport": [
+    390,
+    844
+  ]
+}

@@ -36,9 +36,8 @@ func (q *importQueueStub) RecentImports(_ context.Context, principal string) ([]
 }
 
 func TestQueuedImportReceiptsAreScopedAndNeverContainUploads(t *testing.T) {
-	s, _ := setup(t, "")
 	q := &importQueueStub{job: importjobs.Job{ID: "aabbcc", EventID: "cceeff", Status: "pending"}}
-	s.imports = q
+	s, _ := setup(t, "", func(c *Config) { c.ImportJobs = q })
 	cookie := guest(t, s)
 	st := saveProfile(t, s, cookie, 0)
 	if st.ImportMode != "queued" {
@@ -87,9 +86,8 @@ func TestQueuedImportReceiptsAreScopedAndNeverContainUploads(t *testing.T) {
 }
 
 func TestQueuedImportRejectsUnsupportedOrOversizeUploadsBeforeEnqueue(t *testing.T) {
-	s, _ := setup(t, "")
 	q := &importQueueStub{}
-	s.imports = q
+	s, _ := setup(t, "", func(c *Config) { c.ImportJobs = q })
 	cookie := guest(t, s)
 	for _, tc := range []struct{ format, content string }{
 		{"csv", ""}, {"fit", "abc"}, {"csv", strings.Repeat("x", (1<<20)+1)},

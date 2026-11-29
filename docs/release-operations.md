@@ -13,7 +13,7 @@ The gate creates a unique temporary PostgreSQL cluster, loopback-only trust auth
 1. `go -C backend test -race -count=1 ./...`, `go -C backend vet ./...`, and `staticcheck ./backend/...` when installed.
 2. `npm test`, `npm run check`, and `python3 -m unittest discover -s scripts -p 'test_*.py'`.
 3. `go run ./backend/cmd/rat -json`, build the server, apply migrations with `go run ./backend/cmd/db migrate`, and check PostgreSQL application health.
-4. Browser suites: base, full product, synthetic AI, wellness/nutrition, accounts, first run, server day, consistency, V1 product acceptance, and exercises. Each suite has its own evidence subdirectory and five-minute deadline.
+4. Browser suites cover first use, accounts, plans, diaries, history, imports, habits, weekly goals and trends, exercise media, nutrition, AI and the signed Telegram Mini App. The Mini App suite compares desktop/mobile navigation and the populated mobile web and Telegram views. See `BROWSER_SUITES` in [the release gate](../scripts/qa.py) for the executable list. Each suite writes its own evidence directory.
 
 The AI suite uses explicit browser response fixtures. This gate does not establish live-provider availability or clinical efficacy. RAT measures its documented in-process synthetic scope.
 
@@ -49,3 +49,17 @@ Follow [the VPS runbook](vps-deployment.md) for the reviewed deployment: back up
 The bundle contains four binaries, twelve deployment files and their `SHA256SUMS` manifest (16 entries). Enable `rhythm-bot.service` separately following [Telegram operations](telegram-product.md); provision its required runtime configuration through the private environment file. Building the bundle never reads Telegram credentials or starts polling.
 
 For automated delivery and installation on the native VPS, follow the [CD runbook](vps-cd.md).
+
+## Проверка Compose через HTTPS
+
+Из корня проекта выполните `make compose-check`. Нужны Python 3, работающий локальный Docker Engine с Unix-сокетом, плагины Buildx и Docker Compose версии 2.24.4 или новее. При первой сборке Docker скачивает публичные образы и зависимости Go. При запуске через VM каталог проекта должен быть доступен для bind mount.
+
+Команда собирает штатный Dockerfile, поднимает `compose.yaml` в отдельном проекте со случайным именем и генерирует временные пароли. Внешний порт Caddy привязан к `127.0.0.1`. Клиент проверяет сертификат для `localhost` по CA этого экземпляра Caddy. Тест сверяет все версии Goose, открывает главную и API, импортирует тренировку, дожидается воркера и повторяет запрос. В PostgreSQL должны остаться одно опубликованное событие outbox и одна обработка задания.
+
+После прогона удаляются контейнеры, сеть, тома и локальные теги образов тестового проекта. Базовые образы и общий кэш сборки остаются в Docker. Для сохранения отчёта укажите новый файл в существующем каталоге.
+
+```sh
+make compose-check COMPOSE_CHECK_ARGS="--result /tmp/ritm-compose-check.json"
+```
+
+В GitHub Actions отчёт успешной проверки входит в артефакт `product-test-results`.

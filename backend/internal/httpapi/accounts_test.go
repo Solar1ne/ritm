@@ -22,15 +22,16 @@ import (
 const accountPassword = "four quiet mornings together"
 const changedPassword = "another gentle week begins"
 
-func setupAccounts(t *testing.T) (*Server, string) {
+func setupAccounts(t *testing.T, configure ...func(*Config)) (*Server, string) {
 	t.Helper()
-	s, dir := setup(t, testToken)
-	service, err := accounts.New(s.repo.(accounts.Repository))
-	if err != nil {
-		t.Fatal(err)
+	withAccounts := func(c *Config) {
+		service, err := accounts.New(c.Repository.(accounts.Repository))
+		if err != nil {
+			t.Fatal(err)
+		}
+		c.Accounts = service
 	}
-	s.accounts = service
-	return s, dir
+	return setup(t, testToken, append([]func(*Config){withAccounts}, configure...)...)
 }
 
 func accountCookie(t *testing.T, w *httptest.ResponseRecorder) *http.Cookie {

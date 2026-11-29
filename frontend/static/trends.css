@@ -1,0 +1,63 @@
+.trends { min-width:0; margin:0 0 28px; }
+.trends-head,.trends-chart-head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; }
+.trends-head h2 { font-size:21px; font-weight:550; letter-spacing:-.6px; }
+.trends-head p,.trends-note,.trends-dates,.trends-count,.trends-legend,.trends-column > span { color:var(--muted); font-size:11px; line-height:1.5; }
+.trends-head p { margin-top:6px; }
+.trends-period { display:inline-flex; flex:none; padding:2px; border:1px solid var(--line); border-radius:10px; background:var(--bg); }
+.trends-period button,.trends-metrics button { min-height:44px; padding:8px 13px; border-radius:7px; color:var(--ink); font:inherit; font-size:12px; cursor:pointer; }
+.trends-period button[aria-pressed=true] { background:var(--surface); color:var(--green); box-shadow:0 1px 4px rgb(0 0 0 / .1); font-weight:600; }
+.trends-metrics { display:flex; flex-wrap:wrap; gap:6px; margin:18px 0 22px; }
+.trends-metrics button { border:1px solid var(--line); }
+.trends-metrics button[aria-pressed=true] { border-color:var(--green); color:var(--green); background:var(--green-soft); font-weight:600; }
+.trends button:focus-visible,.trends summary:focus-visible { outline:2px solid var(--green); outline-offset:2px; }
+.trends-body { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:24px; }
+.trends-reading,.trends-chart { min-width:0; }
+.trends h3 { font-size:14px; line-height:1.5; font-weight:550; }
+.trends-summary { margin:16px 0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.trends-stat dt { font-size:11px; color:var(--muted); }
+.trends-stat dd { margin:0; }
+.trends-stat .trends-quantity { margin:5px 0 6px; font-size:clamp(18px,2.4vw,34px); letter-spacing:-.03em; line-height:1.2; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+.trends-stat.is-recent .trends-quantity { color:var(--green); }
+.trends-stat .trends-count { margin-top:4px; }
+.trends-delta { padding:10px 0; border-top:1px solid var(--line); font-size:12px; line-height:1.5; }
+.trends-delta strong { white-space:nowrap; font-weight:600; }
+.trends-chart { padding-left:20px; border-left:1px solid var(--line); }
+.trends-chart-head { align-items:center; flex-wrap:wrap; gap:8px; }
+.trends-legend { display:flex; flex-wrap:wrap; gap:10px; }
+.trends-legend span { display:inline-flex; gap:4px; align-items:center; }
+.trends-legend span::before { content:''; width:9px; height:9px; border:1px solid var(--muted); border-radius:2px; }
+.trends-legend span:last-child::before { background:var(--green); border-color:var(--green); }
+.trends-plot { display:flex; gap:4px; margin:18px 0 4px; }
+.trends-axis { height:82px; display:flex; flex-direction:column; justify-content:space-between; padding-right:2px; font-size:10px; color:var(--muted); line-height:1; }
+.trends-column { min-width:0; flex:1; display:flex; flex-direction:column; align-items:center; gap:5px; }
+.trends-pair { width:100%; height:82px; display:flex; align-items:flex-end; justify-content:center; gap:2px; border-block:1px solid var(--line); }
+.trends-bar,.trends-zero,.trends-gap { width:min(30%,15px); }
+.trends-bar { min-height:2px; border-radius:3px 3px 0 0; box-sizing:border-box; }
+.trends-zero { height:3px; border-radius:2px; }
+.trends-pair .prior { border:1px solid var(--muted); }
+.trends-pair .recent { background:var(--green); }
+.trends-gap { color:var(--muted); font-size:9px; text-align:center; }
+.trends-details { margin-top:4px; }
+.trends-details summary { display:list-item; padding:13px 0; min-height:44px; font-size:12px; cursor:pointer; }
+.trends-details table { width:100%; border-collapse:collapse; text-align:left; table-layout:fixed; }
+.trends-details caption { text-align:left; font-size:12px; margin:0 0 8px; }
+.trends-details th,.trends-details td { width:50%; border-top:1px solid var(--line); padding:9px 5px; vertical-align:top; font-size:11px; }
+.trends-details th { font-weight:550; }
+.trends-details td > * { display:block; }
+.trends-details td > span,.trends-details td > small { color:var(--muted); line-height:1.5; }
+.trends-details td > strong { margin:3px 0; font-weight:550; }
+.trends-note { padding-top:14px; margin-top:14px; border-top:1px solid var(--line); }
+@media(max-width:1070px) {
+  .trends-body { grid-template-columns:minmax(0,1fr); gap:12px; }
+  .trends-chart { padding-left:0; border-left:0; }
+}
+@media(max-width:560px) {
+  .trends-head { flex-direction:column; gap:12px; }
+  .trends-metrics { gap:5px; margin:15px 0; }
+  .trends-metrics button { padding:7px 10px; }
+  .trends-quantity { font-size:24px; }
+}
+@media(forced-colors:active) {
+  .trends-pair .recent,.trends-legend span:last-child::before { background:Highlight; border:1px solid Highlight; forced-color-adjust:none; }
+  .trends button[aria-pressed=true] { outline:2px solid Highlight; outline-offset:-3px; }
+}

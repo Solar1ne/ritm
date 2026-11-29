@@ -221,13 +221,16 @@ func decodeRecord(body []byte, revision int64) (rhythm.Record, error) {
 	if err := decoder.Decode(&record); err != nil || record.Revision != uint64(revision) {
 		return rhythm.Record{}, accounts.ErrUnavailable
 	}
-	if len(record.Entries) > rhythm.MaxEntries || len(record.Receipts) > rhythm.MaxEntries || len(record.Weeks) > rhythm.MaxWeeks || len(record.Workouts) > rhythm.MaxWorkouts || len(record.HRVEntries) > rhythm.MaxWellnessEntries || len(record.HRVReceipts) > rhythm.MaxWellnessEntries || len(record.BodyEntries) > rhythm.MaxWellnessEntries || len(record.BodyReceipts) > rhythm.MaxWellnessEntries || len(record.MealSelections) > rhythm.MaxMealSelections {
+	if len(record.Entries) > rhythm.MaxEntries || len(record.Receipts) > rhythm.MaxEntries || len(record.Weeks) > rhythm.MaxWeeks || len(record.Workouts) > rhythm.MaxWorkouts || len(record.HRVEntries) > rhythm.MaxWellnessEntries || len(record.HRVReceipts) > rhythm.MaxWellnessEntries || len(record.BodyEntries) > rhythm.MaxWellnessEntries || len(record.BodyReceipts) > rhythm.MaxWellnessEntries || len(record.MealSelections) > rhythm.MaxMealSelections || len(record.Habits) > rhythm.MaxHabits {
 		return rhythm.Record{}, accounts.ErrUnavailable
 	}
 	if record.Profile != nil {
 		if err := rhythm.ValidateProfile(*record.Profile); err != nil {
 			return rhythm.Record{}, accounts.ErrUnavailable
 		}
+	}
+	if err := record.ValidateFavoriteRecipes(); err != nil {
+		return rhythm.Record{}, accounts.ErrUnavailable
 	}
 	if record.Entries == nil {
 		record.Entries = []rhythm.Entry{}
@@ -270,6 +273,9 @@ func (s *Store) Update(ctx context.Context, principal string, apply func(rhythm.
 }
 
 func writeDiary(ctx context.Context, tx pgx.Tx, key string, next rhythm.Record) error {
+	if err := next.ValidateFavoriteRecipes(); err != nil {
+		return err
+	}
 	if next.Revision > math.MaxInt64 {
 		return rhythm.ErrCapacity
 	}

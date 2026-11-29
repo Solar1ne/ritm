@@ -11,12 +11,7 @@ func (s *Server) week(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	current, err := s.repo.Update(r.Context(), id, func(record rhythm.Record) (rhythm.Record, error) { return rhythm.EnsureWeeks(record, s.now()) })
-	if err != nil {
-		s.failure(w, r, err)
-		return
-	}
-	view, err := rhythm.Week(current, r.URL.Query().Get("weekStart"), s.now())
+	view, err := s.readWeek(r.Context(), id, r.URL.Query().Get("weekStart"))
 	if err != nil {
 		s.failure(w, r, err)
 		return
@@ -41,12 +36,13 @@ func (s *Server) acceptPlan(w http.ResponseWriter, r *http.Request, cancel bool)
 	if !ok {
 		return
 	}
-	updated, err := s.repo.Update(r.Context(), id, func(record rhythm.Record) (rhythm.Record, error) {
-		if cancel {
-			return rhythm.CancelAcceptedPlan(record, *input.Revision, input.WeekStart, s.now())
-		}
-		return rhythm.AcceptNextPlan(record, *input.Revision, input.WeekStart, input.NextPlanToken, s.now())
-	})
+	var updated rhythm.Record
+	var err error
+	if cancel {
+		updated, err = s.diaryCommands.CancelPlan(r.Context(), id, *input.Revision, input.WeekStart)
+	} else {
+		updated, err = s.diaryCommands.AcceptPlan(r.Context(), id, *input.Revision, input.WeekStart, input.NextPlanToken)
+	}
 	if err != nil {
 		s.failure(w, r, err)
 		return
@@ -70,9 +66,7 @@ func (s *Server) deleteEntry(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	updated, err := s.repo.Update(r.Context(), id, func(record rhythm.Record) (rhythm.Record, error) {
-		return rhythm.DeleteEntry(record, *input.Revision, input.ID)
-	})
+	updated, err := s.diaryCommands.DeleteEntry(r.Context(), id, *input.Revision, input.ID)
 	if err != nil {
 		s.failure(w, r, err)
 		return
@@ -98,10 +92,8 @@ func (s *Server) restore(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
-	backup := rhythm.Backup{ExportVersion: input.Backup.ExportVersion, Profile: input.Backup.Profile, Entries: input.Backup.Entries, Weeks: input.Backup.Weeks, Workouts: input.Backup.Workouts, Reminder: input.Backup.Reminder, SessionAdjustments: input.Backup.SessionAdjustments, HRVEntries: input.Backup.HRVEntries, BodyEntries: input.Backup.BodyEntries, MealSelections: input.Backup.MealSelections}
-	updated, err := s.repo.Update(r.Context(), id, func(record rhythm.Record) (rhythm.Record, error) {
-		return rhythm.Restore(record, *input.Revision, backup, s.now())
-	})
+	backup := rhythm.Backup{ExportVersion: input.Backup.ExportVersion, Profile: input.Backup.Profile, Entries: input.Backup.Entries, Weeks: input.Backup.Weeks, Workouts: input.Backup.Workouts, Reminder: input.Backup.Reminder, MovementGoals: input.Backup.MovementGoals, SessionAdjustments: input.Backup.SessionAdjustments, HRVEntries: input.Backup.HRVEntries, BodyEntries: input.Backup.BodyEntries, MealSelections: input.Backup.MealSelections, FavoriteRecipeIDs: input.Backup.FavoriteRecipeIDs, Habits: input.Backup.Habits}
+	updated, err := s.diaryCommands.Restore(r.Context(), id, *input.Revision, backup)
 	if err != nil {
 		s.failure(w, r, err)
 		return

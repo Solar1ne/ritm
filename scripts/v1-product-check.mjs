@@ -51,8 +51,9 @@ try {
 
   await settings();
   const rows = page.locator('.data-usage-list > li');
-  assert.equal(await rows.count(), 6);
-  for (const key of ['entries', 'workouts', 'hrvEntries', 'bodyEntries', 'mealSelections', 'weeks']) {
+  const collectionKeys = ['entries', 'workouts', 'hrvEntries', 'bodyEntries', 'mealSelections', 'habits', 'weeks'];
+  assert.equal(await rows.count(), collectionKeys.length);
+  for (const key of collectionKeys) {
     const meter = page.locator(`[data-collection="${key}"] meter`);
     assert.equal(Number(await meter.getAttribute('max')), baseline.limits[key]);
     assert.equal(Number(await meter.getAttribute('value')), baseline[key]?.length || 0);
@@ -64,7 +65,7 @@ try {
   const download = page.waitForEvent('download');
   await page.locator('.data-usage [data-action=export]').click();
   assert.match((await download).suggestedFilename(), /^rhythm-.*\.json$/);
-  check('Settings show six authoritative limits, export data and explain diary clearing precisely');
+  check('Settings show all authoritative limits, export data and explain diary clearing precisely');
 
   await page.locator('[data-action=product-help]').click();
   await page.locator('.product-help').waitFor();

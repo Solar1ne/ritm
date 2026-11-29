@@ -83,6 +83,8 @@ jobs:
           go -C backend mod download
       - name: Run isolated release tests
         run: make qa-release QA_ARGS="--pg-bin /usr/lib/postgresql/16/bin --evidence-dir $RUNNER_TEMP/ritm-qa"
+      - name: Exercise the Compose stack over local HTTPS
+        run: make compose-check COMPOSE_CHECK_ARGS="--result $RUNNER_TEMP/ritm-qa/compose-check.json"
       - name: Save test results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -90,14 +92,44 @@ jobs:
           name: product-test-results
           path: |
             ${{ runner.temp }}/ritm-qa/result.json
+            ${{ runner.temp }}/ritm-qa/compose-check.json
             ${{ runner.temp }}/ritm-qa/go-race.log
             ${{ runner.temp }}/ritm-qa/frontend-tests.log
             ${{ runner.temp }}/ritm-qa/python-tests.log
             ${{ runner.temp }}/ritm-qa/*/browser.json
             ${{ runner.temp }}/ritm-qa/full-product-check/full-product-browser.json
             ${{ runner.temp }}/ritm-qa/exercises-check/result.json
+            ${{ runner.temp }}/ritm-qa/telegram-mini-check/surface-parity/results.json
+            ${{ runner.temp }}/ritm-qa/telegram-mini-check/surface-parity/*.png
             ${{ runner.temp }}/ritm-qa/server-day-check.log
           if-no-files-found: ignore
+          retention-days: 7
+
+  ios:
+    name: iOS · Swift tests and iPhone Simulator
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: ${{ env.CI_GO_VERSION }}
+          cache-dependency-path: backend/go.sum
+      - name: Verify XCTest result checks
+        run: python3 -m unittest discover -s scripts -p test_ios_check.py
+      - name: Test RhythmCore
+        run: swift test --package-path mobile/ios/RhythmCore
+      - name: Test the app against its local API
+        run: python3 scripts/ios_check.py --evidence-dir "$RUNNER_TEMP/ritm-ios"
+      - name: Save simulator logs and XCTest result bundle
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ios-test-results
+          path: ${{ runner.temp }}/ritm-ios
+          if-no-files-found: error
           retention-days: 7
 
   delivery:

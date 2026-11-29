@@ -1,0 +1,82 @@
+{
+  "scope": "Populated synthetic guest diary, local Go frontend; mobile OS preference; automated Lighthouse accessibility snapshot",
+  "tool": "chrome-devtools-mcp",
+  "origin": "http://127.0.0.1:18740",
+  "routes": {
+    "lab": {
+      "accessibility": 100,
+      "automatedFailures": [],
+      "lightMetaVerified": true
+    },
+    "overview": {
+      "accessibility": 100,
+      "automatedFailures": [],
+      "lightMetaVerified": true
+    },
+    "week": {
+      "accessibility": 100,
+      "automatedFailures": [],
+      "lightMetaVerified": true
+    },
+    "journal": {
+      "accessibility": 100,
+      "automatedFailures": [],
+      "lightMetaVerified": true,
+      "verifiedPopulatedEntryHeading": "h2"
+    },
+    "habits": {
+      "accessibility": 100,
+      "automatedFailures": [],
+      "lightMetaVerified": true
+    },
+    "insights": {
+      "accessibility": 100,
+      "automatedFailures": [],
+      "lightMetaVerified": true
+    },
+    "activities": {
+      "accessibility": 100,
+      "automatedFailures": [],
+      "lightMetaVerified": true
+    },
+    "exercises": {
+      "accessibility": 100,
+      "automatedFailures": [],
+      "lightMetaVerified": true
+    },
+    "wellness": {
+      "accessibility": 100,
+      "automatedFailures": [],
+      "lightMetaVerified": true
+    },
+    "nutrition": {
+      "accessibility": 100,
+      "automatedFailures": [],
+      "lightMetaVerified": true
+    },
+    "assistant": {
+      "accessibility": 100,
+      "automatedFailures": [],
+      "lightMetaVerified": true
+    },
+    "about": {
+      "accessibility": 100,
+      "automatedFailures": [],
+      "lightMetaVerified": true
+    }
+  },
+  "lightMetaThemeColor": "#f5f3ed",
+  "theme": "light",
+  "fixtureRun": "paired-20261129T161756Z",
+  "mobileViewportWidth": 390,
+  "labButton": {
+    "label": "Проверить 5 сценариев",
+    "fg": "rgb(255, 255, 255)",
+    "bg": "rgb(52, 94, 78)",
+    "contrastRatio": 7.35,
+    "minimum": 4.5
+  },
+  "lighthouseVersion": "13.4.1",
+  "browser": "158.0.0.0",
+  "capturedAt": "2026-11-29T16:18:25.333Z"
+}

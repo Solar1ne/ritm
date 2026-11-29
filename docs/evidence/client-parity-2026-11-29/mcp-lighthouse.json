@@ -1,0 +1,50 @@
+{
+  "overview": {
+    "accessibility": 100,
+    "automatedFailures": []
+  },
+  "week": {
+    "accessibility": 100,
+    "automatedFailures": []
+  },
+  "journal": {
+    "accessibility": 100,
+    "automatedFailures": []
+  },
+  "habits": {
+    "accessibility": 100,
+    "automatedFailures": []
+  },
+  "insights": {
+    "accessibility": 100,
+    "automatedFailures": []
+  },
+  "activities": {
+    "accessibility": 100,
+    "automatedFailures": []
+  },
+  "exercises": {
+    "accessibility": 100,
+    "automatedFailures": []
+  },
+  "wellness": {
+    "accessibility": 100,
+    "automatedFailures": []
+  },
+  "nutrition": {
+    "accessibility": 100,
+    "automatedFailures": []
+  },
+  "assistant": {
+    "accessibility": 100,
+    "automatedFailures": []
+  },
+  "about": {
+    "accessibility": 100,
+    "automatedFailures": []
+  },
+  "lab": {
+    "accessibility": 100,
+    "automatedFailures": []
+  }
+}

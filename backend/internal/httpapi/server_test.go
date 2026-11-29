@@ -35,14 +35,18 @@ func testProfile() rhythm.Profile {
 	return rhythm.Profile{Name: "Анна", Goal: "tone", Experience: "beginner", Days: []int{0, 2, 4}, Minutes: 45}
 }
 
-func setup(t *testing.T, token string) (*Server, string) {
+func setup(t *testing.T, token string, configure ...func(*Config)) (*Server, string) {
 	t.Helper()
 	dir := filepath.Join(t.TempDir(), "data")
 	store, err := filestore.New(dir)
 	if err != nil {
 		t.Fatal(err)
 	}
-	s, err := New(Config{Repository: store, Secret: []byte(strings.Repeat("s", 32)), BotToken: token, PublicURL: testOrigin, Location: testNow().Location(), Now: testNow, Static: fstest.MapFS{"index.html": {Data: []byte("<!doctype html><title>Ритм</title>")}, "app.js": {Data: []byte("export const app = true;")}, "app.css": {Data: []byte("body { color: black }")}, "assets/icon.svg": {Data: []byte("<svg></svg>")}}})
+	cfg := Config{Repository: store, Secret: []byte(strings.Repeat("s", 32)), BotToken: token, PublicURL: testOrigin, Location: testNow().Location(), Now: testNow, Static: fstest.MapFS{"index.html": {Data: []byte("<!doctype html><title>Ритм</title>")}, "app.js": {Data: []byte("export const app = true;")}, "app.css": {Data: []byte("body { color: black }")}, "assets/icon.svg": {Data: []byte("<svg></svg>")}}}
+	for _, apply := range configure {
+		apply(&cfg)
+	}
+	s, err := New(cfg)
 	if err != nil {
 		t.Fatal(err)
 	}

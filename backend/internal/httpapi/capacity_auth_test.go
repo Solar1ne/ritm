@@ -12,13 +12,13 @@ import (
 	"rhythm/internal/rhythm"
 )
 
-func capacityAuthServer(t *testing.T, kind string) (*Server, func() *httptest.ResponseRecorder) {
+func capacityAuthServer(t *testing.T, kind string, configure ...func(*Config)) (*Server, func() *httptest.ResponseRecorder) {
 	t.Helper()
 	var s *Server
 	if kind == "telegram_signed" {
-		s, _ = setup(t, testToken)
+		s, _ = setup(t, testToken, configure...)
 	} else {
-		s, _ = setupAccounts(t)
+		s, _ = setupAccounts(t, configure...)
 	}
 	if kind == "account" {
 		registerAccount(t, s, "capacity.reader", guest(t, s), 0)
@@ -95,14 +95,14 @@ func TestAuthenticationCapacityFallbackDoesNotIssueCookieOnStorageFailure(t *tes
 	for _, kind := range []string{"account", "telegram_managed", "telegram_signed"} {
 		for _, failure := range []string{"update", "fallback_read"} {
 			t.Run(kind+"/"+failure, func(t *testing.T) {
-				s, authenticate := capacityAuthServer(t, kind)
-				repo := &capacityReadRepository{Repository: s.repo, updateErr: errors.New("storage unavailable")}
+				var repo capacityReadRepository
+				_, authenticate := capacityAuthServer(t, kind, repo.attach)
+				repo.updateErr = errors.New("storage unavailable")
 				if failure == "fallback_read" {
 					repo.updateErr = rhythm.ErrCapacity
 					repo.readErr = errors.New("storage unavailable")
 					repo.reads = 1
 				}
-				s.repo = repo
 				w := authenticate()
 				requireState(t, w, 503)
 				if len(w.Result().Cookies()) != 0 {

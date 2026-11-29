@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { workoutForm } from '../static/workouts.js';
 import { createFeatures } from '../static/features.js';
 import { resetSessionBinding } from '../static/api.js';
 
@@ -122,4 +123,55 @@ test('an import file that finishes reading after an account reset is never sent 
     await pending;
     assert.equal(sent, 0);
   } finally { Object.assign(globalThis, previous); resetSessionBinding(); }
+});
+
+test('manual workout retains its identity across retries and captures fields independently for each new draft', async () => {
+  let state = { profile: {}, sessionBinding: 'a', revision: 2, today: '2026-10-17', workouts: [], timeZone: 'Europe/Moscow' };
+  const writes = [];
+  let html;
+  const feature = controller(() => state, {
+    openDialog: value => { html = value; }, onError: () => {},
+    mutate: async (path, body) => { writes.push({ path, body }); return false; },
+  });
+  const original = globalThis.FormData;
+  const values = new Map([['kind','run'], ['date','2026-10-16'], ['startTime','09:10'], ['minutes','35'], ['distanceKm','']]);
+  globalThis.FormData = class { get(key) { return values.get(key); } };
+  const form = importForm('workout-form');
+  const submit = () => feature.handleSubmit({ target: form, preventDefault() {} });
+  try {
+    await feature.handleClick('workout-new', {});
+    assert.match(html, /value="2026-10-17"/);
+    await submit(); await submit();
+    assert.deepEqual(writes[0], writes[1]);
+    assert.equal(writes[0].path, '/api/workouts');
+    assert.equal(writes[0].body.revision, 2);
+    assert.match(writes[0].body.workout.id, /^[a-f0-9]{64}$/);
+    assert.ok(!Object.hasOwn(writes[0].body.workout, 'distanceMeters'));
+    assert.ok(!Object.hasOwn(writes[0].body.workout, 'source'));
+
+    values.set('distanceKm', '0');
+    await feature.handleClick('workout-new', {});
+    await submit();
+    assert.notEqual(writes[2].body.workout.id, writes[0].body.workout.id);
+    assert.equal(writes[2].body.workout.distanceMeters, 0);
+
+    state = { ...state, sessionBinding: 'b' };
+    await submit();
+    assert.equal(writes.length, 3);
+    assert.match(form.error.textContent, /заново/);
+    feature.reset();
+    await submit();
+    assert.equal(writes.length, 3);
+  } finally {
+    globalThis.FormData = original;
+  }
+});
+
+test('manual workout defaults use the server calendar day and its matching local time', () => {
+  const instant = new Date('2026-11-18T21:10:00Z');
+  const staleDay = workoutForm({ today: '2026-11-18', timeZone: 'Europe/Moscow' }, null, instant);
+  assert.match(staleDay, /name="date"[^>]*value="2026-11-18"/);
+  assert.match(staleDay, /name="startTime" value="" required/);
+  const localDay = workoutForm({ today: '2026-11-18', timeZone: 'America/New_York' }, null, instant);
+  assert.match(localDay, /name="startTime" value="16:10"/);
 });

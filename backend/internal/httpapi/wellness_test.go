@@ -50,6 +50,12 @@ func TestHTTPWellnessMealsPersistenceIsolationExportRestoreReset(t *testing.T) {
 	if current.Revision != 6 || len(current.MealSelections) != 3 || len(current.Entries) != 0 || current.Decision.Mode != "start" {
 		t.Fatal("wellness/nutrition fabricated diary facts or changed training rules")
 	}
+	current = requireState(t, request(t, s, "PUT", "/api/nutrition/shopping", map[string]any{
+		"revision": current.Revision, "startDate": current.Today, "ingredient": "Ягоды", "purchased": true,
+	}, source), 200)
+	if !reflect.DeepEqual(current.MealSelections[0].PurchasedIngredients, []string{"Ягоды"}) {
+		t.Fatal("purchase missing from the saved portion")
+	}
 	replay := requireState(t, request(t, s, "POST", "/api/hrv", map[string]any{"revision": 1, "entry": httpHRV("hrv-one")}, source), 200)
 	if replay.Revision != current.Revision || replay.HRVEntries[0].ValueMs != 55 {
 		t.Fatal("old receipt replay rewrote current measurement")
@@ -64,7 +70,7 @@ func TestHTTPWellnessMealsPersistenceIsolationExportRestoreReset(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	s.repo = reopened
+	s, _ = setup(t, "", func(c *Config) { c.Repository = reopened })
 	export := request(t, s, "GET", "/api/export", nil, source)
 	exported := requireState(t, export, 200)
 	if !reflect.DeepEqual(exported.HRVEntries, current.HRVEntries) || !reflect.DeepEqual(exported.BodyEntries, current.BodyEntries) || !reflect.DeepEqual(exported.MealSelections, current.MealSelections) {
@@ -155,6 +161,8 @@ func TestHTTPWellnessMealMutationsRequireOriginBindingAndRevision(t *testing.T) 
 		{"DELETE", "/api/body", map[string]any{"revision": 1, "id": "one"}},
 		{"POST", "/api/meals", map[string]any{"revision": 1, "selection": httpMeal("breakfast")}},
 		{"POST", "/api/meals/batch", map[string]any{"revision": 1, "selections": []rhythm.MealSelection{httpMeal("breakfast")}}},
+		{"PUT", "/api/nutrition/shopping", map[string]any{"revision": 1, "startDate": "2026-10-17", "ingredient": "Ягоды", "purchased": true}},
+		{"PUT", "/api/nutrition/favorite", map[string]any{"revision": 1, "recipeId": "oat-berry-soy-v1", "favorite": true}},
 		{"DELETE", "/api/meals", map[string]any{"revision": 1, "date": "2026-10-17", "slot": "breakfast"}},
 	} {
 		for _, guard := range []struct {

@@ -76,7 +76,7 @@ class Contract:
         self.binding_header = schemes[binding]['name']
         for path, item in self.document['paths'].items():
             for method, operation in item.items():
-                if method not in ('get', 'post'):
+                if method not in ('get', 'post', 'put'):
                     continue
                 inherited = operation.get('security', self.document.get('security', []))
                 # OpenAPI ORs requirement objects, ANDs the schemes inside each.
@@ -122,8 +122,9 @@ class Client:
         self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}),
                                                   urllib.request.HTTPCookieProcessor(self.jar))
 
-    def exchange(self, path, status=200, *, body=None, headers=None, error=None, valid_body=True):
-        method = 'GET' if body is None else 'POST'
+    def exchange(self, path, status=200, *, body=None, method=None, headers=None, error=None, valid_body=True):
+        if method is None:
+            method = 'GET' if body is None else 'POST'
         route = ITEM if path.startswith(JOBS + '/') else path
         where = f'{self.mode} {method} {route} {status}'
         operation = self.contract.document['paths'][route][method.lower()]
@@ -195,6 +196,20 @@ def exercise(contract, base, mode, results, run_worker):
     client.exchange('/api/profile', 415, body=profile, headers={'Content-Type': 'text/plain'}, error='content_type')
     client.exchange('/api/profile', 403, body=profile, headers={'Origin': 'https://other.example'}, error='origin')
     state, _ = client.exchange('/api/profile', body=profile)
+    favorites = '/api/nutrition/favorite'
+    example = contract.document['paths'][favorites]['put']['requestBody']['content']['application/json']['example']
+    require(state['favoriteRecipeIds'] == [], 'A new diary must have an empty recipe collection')
+    save = dict(example, revision=state['revision'])
+    client.exchange(favorites, 409, method='PUT', body=save, headers={contract.binding_header: ''}, error='session_changed')
+    marked, _ = client.exchange(favorites, method='PUT', body=save)
+    require(marked['favoriteRecipeIds'] == [save['recipeId']], 'Favorite missing from the updated diary')
+    replay, _ = client.exchange(favorites, method='PUT', body=save)
+    require(replay['revision'] == marked['revision'], 'An idempotent favorite replay changed the revision')
+    remove = dict(save, favorite=False)
+    client.exchange(favorites, 409, method='PUT', body=remove, error='revision_conflict')
+    state, _ = client.exchange(favorites, method='PUT', body=dict(remove, revision=marked['revision']))
+    require(state['favoriteRecipeIds'] == [], 'Cleared favorite still appears in the diary')
+
     preview_operation = contract.document['paths']['/api/import/preview']['post']
     examples = contract.dereference(preview_operation['requestBody'])['content']['application/json']['examples']
     for sample in ('csv', 'tcx'):

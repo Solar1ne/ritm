@@ -111,7 +111,7 @@ class InstallTest(unittest.TestCase):
         self.assertFalse((self.releases / self.tag).exists())
         self.assertEqual(installer.current(self.root), self.old)
 
-    def fixture_services(self, *, migration_failure=False):
+    def fixture_services(self, *, migration_failure=False, bot_active=True):
         events = []
         worker_enabled = [False]
 
@@ -121,7 +121,7 @@ class InstallTest(unittest.TestCase):
                 worker_enabled[0] = action == 'enable'
             if action == 'start' and units == ('rhythm-migrate.service',) and migration_failure:
                 raise subprocess.CalledProcessError(1, ['systemctl'])
-        for name, value in [('ctl', ctl), ('active', lambda unit: unit == installer.BOT),
+        for name, value in [('ctl', ctl), ('active', lambda unit: unit == installer.BOT and bot_active),
                             ('enabled_worker', lambda: worker_enabled[0]),
                             ('backup', lambda _: events.append(('backup', (), installer.current(self.root).name))),
                             ('healthy', lambda r, w, b: events.append(('healthy', (w, b), r.name)))]:
@@ -162,6 +162,13 @@ class InstallTest(unittest.TestCase):
         self.assertEqual(events[-2], ('start', (installer.API, installer.BOT), self.old.name))
         self.assertEqual(events[-1], ('healthy', (False, True), self.old.name))
         self.assertFalse(installer.journal_path(self.root).exists())
+
+    def test_stopped_bot_remains_stopped_on_failed_upgrade(self):
+        events = self.fixture_services(migration_failure=True, bot_active=False)
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.install(self.create())
+        self.assertFalse(any(installer.BOT in units for _, units, _ in events))
+        self.assertEqual(events[-1], ('healthy', (False, False), self.old.name))
 
     def test_recovery_after_unguarded_process_exit(self):
         events = self.fixture_services()

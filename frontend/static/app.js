@@ -1,34 +1,46 @@
+import { createFileSaver } from './file-save.js';
+import { followSystemAppearance } from './appearance.js';
+import { defaultShortcuts, readShortcuts, saveShortcuts } from './mobile-navigation.js';
 import { request, APIError, resetSessionBinding, adoptSession } from './api.js';
 import { installView, initializeInstall, promptInstall } from './install.js';
 import { productHelpView } from './product-help.js';
+import { openPublicPage } from './public-page.js';
 import { dataUsageView } from './data-usage.js';
 import { createExerciseLibrary } from './exercises.js';
 import { createAccount } from './account.js';
-import { initializeTelegram } from './telegram.js';
+import { initializeTelegram, telegramEntry } from './telegram.js';
 import { icon } from './icons.js';
 import { dailyHistory } from './progress.js';
 import { consistencyDayContent } from './consistency-ui.js';
 import { createFeatures } from './features.js';
+import { createHabits } from './habits.js';
+import { createTrends } from './trends.js';
+import { reportDialog, reportText, weeklyReport } from './weekly-report.js';
+import { todayGoals } from './today-goals.js';
 import { createCoach } from './coach.js';
 import { createVariants } from './variants.js';
 import { createWellness } from './wellness.js';
 import { createNutrition } from './nutrition.js';
 import { escapeHTML as esc, shortDays, goals, isoDate, monday, dateLabel, samplePlan, setTimeZone } from './format.js';
-import { shell, routes, overview, week, journal, insights, about, lab, scenarios, scenarioPayload, sectionMenu } from './views.js';
+import { shell, routes, overview, week, journal, journalPageSize, insights, about, lab, scenarios, scenarioPayload, sectionMenu, shortcutForm } from './views.js';
 
 const root = document.querySelector('#app'), dialog = document.querySelector('#dialog');
-const emptyState = () => ({ revision: 0, profile: null, plan: null, nextPlan: null, decision: null, entries: [], workouts: [], weeks: [], hrvEntries: [], bodyEntries: [], mealSelections: [], reminder: {}, identity: 'guest', accountsEnabled: true });
+const emptyState = () => ({ revision: 0, profile: null, plan: null, nextPlan: null, decision: null, entries: [], workouts: [], weeks: [], hrvEntries: [], bodyEntries: [], mealSelections: [], reminder: {}, identity: 'guest', accountsEnabled: !telegramEntry });
 let state = emptyState();
+let shortcuts = readShortcuts(routes);
 let route = routeFromHash(), showNext = false, telegram = null, miniPreview = false, loadError = '', labResult = null, labBusy = false, toastTimer;
+const profileContinuations = new WeakMap();
 let pendingDraft = readDraft();
 let pendingEntry = pendingDraft?.entry || null;
 let entryID = '', activeSession = null;
 let ready = false, lastSuccess = null, staleError = ''; 
-let telegramContext = null;
+let telegramInitialization;
 let mutationBusy = false;
-let progressDays = 7, activityDays = 30, journalFilter = 'all', historyView = null;
+let progressDays = 7, activityDays = 30, journalFilter = 'all', journalDate = '', journalLimit = journalPageSize, historyView = null;
 let dialogReturnFocus = null, refreshPending = false, refreshing = false, lifecycleTimer, stateEpoch = 0;
+const files = createFileSaver({ inMiniApp: () => Boolean(telegram), onVisibilityChange: syncTelegramBack });
 const features = createFeatures({
+  saveFile: files.save,
   refreshDiary: () => refreshState(true),
   showImportHistory: html => { const panel = document.getElementById('import-history'); if (panel) panel.innerHTML = html; },
   getState: () => state, dialogHeader, openDialog, closeDialog, render, toast, navigate, profileDialog,
@@ -58,12 +70,20 @@ const wellness = createWellness({
   isBusy: () => mutationBusy, mutate: saveMutation,
 });
 const nutrition = createNutrition({
+  saveFile: files.save,
+  isActive: () => route === 'nutrition',
   getState: () => state, dialogHeader, openDialog, closeDialog, render, toast, navigate, profileDialog,
   isBusy: () => mutationBusy, mutate: saveMutation, dialogOpen: () => dialog.open,
   onError: error => { if (error.code === 'session_changed') blockChangedSession(); },
 });
+const trends = createTrends({ getState: () => state, render });
+const habits = createHabits({
+  getState: () => state, dialogHeader, openDialog, closeDialog, render, toast, navigate, profileDialog,
+  isBusy: () => mutationBusy, mutate: saveMutation,
+});
 const exerciseLibrary = createExerciseLibrary({ dialogHeader, openDialog, closeDialog, toast });
 const account = createAccount({
+  saveFile: files.save,
   getState: () => state, dialogHeader, openDialog, closeDialog, toast,
   isBusy: () => mutationBusy, isReady: () => ready, dialogOpen: () => dialog.open,
   setBusy: value => { mutationBusy = value; }, beforeAuth: () => { stateEpoch++; },
@@ -78,11 +98,26 @@ const account = createAccount({
   },
   recovered: () => { resetPrivateViews(); resetSessionBinding(); ready = false; state = emptyState(); loadError = ''; render(); },
 });
-function resetPrivateViews() { lastSuccess = null; staleError = ''; stateEpoch++; features.reset(); coach.reset(); variants.reset(); wellness.reset(); nutrition.reset(); exerciseLibrary.reset(); historyView = null; showNext = false; clearDraft(); }
+function resetDiaryViews() {
+  refreshPending = false;
+  features.reset();
+  coach.reset();
+  variants.reset();
+  wellness.reset();
+  nutrition.reset();
+  exerciseLibrary.reset();
+  habits.reset();
+  trends.reset();
+  historyView = null;
+  journalFilter = 'all';
+  journalDate = '';
+  journalLimit = journalPageSize;
+}
+function resetPrivateViews() { lastSuccess = null; staleError = ''; stateEpoch++; resetDiaryViews(); showNext = false; clearDraft(); }
 function applyState(value) { state = value; lastSuccess = new Date(); staleError = '';  if (value.timeZone) setTimeZone(value.timeZone); }
 function displayedPlan() { return historyView?.plan || state.plan; }
 
-function routeFromHash() { const value = location.hash.slice(1); return Object.hasOwn(routes, value) ? value : 'overview'; }
+function routeFromHash() { const value = location.hash.slice(1).split('?', 1)[0]; return Object.hasOwn(routes, value) ? value : 'overview'; }
 function readDraft() {
   try { const raw = sessionStorage.getItem('rhythm-pending-entry'); return raw ? JSON.parse(raw) : null; }
   catch { return null; }
@@ -97,7 +132,7 @@ function blockChangedSession() {
   account.reset();
   lastSuccess = null; staleError = '';
   stateEpoch++;
-  ready = false; state = emptyState(); features.reset(); coach.reset(); variants.reset(); wellness.reset(); nutrition.reset(); exerciseLibrary.reset(); historyView = null; clearDraft(); resetSessionBinding(); closeDialog(true); dialog.innerHTML = '';
+  ready = false; state = emptyState(); resetDiaryViews(); clearDraft(); resetSessionBinding(); closeDialog(true); dialog.innerHTML = '';
   loadError = 'Сессия изменилась в другой вкладке. Выполните вход заново перед работой с данными.';
   render();
 }
@@ -106,48 +141,90 @@ function toast(message) {
   const element = document.querySelector('#toast'); element.textContent = message; element.hidden = false;
   toastTimer = setTimeout(() => { element.hidden = true; }, 4500);
 }
+const pages = {
+  overview: () => overview(state, state.profile ? todayGoals(state) : ''),
+  week: () => week(state, showNext, historyView),
+  journal: () => journal(state, journalFilter, journalDate, journalLimit),
+  insights: () => insights(state, progressDays, activityDays, trends.view()),
+  activities: features.activities,
+  habits: habits.view,
+  wellness: wellness.view,
+  nutrition: nutrition.view,
+  exercises: exerciseLibrary.view,
+  assistant: () => coach.view() + `<div id="rules-helper">${features.assistant()}</div>`,
+  lab: () => lab(labResult, labBusy),
+  about: () => about(telegramEntry),
+};
 function syncImportHistory() {
   features.setImportVisible(ready && route === 'activities' && state.importMode === 'queued' && !!state.profile && !document.hidden);
 }
 function render() {
-  const content = !ready ? `<section class="connection-state" role="status"><span class="wordmark">ритм<span>.</span></span><h1>${loadError ? 'Вернёмся к вашему ритму' : 'Загружаем ваше пространство'}</h1><p>${loadError ? 'Восстановите соединение или войдите в аккаунт, чтобы продолжить.' : 'Проверяем сохранённый план и дневник.'}</p></section>` : ({ overview: () => overview(state), week: () => week(state, showNext, historyView), journal: () => journal(state, journalFilter), insights: () => insights(state, progressDays, activityDays), about, activities: features.activities, wellness: wellness.view, nutrition: nutrition.view, exercises: exerciseLibrary.view, assistant: () => coach.view() + `<div id="rules-helper">${features.assistant()}</div>`, lab: () => lab(labResult, labBusy) })[route]();
-  root.innerHTML = shell(state, route, content, { preview: miniPreview, error: loadError, stale: staleError, lastSuccess, draft: ready && Boolean(pendingEntry) });
+  const content = !ready ? `<section class="connection-state" role="status"><span class="wordmark">ритм<span>.</span></span><h1>${loadError ? 'Вернёмся к вашему ритму' : 'Загружаем ваше пространство'}</h1><p>${loadError ? 'Восстановите соединение или войдите в аккаунт, чтобы продолжить.' : 'Проверяем сохранённый план и дневник.'}</p></section>` : pages[route]();
+  root.innerHTML = shell(state, route, content, { shortcuts, preview: miniPreview, error: loadError, stale: staleError, lastSuccess, draft: ready && Boolean(pendingEntry) });
   // On narrow screens the latest observations should be visible first.
   root.querySelectorAll('.history-chart.month').forEach(chart => { chart.scrollLeft = chart.scrollWidth; });
   syncImportHistory();
   document.title = `${routes[route].title} · Ритм`;
-  if (telegram) route === 'overview' ? telegram.BackButton.hide() : telegram.BackButton.show();
+  syncTelegramBack();
+}
+function syncTelegramBack() {
+  if (!telegram?.isVersionAtLeast('6.1')) return;
+  if (files.isOpen() || dialog.open || route !== 'overview') telegram.BackButton.show();
+  else telegram.BackButton.hide();
+}
+function telegramBack() {
+  if (files.isOpen()) files.close();
+  else if (dialog.open) closeDialog();
+  else if (route !== 'overview' && history.state?.rhythmMiniEntry === 'route') history.back();
+  else if (route !== 'overview') navigate('overview');
 }
 function navigate(next) { if (route === next) return; location.hash = next; }
 function haptic() { if (telegram?.isVersionAtLeast('6.1')) telegram.HapticFeedback.notificationOccurred('success'); }
 function openDialog(content) {
+  files.close();
   exerciseLibrary.disposeDialog();
   if (!dialog.open) dialogReturnFocus = document.activeElement;
   dialog.innerHTML = content;
   if (!dialog.open) dialog.showModal();
+  syncTelegramBack();
   const heading = dialog.querySelector('#dialog-title');
   if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
 }
-function closeDialog(force = false) { if (dialog.open && (!mutationBusy || force)) { exerciseLibrary.disposeDialog(); dialog.close(); } }
+function closeDialog(force = false) {
+  files.close();
+  if (dialog.open && (!mutationBusy || force)) { exerciseLibrary.disposeDialog(); dialog.close(); }
+}
 function dialogHeader(title, subtitle = '') { return `<div class="dialog-header"><div><h2 id="dialog-title">${esc(title)}</h2>${subtitle ? `<p>${esc(subtitle)}</p>` : ''}</div><button type="button" class="icon-button" data-action="close" aria-label="Закрыть">${icon('close')}</button></div>`; }
 
 function metricPresets(field, current, options) {
   return `<div class="metric-presets" role="group" aria-label="${field === 'sleep' ? 'Быстрый выбор сна' : 'Быстрый выбор усталости'}">${options.map(([value, label]) => `<button type="button" data-action="metric-preset" data-field="${field}" data-value="${value}" aria-pressed="${current === value}">${label}</button>`).join('')}</div>`;
 }
 
+function journalDayButton(date) {
+  return state.entries.some(entry => entry.date === date)
+    ? `<button class="button outline" data-action="journal-day" data-id="${esc(date)}">Открыть отметки за день</button>` : '';
+}
+
+function showJournalDate(date) {
+  journalDate = date;
+  journalLimit = journalPageSize;
+  render();
+  document.querySelector('#journal-date')?.focus({ preventScroll: true });
+}
+
 function historyDialog(date) {
   const day = dailyHistory(state.entries, 30, state.today).find(item => item.date === date);
   if (!day) return;
-  openDialog(`${dialogHeader(dateLabel(date), 'Ваши сохранённые отметки за день.')}<dl class="day-detail"><div><dt>${icon('moon')} Сон</dt><dd>${day.sleep == null ? 'Нет отметки' : `${day.sleep} ч`}</dd></div><div><dt>${icon('bolt')} Усталость</dt><dd>${day.fatigue == null ? 'Нет отметки' : `${day.fatigue} / 10`}</dd></div><div><dt>${icon('check')} Занятий выполнено</dt><dd>${day.completed}</dd></div></dl><p class="small-print">Если за день было несколько записей, показан последний известный сон и последняя известная усталость.</p><div class="dialog-actions"><button class="button outline" data-action="close">Закрыть просмотр</button>${date === (state.today || isoDate()) ? '<button class="button primary" data-action="checkin">Отметить сегодня</button>' : ''}</div>`);
+  openDialog(`${dialogHeader(dateLabel(date), 'Ваши сохранённые отметки за день.')}<dl class="day-detail"><div><dt>${icon('moon')} Сон</dt><dd>${day.sleep == null ? 'Нет отметки' : `${day.sleep} ч`}</dd></div><div><dt>${icon('bolt')} Усталость</dt><dd>${day.fatigue == null ? 'Нет отметки' : `${day.fatigue} / 10`}</dd></div><div><dt>${icon('check')} Занятий выполнено</dt><dd>${day.completed}</dd></div></dl><p class="small-print">Если за день было несколько записей, показан последний известный сон и последняя известная усталость.</p><div class="dialog-actions"><button class="button outline" data-action="close">Закрыть просмотр</button>${journalDayButton(date)}${date === (state.today || isoDate()) ? '<button class="button primary" data-action="checkin">Отметить сегодня</button>' : ''}</div>`);
 }
 
 function activityDialog(date) {
   const content = consistencyDayContent(state, date);
   if (content == null) return;
-  openDialog(`${dialogHeader(dateLabel(date), 'Факты из сохранённого расписания, дневника и импорта.')}${content}<div class="dialog-actions"><button class="button outline" data-action="close">Закрыть просмотр</button>${date === state.today ? '<button class="button primary" data-action="checkin">Отметить сегодня</button>' : ''}</div>`);
+  openDialog(`${dialogHeader(dateLabel(date), 'Факты из сохранённого расписания, дневника и импорта.')}${content}<div class="dialog-actions"><button class="button outline" data-action="close">Закрыть просмотр</button>${journalDayButton(date)}${date === state.today ? '<button class="button primary" data-action="checkin">Отметить сегодня</button>' : ''}</div>`);
 }
 
-function profileDialog() {
+function profileDialog(onCreated) {
   const profile = state.profile || { name: '', goal: 'tone', experience: 'beginner', days: [0, 2, 4], minutes: 45 };
   openDialog(`${dialogHeader(state.profile ? 'Настроить свой ритм' : 'Всё начинается с вас', 'Несколько деталей — и у вашей недели появится свой ритм.')}<form id="profile-form">${state.profile ? '<div class="notice"><span>Изменения попадут в новое предложение на следующую неделю. Текущее расписание и уже принятый план сохранятся. Чтобы заменить принятый план, сначала отмените его на странице недели.</span></div>' : ''}
     <label class="field"><span class="field-label">Как к вам обращаться?</span><input name="name" type="text" maxlength="40" autocomplete="given-name" placeholder="Имя, если хотите" value="${esc(profile.name)}"></label>
@@ -157,6 +234,10 @@ function profileDialog() {
     <label class="field" for="minutes"><span class="range-head"><span class="field-label">Длительность занятия</span><output id="minutes-output">${profile.minutes} мин</output></span><input type="range" name="minutes" id="minutes" min="15" max="90" step="5" value="${profile.minutes}" aria-describedby="minutes-hint"><span class="range-labels"><span>15 мин</span><span>90 мин</span></span><p class="field-hint" id="minutes-hint">Базовая длительность. Предложение на следующую неделю может немного отличаться.</p></label>
     <div class="profile-preview" role="status" aria-live="polite"><span>${icon('calendar')}Ритм недели</span><strong id="profile-preview-total"></strong><p id="profile-preview-days"></p></div><div class="form-error" id="form-error" role="alert"></div><div class="dialog-actions"><button type="button" class="button outline" data-action="close">Пока не сейчас</button><button class="button primary" type="submit">${state.profile ? 'Сохранить настройки' : 'Создать мой план'} ${icon('arrow')}</button></div>
     <p class="small-print">Демонстрационный план активности. Пороги адаптации пока не прошли экспертную проверку.</p></form>`);
+  // The next step belongs to this particular form and diary. A later profile editor cannot inherit it.
+  if (onCreated && !state.profile) {
+    profileContinuations.set(dialog.querySelector('#profile-form'), { route, binding: state.sessionBinding, open: onCreated });
+  }
   updateProfilePreview();
 }
 
@@ -171,7 +252,7 @@ function updateProfilePreview() {
 }
 
 function checkinDialog(sessionID = null, mood = null, draft = null, editing = null) {
-  if (!state.profile) { profileDialog(); return; }
+  if (!state.profile) { profileDialog(() => checkinDialog(sessionID, mood, draft, editing)); return; }
   const today = state.today || isoDate();
   const sessions = [...(state.plan?.sessions || []), ...(historyView?.plan.sessions || []), ...(state.weeks || []).flatMap(w => w.plan.sessions)];
   activeSession = sessionID ? sessions.find(s => s.id === sessionID) : null;
@@ -201,10 +282,10 @@ function settingsDialog() {
     ${dataUsageView(state)}
     <div class="settings-item"><div><h3>Помощь и возможности</h3><p>С чего начать и что умеет Ритм</p></div><button class="button outline" data-action="product-help">Открыть помощь</button></div>
     <div class="settings-item"><div><h3>Ритм на телефоне</h3><p>Добавить значок на главный экран</p></div><button class="button outline" data-action="install">Как установить</button></div>
-    <div class="settings-item"><div><h3>Скачать мои данные</h3><p>Профиль, планы, дневник, активности, измерения и меню в JSON</p></div><button class="button outline" data-action="export" ${!state.profile ? 'disabled' : ''}>${icon('download')} Скачать</button></div>
+    <div class="settings-item"><div><h3>Скачать мои данные</h3><p>Профиль, планы, дневник, тренировки, цели, привычки, измерения и меню в JSON</p></div><button class="button outline" data-action="export" ${!state.profile ? 'disabled' : ''}>${icon('download')} Скачать</button></div>
     <div class="settings-item"><div><h3>Восстановить копию</h3><p>Перенести сохранённые данные в пустой профиль</p></div><button class="button outline" data-action="restore">Восстановить</button></div>
     <div class="settings-item"><div><h3>Напоминания</h3><p>Время занятий и календарь с уведомлениями</p></div><button class="button outline" data-action="reminders">Настроить</button></div>
-    <div class="settings-item"><div><h3>Моё движение</h3><p>Импорт тренировок CSV и TCX</p></div><button class="button outline" data-action="activities">Открыть</button></div>
+    <div class="settings-item"><div><h3>Моё движение</h3><p>Запись тренировок и импорт CSV/TCX</p></div><button class="button outline" data-action="activities">Открыть</button></div>
     <div class="settings-item"><div><h3>Техника упражнений</h3><p>Демонстрации, шаги и частые ошибки</p></div><button class="button outline" data-action="exercise-library">Смотреть</button></div>
     <div class="settings-item"><div><h3>Измерения</h3><p>История HRV, веса и состава тела</p></div><button class="button outline" data-action="wellness-open">Открыть</button></div>
     <div class="settings-item"><div><h3>Питание</h3><p>Идеи блюд, меню и список продуктов</p></div><button class="button outline" data-action="nutrition-open">Открыть</button></div>
@@ -220,9 +301,7 @@ function deleteDialog() {
 }
 
 function downloadJSON(data, filename) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + '\n'], { type: 'application/json' }));
-  const link = document.createElement('a'); link.href = url; link.download = filename; document.body.append(link); link.click(); link.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  files.save(new Blob([JSON.stringify(data, null, 2) + '\n'], { type: 'application/json' }), filename);
 }
 
 async function runLab(id = null) {
@@ -249,7 +328,16 @@ document.addEventListener('click', async event => {
   const button = event.target.closest('[data-action]');
   if (!button || button.disabled || mutationBusy) return;
   const action = button.dataset.action;
+  if (action === 'public-page') {
+    if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    await openPublicPage(button.getAttribute('href'), dialog, openDialog, dialogHeader);
+    return;
+  }
+  if (telegramEntry && !miniPreview && !ready && action.startsWith('account-')) return;
   if (await account.handleClick(action, button)) return;
+  if (trends.handleClick(action, button)) return;
+  if (await habits.handleClick(action, button)) return;
   if (exerciseLibrary.handleClick(action, button)) return;
   if (!ready && ['profile', 'checkin', 'mood', 'session', 'draft'].includes(action)) { toast('Сначала нужно восстановить соединение с сервером.'); return; }
   if (await coach.handleClick(action, button)) return;
@@ -262,7 +350,27 @@ document.addEventListener('click', async event => {
     case 'profile': profileDialog(); break;
     case 'exercise-library': closeDialog(); navigate('exercises'); break;
     case 'settings': settingsDialog(); break;
-    case 'menu': openDialog(`${dialogHeader('Ваш Ритм', 'Движение, восстановление и забота о себе.')} ${sectionMenu(route)}`); break;
+    case 'menu': openDialog(`${dialogHeader('Все разделы')}${sectionMenu(route, shortcuts)}`); break;
+    case 'edit-shortcuts':
+      openDialog(`${dialogHeader('Вкладки на телефоне', 'Выберите три раздела для нижней панели на этом устройстве. «Сегодня» и «Ещё» всегда под рукой.')}${shortcutForm(shortcuts)}`);
+      break;
+    case 'default-shortcuts':
+      dialog.querySelectorAll('#shortcut-form select').forEach((field, index) => { field.value = defaultShortcuts[index]; });
+      break;
+    case 'week-report-open': {
+      const content = reportDialog(state, Number(button.dataset.offset ?? 0), dialogHeader);
+      if (content) {
+        const switchingWeek = dialog.open;
+        openDialog(content);
+        if (switchingWeek) dialog.querySelector('[data-action="week-report-open"][aria-pressed="true"]')?.focus();
+      }
+      break;
+    }
+    case 'week-report-download': {
+      const report = weeklyReport(state, Number(button.dataset.offset));
+      if (report) files.save(new Blob([reportText(report)], { type: 'text/plain;charset=utf-8' }), `ritm-week-${report.start}.txt`);
+      break;
+    }
     case 'menu-route': event.preventDefault(); closeDialog(); navigate(button.dataset.route); break;
     case 'checkin': checkinDialog(); break;
     case 'mood': checkinDialog(null, Number(button.dataset.value)); break;
@@ -274,7 +382,23 @@ document.addEventListener('click', async event => {
     }
     case 'week-current': showNext = false; historyView = null; render(); document.querySelector('[data-action=week-current]')?.focus(); break;
     case 'week-next': showNext = true; historyView = null; render(); document.querySelector('[data-action=week-next]')?.focus(); break;
-    case 'journal-filter': journalFilter = button.dataset.filter; render(); document.querySelector(`[data-filter="${journalFilter}"]`)?.focus(); break;
+    case 'journal-day':
+      journalLimit = journalPageSize;
+      journalDate = button.dataset.id;
+      journalFilter = 'all';
+      closeDialog();
+      navigate('journal');
+      break;
+    case 'journal-reset': journalFilter = 'all'; showJournalDate(''); break;
+    case 'journal-clear-date': showJournalDate(''); break;
+    case 'journal-more': {
+      const firstNew = journalLimit;
+      journalLimit += journalPageSize;
+      render();
+      document.querySelectorAll('.journal-entry h2')[firstNew]?.focus();
+      break;
+    }
+    case 'journal-filter': journalFilter = button.dataset.filter; journalLimit = journalPageSize; render(); document.querySelector(`[data-filter="${journalFilter}"]`)?.focus(); break;
     case 'entry-edit': {
       const entry = state.entries.find(item => item.id === button.dataset.id);
       if (entry) checkinDialog(entry.sessionId, null, null, entry);
@@ -309,7 +433,10 @@ document.addEventListener('click', async event => {
     case 'delete-confirm': deleteDialog(); break;
     case 'export':
       button.disabled = true;
-      try { downloadJSON(await request('/api/export'), `rhythm-${isoDate()}.json`); toast('Экспорт готов.'); }
+      try {
+        const backup = await request('/api/export');
+        if (button.isConnected && !button.closest('dialog:not([open])')) downloadJSON(backup, `rhythm-${isoDate()}.json`);
+      }
       catch (error) { if (error.code === 'session_changed') blockChangedSession(); else toast(error.message); }
       finally { button.disabled = false; }
       break;
@@ -335,7 +462,24 @@ document.addEventListener('submit', async event => {
   // Cancel native navigation before the first async controller dispatch. This
   // also covers requestSubmit() used for an explicitly confirmed replacement.
   if (root.contains(event.target) || dialog.contains(event.target)) event.preventDefault();
+  if (event.target.id === 'shortcut-form') {
+    const selected = new FormData(event.target).getAll('tab');
+    try {
+      const persisted = saveShortcuts(selected, routes);
+      shortcuts = selected;
+      closeDialog();
+      render();
+      root.querySelector('[data-action="menu"]')?.focus();
+      toast(persisted ? 'Вкладки сохранены на этом устройстве.' : 'Вкладки изменены до закрытия приложения.');
+    } catch (error) { event.target.querySelector('.form-error').textContent = error.message; }
+    return;
+  }
+  if (event.target.id === 'journal-date-form') {
+    showJournalDate(event.target.elements.day.value);
+    return;
+  }
   if (await account.handleSubmit(event)) return;
+  if (await habits.handleSubmit(event)) return;
   if (exerciseLibrary.handleSubmit(event)) return;
   if (await coach.handleSubmit(event)) return;
   if (await variants.handleSubmit(event)) return;
@@ -347,7 +491,8 @@ document.addEventListener('submit', async event => {
   if (mutationBusy) return;
   const form = event.target, submit = form.querySelector('[type=submit]'), errorBox = form.querySelector('#form-error'), formData = new FormData(form);
   errorBox.textContent = '';
-  let entry = null;
+  const creatingProfile = form.id === 'profile-form' && !state.profile;
+  let entry = null, resume;
   if (form.id === 'profile-form') {
     const days = formData.getAll('days').map(Number);
     if (days.length < 1 || days.length > 5) { errorBox.textContent = 'Выберите от 1 до 5 дней для занятий.'; return; }
@@ -367,11 +512,19 @@ document.addEventListener('submit', async event => {
   try {
     if (form.id === 'profile-form') {
       applyState(await request('/api/profile', { revision: state.revision, profile: { name: formData.get('name').trim(), goal: formData.get('goal'), experience: formData.get('experience'), days: formData.getAll('days').map(Number), minutes: Number(formData.get('minutes')) } }));
-      clearDraft(); showNext = false; historyView = null; toast('Настройки сохранены. Уже созданные недели сохраняют своё расписание.');
+      clearDraft(); showNext = false; historyView = null; toast(creatingProfile ? 'План создан.' : 'Настройки сохранены. Уже созданные недели сохраняют своё расписание.');
     } else if (form.id === 'entry-form') {
       applyState(await request('/api/entries', { revision: state.revision, entry })); clearDraft(); toast('Отметка сохранена. Предложение на следующую неделю обновлено.');
-    } else { applyState(await request('/api/data', { revision: state.revision }, 'DELETE')); features.reset(); coach.reset(); variants.reset(); wellness.reset(); nutrition.reset(); exerciseLibrary.reset(); historyView = null; clearDraft(); showNext = false; toast('Профиль и дневник удалены.'); }
-    loadError = ''; closeDialog(true); render(); haptic(); if (historyView) await features.loadWeek(historyView.weekStart);
+    } else { applyState(await request('/api/data', { revision: state.revision }, 'DELETE')); resetDiaryViews(); clearDraft(); showNext = false; toast('Профиль и дневник удалены.'); }
+    loadError = '';
+    const next = profileContinuations.get(form);
+    if (creatingProfile && next && next.route === route && next.binding === state.sessionBinding &&
+        dialog.open && dialog.contains(form)) resume = next.open;
+    profileContinuations.delete(form);
+    closeDialog(true);
+    render();
+    haptic();
+    if (historyView) await features.loadWeek(historyView.weekStart);
   } catch (error) {
     if (error.code === 'stale_session') return;
     if (error.code === 'session_changed') { blockChangedSession(); return; }
@@ -393,9 +546,22 @@ document.addEventListener('submit', async event => {
     for (const [element, disabled] of controls) element.disabled = disabled;
     form.removeAttribute('aria-busy'); submit.innerHTML = oldContent;
   }
+  if (resume) await resume();
 });
 
-window.addEventListener('hashchange', () => { route = routeFromHash(); if (route !== 'week') historyView = null; closeDialog(); render(); if (route === 'nutrition' && ready) void nutrition.load(); window.scrollTo({ top: 0 }); document.querySelector('#main')?.focus({ preventScroll: true }); });
+// The URL fragment identifies the current section. Skipping its navigation is a focus change.
+document.querySelector('.skip-link').addEventListener('click', event => {
+  const main = document.getElementById('main');
+  if (!main) return;
+  event.preventDefault();
+  main.focus({ preventScroll: true });
+  main.scrollIntoView({ block: 'start' });
+});
+window.addEventListener('hashchange', () => {
+  // A new fragment entry can return to the previous section inside this Mini App.
+  // The initial entry (including a deep link) must never navigate out of Telegram.
+  if (telegram && !history.state?.rhythmMiniEntry) history.replaceState({ ...history.state, rhythmMiniEntry: 'route' }, '');
+  route = routeFromHash(); if (route !== 'week') historyView = null; closeDialog(); render(); if (route === 'nutrition' && ready) void nutrition.load(); window.scrollTo({ top: 0 }); document.querySelector('#main')?.focus({ preventScroll: true }); });
 dialog.addEventListener('click', event => { if (event.target === dialog) { const box = dialog.getBoundingClientRect(); if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) closeDialog(); } });
 dialog.addEventListener('cancel', event => { if (mutationBusy) event.preventDefault(); });
 
@@ -404,15 +570,20 @@ async function boot() {
   lastSuccess = null; staleError = '';
   const epoch = ++stateEpoch;
   ready = false;
-  state = emptyState(); features.reset(); coach.reset(); variants.reset(); wellness.reset(); nutrition.reset(); exerciseLibrary.reset(); historyView = null;
+  state = emptyState(); resetDiaryViews();
   loadError = '';
   resetSessionBinding();
   closeDialog();
   render();
   try {
-    telegramContext ||= await initializeTelegram(() => { if (dialog.open) closeDialog(); else navigate('overview'); }, () => { if (ready) render(); });
+    telegramInitialization ??= initializeTelegram(telegramBack, stopSystemAppearance).catch(error => {
+      telegramInitialization = undefined;
+      throw error;
+    });
+    const context = await telegramInitialization;
     if (epoch !== stateEpoch) return;
-    telegram = telegramContext.app; miniPreview = telegramContext.preview;
+    telegram = context.app; miniPreview = context.preview;
+    if (telegram && !history.state?.rhythmMiniEntry) history.replaceState({ ...history.state, rhythmMiniEntry: 'root' }, '');
     if (telegram?.initData) {
       const value = await request('/api/auth/telegram', { initData: telegram.initData });
       if (epoch !== stateEpoch) return;
@@ -430,7 +601,7 @@ async function boot() {
   render();
   if (route === 'nutrition' && ready) void nutrition.load();
 }
-async function saveMutation(path, body, method, message, onReceipt) {
+async function saveMutation(path, body, method, message, onReceipt, { keepDialogOpen = false } = {}) {
   if (mutationBusy || !ready) return false;
   mutationBusy = true;
   const controls = [...dialog.querySelectorAll('button,input,select')].map(element => [element, element.disabled]);
@@ -441,7 +612,8 @@ async function saveMutation(path, body, method, message, onReceipt) {
   try {
     const result = await request(path, body, method);
     if (onReceipt) onReceipt(result); else applyState(result);
-    closeDialog(true); loadError = ''; render(); toast(message); haptic();
+    if (!keepDialogOpen) closeDialog(true);
+    loadError = ''; render(); toast(message); haptic();
     if (historyView) await features.loadWeek(historyView.weekStart);
     return true;
   } catch (error) {
@@ -471,7 +643,8 @@ async function refreshState(manual = false) {
     // A form may have opened while the read was in flight. Do not change its
     // revision or snapshot behind the user's draft.
     if (mutationBusy || dialog.open) { refreshPending = true; return; }
-    const changed = Boolean(staleError) || next.revision !== state.revision || next.today !== state.today;
+    const planRecovered = (!state.plan && next.plan) || (!state.nextPlan && next.nextPlan);
+    const changed = Boolean(staleError || planRecovered) || next.revision !== state.revision || next.today !== state.today;
     applyState(next);
     if (changed) { if (historyView) await features.loadWeek(historyView.weekStart); else render(); }
   } catch (error) {
@@ -503,15 +676,17 @@ window.addEventListener('pageshow', () => {
   void refreshState();
 });
 dialog.addEventListener('close', () => {
+  syncTelegramBack();
   if (!dialog.open) exerciseLibrary.disposeDialog();
   // Native dialogs restore focus themselves. Repair only a removed trigger;
   // the delayed close event must not steal focus from a later keyboard action.
-  if (document.activeElement === document.body || dialog.contains(document.activeElement)) {
+  if (!dialog.open && (document.activeElement === document.body || dialog.contains(document.activeElement))) {
     if (dialogReturnFocus?.isConnected) dialogReturnFocus.focus({ preventScroll: true });
     else document.querySelector('#main')?.focus({ preventScroll: true });
   }
   if (refreshPending) setTimeout(() => { void refreshState(); }, 0);
 });
+const stopSystemAppearance = followSystemAppearance();
 initializeInstall(() => toast('Доступна новая версия. Она откроется при следующем запуске приложения.'));
 startLifecycle();
 boot();

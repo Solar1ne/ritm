@@ -40,6 +40,10 @@ func cloneWorkouts(items []Workout) []Workout {
 	return out
 }
 
+func validWorkoutKind(kind string) bool {
+	return slices.Contains([]string{"run", "walk", "cycling", "swimming", "strength", "mobility", "other"}, kind)
+}
+
 func validWorkout(w Workout, now time.Time) error {
 	if len(w.ID) != 64 || strings.IndexFunc(w.ID, func(c rune) bool { return !(c >= '0' && c <= '9' || c >= 'a' && c <= 'f') }) >= 0 {
 		return invalid("Некорректный идентификатор тренировки.")
@@ -52,10 +56,16 @@ func validWorkout(w Workout, now time.Time) error {
 	if err != nil || start.In(now.Location()).Format(time.DateOnly) != w.Date {
 		return invalid("Время тренировки не соответствует её дате.")
 	}
-	if !slices.Contains([]string{"run", "walk", "cycling", "swimming", "strength", "mobility", "other"}, w.Kind) {
+	if w.Source == "manual" && start.After(now) {
+		return invalid("Время начала записанной тренировки ещё не наступило.")
+	}
+	if w.Source == "manual" && w.SessionID != "" {
+		return invalid("Ручная тренировка сохраняется отдельно от занятия в плане.")
+	}
+	if !validWorkoutKind(w.Kind) {
 		return invalid("Неизвестный тип тренировки.")
 	}
-	if w.Source != "csv" && w.Source != "tcx" {
+	if w.Source != "csv" && w.Source != "tcx" && w.Source != "manual" {
 		return invalid("Неизвестный источник тренировки.")
 	}
 	if math.IsNaN(w.Minutes) || math.IsInf(w.Minutes, 0) || w.Minutes <= 0 || w.Minutes > 1440 {
@@ -89,7 +99,16 @@ func ValidateExtras(r Record, now time.Time) error {
 	if err := validateWellness(r, now); err != nil {
 		return err
 	}
+	if err := validateHabits(r.Habits, now); err != nil {
+		return err
+	}
 	if err := validateMeals(r, now); err != nil {
+		return err
+	}
+	if err := r.ValidateFavoriteRecipes(); err != nil {
+		return err
+	}
+	if err := validateMovementGoalHistory(r.MovementGoals, now); err != nil {
 		return err
 	}
 	if err := ValidateReminder(r.Reminder); err != nil {
@@ -150,15 +169,49 @@ func sameWorkout(a, b Workout) bool {
 	return a.ID == b.ID && a.Date == b.Date && a.StartedAt == b.StartedAt && a.Kind == b.Kind && a.Source == b.Source && a.Minutes == b.Minutes && sameOptional(a.DistanceMeters, b.DistanceMeters)
 }
 
+// ManualWorkout contains only fields a person records. The diary assigns the
+// source and interprets the local start in its configured timezone.
+type ManualWorkout struct {
+	ID             string   `json:"id"`
+	Date           string   `json:"date"`
+	StartTime      string   `json:"startTime"`
+	Kind           string   `json:"kind"`
+	Minutes        float64  `json:"minutes"`
+	DistanceMeters *float64 `json:"distanceMeters,omitempty"`
+}
+
+func AddManualWorkout(input Record, revision uint64, draft ManualWorkout, now time.Time) (Record, error) {
+	const layout = time.DateOnly + " 15:04"
+	local := draft.Date + " " + draft.StartTime
+	start, err := time.ParseInLocation(layout, local, now.Location())
+	if err != nil || start.Format(layout) != local {
+		return Record{}, invalid("Проверьте дату и время начала тренировки.")
+	}
+	workout := Workout{
+		ID: draft.ID, Date: draft.Date, StartedAt: start.UTC().Format(time.RFC3339),
+		Kind: draft.Kind, Source: "manual", Minutes: draft.Minutes, DistanceMeters: draft.DistanceMeters,
+	}
+	return storeWorkouts(input, revision, []Workout{workout}, false, now)
+}
+
 // ImportWorkouts validates the whole batch before returning an updated copy.
 // The repository commits that copy once. Replaying unchanged data is a no-op,
 // including when a prior HTTP response was lost.
 func ImportWorkouts(input Record, revision uint64, workouts []Workout, completePlanned bool, now time.Time) (Record, error) {
-	if input.Profile == nil {
-		return Record{}, invalid("Сначала создайте свой план.")
-	}
 	if len(workouts) == 0 || len(workouts) > 100 {
 		return Record{}, invalid("Выберите файл с 1–100 тренировками.")
+	}
+	for _, w := range workouts {
+		if w.Source != "csv" && w.Source != "tcx" {
+			return Record{}, invalid("Неизвестный источник импортированной тренировки.")
+		}
+	}
+	return storeWorkouts(input, revision, workouts, completePlanned, now)
+}
+
+func storeWorkouts(input Record, revision uint64, workouts []Workout, completePlanned bool, now time.Time) (Record, error) {
+	if input.Profile == nil {
+		return Record{}, invalid("Сначала создайте свой план.")
 	}
 	r, _, err := materialize(input, now)
 	if err != nil {

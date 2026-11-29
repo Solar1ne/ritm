@@ -115,7 +115,7 @@ func TestAIContextKeepsUnknownDurationAndDistanceExplicit(t *testing.T) {
 						planFact = fact.Text
 					case strings.HasPrefix(fact.Text, "Правила адаптации:"):
 						decisionFact = fact.Text
-					case strings.HasPrefix(fact.Text, "Импорт за 14 дней:"):
+					case strings.HasPrefix(fact.Text, "Тренировки за 14 дней:"):
 						importFact = fact.Text
 					case strings.HasPrefix(fact.Text, "Текущий план:") && strings.Contains(fact.Text, "длительность и вид занятия неизвестны"):
 						unknownFacts++

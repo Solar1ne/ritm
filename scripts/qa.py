@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import secrets
 from pathlib import Path
 import shutil
 import signal
@@ -19,7 +20,8 @@ BROWSER_SUITES = (
     'browser-check.mjs', 'full-product-check.mjs', 'ai-product-check.mjs',
     'wellness-nutrition-check.mjs', 'accounts-check.mjs', 'first-run-check.mjs',
     'server-day-check.mjs', 'consistency-check.mjs', 'v1-product-check.mjs',
-    'exercises-check.mjs',
+    'exercises-check.mjs', 'telegram-mini-check.mjs', 'habits-check.mjs', 'movement-goal-check.mjs',
+    'trends-check.mjs', 'weekly-report-check.mjs',
 )
 
 
@@ -153,7 +155,7 @@ def available_port(port):
         probe.listen(1)
 
 
-def wait_ready(child, url, timeout=30):
+def wait_ready(child, url, timeout=30, *, storage='postgresql'):
     deadline = time.monotonic() + timeout
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     while time.monotonic() < deadline:
@@ -161,7 +163,7 @@ def wait_ready(child, url, timeout=30):
             raise RuntimeError('QA server exited before readiness; inspect server.log')
         try:
             with opener.open(url + '/api/health', timeout=1) as response:
-                if response.status == 200 and json.load(response).get('storage') == 'postgresql':
+                if response.status == 200 and json.load(response).get('storage') == storage:
                     return
         except (OSError, ValueError, urllib.error.URLError):
             pass
@@ -232,12 +234,16 @@ def run_gate(args, evidence, fixture):
             env.update(RHYTHM_CONFIG=str(app_config), RHYTHM_URL='http://127.0.0.1:18081',
                        PLAYWRIGHT_MODULE=args.playwright_module)
             runner.run('migrate', ['go', 'run', './backend/cmd/db', 'migrate'])
-            server = runner.start('server', [str(fixture / 'rhythm')])
+            # This token is generated solely for signed local Telegram launches. No bot is contacted.
+            qa_signing_key = 'qa-only-' + secrets.token_hex(32)
+            server = runner.start('server', [str(fixture / 'rhythm')], env=dict(env, TELEGRAM_BOT_TOKEN=qa_signing_key))
             wait_ready(server, env['RHYTHM_URL'])
             worker = runner.start('import-worker', [str(fixture / 'workout-worker')])
             for suite in BROWSER_SUITES:
                 label = suite.removesuffix('.mjs')
                 suite_env = dict(env, RHYTHM_EVIDENCE_DIR=str(evidence / label))
+                if suite == 'telegram-mini-check.mjs':
+                    suite_env['RHYTHM_QA_TELEGRAM_SIGNING_KEY'] = qa_signing_key
                 runner.run(label, ['node', 'scripts/' + suite], timeout=300, env=suite_env)
                 if server.poll() is not None or worker.poll() is not None:
                     raise RuntimeError('QA server or import worker exited during browser checks')

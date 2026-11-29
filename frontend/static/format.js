@@ -11,8 +11,8 @@ export function setTimeZone(value) {
   calendarTimeZone = value;
 }
 export function timeZone() { return calendarTimeZone; }
-export function isoDate(date = new Date()) {
-  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: calendarTimeZone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(date);
+export function isoDate(date = new Date(), zone = calendarTimeZone) {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: zone, year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(date);
   return ['year', 'month', 'day'].map(key => parts.find(p => p.type === key).value).join('-');
 }
 export function addDays(iso, count) {

@@ -29,7 +29,7 @@ try {
   assert.equal(state.ai.provider, 'DeepSeek'); assert.equal(state.ai.configured, true);
   const day = (new Date(`${state.today}T12:00:00Z`).getUTCDay() + 6) % 7;
   const profile = await ctx.request.post(`${base}/api/profile`, {
-    headers: { 'X-Rhythm-Session': state.sessionBinding },
+    headers: { Origin: base, 'X-Rhythm-Session': state.sessionBinding },
     data: { revision: state.revision, profile: { name: 'DeepSeek synthetic check', goal: 'tone', experience: 'beginner', days: [day], minutes: 30 } },
   });
   assert.equal(profile.status(), 200);
@@ -55,13 +55,13 @@ try {
     await page.locator('#coach-consent-form button[type=submit]').click();
     const response = await pending;
     const body = await response.json();
-    assert.equal(response.status(), 200, JSON.stringify(body));
+    assert.equal(response.status(), 200, 'Live response for ' + task + ' returned HTTP ' + response.status() + ' (' + (body.error?.code || 'no code') + ')');
     assert.equal(body.provider, 'DeepSeek'); assert.equal(body.mode, 'ai');
     await page.locator('.coach-answer').waitFor();
     const after = await snapshot();
     assert.equal(after.revision, before.revision, 'AI cannot mutate the diary.');
     assert.deepEqual(after.entries, before.entries);
-    calls.push({ task, durationMs: Math.round(performance.now() - started), model: body.model, result: body.result, facts: body.facts });
+    calls.push({ task, durationMs: Math.round(performance.now() - started), model: body.model, factCount: body.facts?.length ?? 0 });
     await page.screenshot({ path: resolve(output, `${task}.png`), fullPage: true });
     check(`Live DeepSeek ${task}: validated response, explicit consent, no automatic writes`);
     if (task === 'checkin') {
@@ -97,7 +97,7 @@ try {
   try {
     const state = await snapshot();
     if (state.profile?.name === 'DeepSeek synthetic check') {
-      const response = await ctx.request.delete(`${base}/api/data`, { headers: { 'X-Rhythm-Session': state.sessionBinding }, data: { revision: state.revision } });
+      const response = await ctx.request.delete(`${base}/api/data`, { headers: { Origin: base, 'X-Rhythm-Session': state.sessionBinding }, data: { revision: state.revision } });
       assert.equal(response.status(), 200, 'Synthetic profile cleanup failed.');
     }
   } finally { await browser.close(); }

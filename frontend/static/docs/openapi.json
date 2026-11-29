@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Ритм · API импорта тренировок",
-    "version": "1.0.0",
-    "description": "HTTP-контракт веб-клиента и Telegram Mini App для настройки дневника, предпросмотра CSV/TCX и чтения результата. Состояние сообщает режим импорта через importMode. Адреса относятся к серверу, который публикует эту спецификацию."
+    "title": "Ритм · API дневника",
+    "version": "1.1.0",
+    "description": "HTTP-контракт сайта и Telegram Mini App для настройки дневника, импорта тренировок и сохранения избранных рецептов. Адреса относятся к серверу, который публикует спецификацию."
   },
   "servers": [
     {
@@ -17,6 +17,9 @@
     },
     {
       "name": "Импорт"
+    },
+    {
+      "name": "Питание"
     }
   ],
   "security": [
@@ -136,7 +139,8 @@
                   },
                   "hrvEntries": [],
                   "bodyEntries": [],
-                  "mealSelections": []
+                  "mealSelections": [],
+                  "favoriteRecipeIds": []
                 }
               }
             },
@@ -606,6 +610,69 @@
             "example": "0cb4d76d-2b15-46db-b7e7-d551cc505102"
           }
         ]
+      }
+    },
+    "/api/nutrition/favorite": {
+      "put": {
+        "operationId": "setRecipeFavorite",
+        "tags": [
+          "Питание"
+        ],
+        "summary": "Сохранить рецепт в избранном или снять отметку",
+        "description": "Требует созданного профиля. Повтор команды возвращает уже достигнутое состояние даже с прежней ревизией. Для изменения состояния с устаревшей ревизией сервер возвращает 409. План питания и покупки сохраняются независимо.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecipeFavoriteUpdate"
+              },
+              "example": {
+                "revision": 1,
+                "recipeId": "oat-berry-soy-v1",
+                "favorite": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Дневник после применения команды. Если рецепт уже в запрошенном состоянии, revision сохраняется.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiaryState"
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "$ref": "#/components/headers/NoStore"
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "413": {
+            "$ref": "#/components/responses/TooLarge"
+          },
+          "415": {
+            "$ref": "#/components/responses/UnsupportedMedia"
+          },
+          "503": {
+            "$ref": "#/components/responses/ServiceUnavailable"
+          }
+        }
       }
     }
   },
@@ -1483,6 +1550,12 @@
           },
           "recipeId": {
             "type": "string"
+          },
+          "purchasedIngredients": {
+            "type": "array",
+            "description": "Ингредиенты, купленные для этой порции сохранённого блюда.",
+            "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
           }
         }
       },
@@ -1667,6 +1740,16 @@
             "items": {
               "$ref": "#/components/schemas/DiaryMeal"
             }
+          },
+          "favoriteRecipeIds": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Стабильный идентификатор блюда из каталога рецептов."
+            },
+            "description": "Избранные рецепты владельца в порядке добавления. Для нового дневника список пуст."
           }
         },
         "description": "Снимок дневника. В новом дневнике profile, plan, nextPlan, decision и acceptedNextPlan равны null. Клиент читает локальную дату из today и допускает дополнительные поля. Режим queued означает фоновый импорт через PostgreSQL, immediate — синхронный импорт в файловом режиме."
@@ -2065,6 +2148,30 @@
             "items": {
               "$ref": "#/components/schemas/ImportJob"
             }
+          }
+        }
+      },
+      "RecipeFavoriteUpdate": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "revision",
+          "recipeId",
+          "favorite"
+        ],
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "recipeId": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Стабильный идентификатор блюда из каталога рецептов."
+          },
+          "favorite": {
+            "type": "boolean",
+            "description": "true добавляет рецепт в избранное, false снимает отметку."
           }
         }
       }

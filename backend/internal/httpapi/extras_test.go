@@ -34,8 +34,8 @@ func TestHTTPImportPreviewNormalizeConsentAndRetry(t *testing.T) {
 				t.Fatalf("preview=%d %s", preview.Code, preview.Body.String())
 			}
 			var inspected struct {
-				Workouts []importItem `json:"workouts"`
-				Revision uint64       `json:"revision"`
+				Workouts []workoutimport.PreviewWorkout `json:"workouts"`
+				Revision uint64                         `json:"revision"`
 			}
 			if err := json.Unmarshal(preview.Body.Bytes(), &inspected); err != nil {
 				t.Fatal(err)
@@ -106,6 +106,71 @@ func TestHTTPImportAtomicConflictAndFractionalIdentity(t *testing.T) {
 	}
 }
 
+func TestManualWorkoutRetryConflictsAndBackup(t *testing.T) {
+	s, _ := setup(t, "")
+	cookie := guest(t, s)
+	initial := saveProfile(t, s, cookie, 0)
+	draft := rhythm.ManualWorkout{ID: strings.Repeat("a", 64), Date: "2026-10-16", StartTime: "00:30", Kind: "walk", Minutes: 22.5}
+	post := func(revision uint64, workout rhythm.ManualWorkout, status int) state {
+		t.Helper()
+		return requireState(t, request(t, s, "POST", "/api/workouts", map[string]any{"revision": revision, "workout": workout}, cookie), status)
+	}
+
+	saved := post(initial.Revision, draft, 200)
+	if len(saved.Workouts) != 1 || saved.Revision != initial.Revision+1 || len(saved.Entries) != 0 {
+		t.Fatalf("unexpected write: %+v", saved.Workouts)
+	}
+	want := rhythm.Workout{ID: draft.ID, Date: draft.Date, StartedAt: "2026-10-15T21:30:00Z", Kind: "walk", Source: "manual", Minutes: 22.5}
+	if !reflect.DeepEqual(saved.Workouts[0], want) || !reflect.DeepEqual(saved, post(initial.Revision, draft, 200)) {
+		t.Fatal("manual activity or idempotent retry changed a diary fact")
+	}
+	for _, tc := range []struct {
+		name   string
+		edit   func(*rhythm.ManualWorkout)
+		status int
+	}{
+		{"reused_id", func(w *rhythm.ManualWorkout) { w.Minutes++ }, 409},
+		{"stale_revision", func(w *rhythm.ManualWorkout) { w.ID = strings.Repeat("b", 64) }, 409},
+		{"future_start", func(w *rhythm.ManualWorkout) { w.Date, w.StartTime = "2026-10-17", "12:01" }, 400},
+		{"bad_clock", func(w *rhythm.ManualWorkout) { w.StartTime = "30:00" }, 400},
+		{"bad_kind", func(w *rhythm.ManualWorkout) { w.Kind = "unknown" }, 400},
+		{"empty_duration", func(w *rhythm.ManualWorkout) { w.Minutes = 0 }, 400},
+		{"negative_distance", func(w *rhythm.ManualWorkout) { distance := -1.0; w.DistanceMeters = &distance }, 400},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			changed := draft
+			tc.edit(&changed)
+			post(initial.Revision, changed, tc.status)
+		})
+	}
+	if current := requireState(t, request(t, s, "GET", "/api/state", nil, cookie), 200); !reflect.DeepEqual(current, saved) {
+		t.Fatal("failed writes changed the diary")
+	}
+	exported := requireState(t, request(t, s, "GET", "/api/export", nil, cookie), 200)
+	restored := requireState(t, request(t, s, "POST", "/api/restore", map[string]any{"revision": 0, "backup": exported}, guest(t, s)), 200)
+	if !reflect.DeepEqual(restored.Workouts, saved.Workouts) {
+		t.Fatal("manual activity or unknown distance did not survive backup")
+	}
+	for _, tc := range []struct {
+		name   string
+		change func(*rhythm.Workout)
+	}{
+		{"manual_future_start", func(w *rhythm.Workout) { w.Date, w.StartedAt = "2026-10-17", "2026-10-17T12:15:00+03:00" }},
+		{"manual_plan_link", func(w *rhythm.Workout) { w.SessionID = w.Date }},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			backup := exported
+			backup.Workouts = append([]rhythm.Workout(nil), exported.Workouts...)
+			tc.change(&backup.Workouts[0])
+			empty := guest(t, s)
+			requireState(t, request(t, s, "POST", "/api/restore", map[string]any{"revision": 0, "backup": backup}, empty), 400)
+			if after := requireState(t, request(t, s, "GET", "/api/state", nil, empty), 200); after.Profile != nil || len(after.Workouts) != 0 {
+				t.Fatal("rejected backup persisted data")
+			}
+		})
+	}
+}
+
 func TestHTTPImportExactFileAndRecordLimits(t *testing.T) {
 	s, _ := setup(t, "")
 	cookie := guest(t, s)
@@ -159,6 +224,7 @@ func TestHTTPExtrasRequireCurrentIdentityBinding(t *testing.T) {
 	}{
 		{"POST", "/api/import/preview", map[string]any{"format": "tcx", "content": tcxImportFixture}},
 		{"POST", "/api/import", map[string]any{"revision": st.Revision, "format": "tcx", "content": tcxImportFixture}},
+		{"POST", "/api/workouts", map[string]any{"revision": st.Revision}},
 		{"DELETE", "/api/workouts", map[string]any{"revision": st.Revision, "id": strings.Repeat("a", 64)}},
 		{"POST", "/api/reminders", map[string]any{"revision": st.Revision, "reminder": rhythm.ReminderSettings{Enabled: true, Time: "18:00", BeforeMinutes: 15}}},
 		{"GET", "/api/calendar", nil},

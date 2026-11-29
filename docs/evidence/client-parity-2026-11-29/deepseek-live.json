@@ -1,0 +1,48 @@
+{
+  "executedAt": "2026-11-29T16:08:43.543Z",
+  "scope": "Live DeepSeek via Go API and PostgreSQL. Synthetic isolated profile only; no response fixtures.",
+  "checks": [
+    {
+      "name": "Live DeepSeek checkin: validated response, explicit consent, no automatic writes",
+      "passed": true
+    },
+    {
+      "name": "User correction and separate confirmation persist in PostgreSQL after reload",
+      "passed": true
+    },
+    {
+      "name": "Live DeepSeek review: validated response, explicit consent, no automatic writes",
+      "passed": true
+    },
+    {
+      "name": "Live DeepSeek ask: validated response, explicit consent, no automatic writes",
+      "passed": true
+    },
+    {
+      "name": "Live answers fit mobile and desktop; no browser errors; exactly three paid calls",
+      "passed": true
+    }
+  ],
+  "calls": [
+    {
+      "task": "checkin",
+      "durationMs": 1592,
+      "model": "deepseek-flash",
+      "factCount": 2
+    },
+    {
+      "task": "review",
+      "durationMs": 2675,
+      "model": "deepseek-flash",
+      "factCount": 9
+    },
+    {
+      "task": "ask",
+      "durationMs": 1934,
+      "model": "deepseek-flash",
+      "factCount": 8
+    }
+  ],
+  "errors": [],
+  "paidRequests": 3
+}

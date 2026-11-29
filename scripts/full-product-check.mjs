@@ -1,3 +1,4 @@
+import { checkFirstHabit, checkFirstWorkout } from './onboarding-workout-check.mjs';
 import { confirmImport } from './import-check-helpers.mjs';
 // Browser acceptance for the full lifecycle. All accounts/data are synthetic,
 // isolated to this run and cleaned up. No Telegram messages or cloud API calls.
@@ -146,8 +147,63 @@ try {
   assert.equal((await snapshot(ctx)).revision,importedRevision);await action('close').click();
   const tcx=`<?xml version="1.0"?><TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="Running"><Id>${isoDate()}T01:00:00Z</Id><Lap StartTime="${isoDate()}T01:00:00Z"><TotalTimeSeconds>600</TotalTimeSeconds><DistanceMeters>1500</DistanceMeters></Lap></Activity></Activities></TrainingCenterDatabase>`;
   await importFile(tcx,'activity.tcx');await confirmImport(page);assert.equal((await snapshot(ctx)).workouts.length,3);
-  await action('workout-delete').click();await page.locator('#fact-delete-form button[type=submit]').click();await close();assert.equal((await snapshot(ctx)).workouts.length,2);
+  // Both 20 min / 3 km and 10 min / 1.5 km have the same whole-run pace.
+  const savedTCX = (await snapshot(ctx)).workouts.find(w => w.source === 'tcx');
+  const paceRecord = page.locator('.record-sport[data-sport=run] [data-record=pace]');
+  assert.match(await paceRecord.innerText(), /6:40 мин\/км/);
+  assert.equal(await paceRecord.locator('button[data-action=workout-source]').count(), 2);
+  const source = paceRecord.locator(`button[data-id="${savedTCX.id}"]`);
+  if (!await source.isVisible()) await paceRecord.locator('.record-ties summary').click();
+  await source.click();
+  const sourceHeading = page.locator(`#workout-source-${savedTCX.id}`);
+  await page.waitForFunction(id => document.activeElement?.id === id, `workout-source-${savedTCX.id}`);
+  assert.equal(new URL(page.url()).hash, '#activities');
+  const sourceRow = page.locator('.activity-row').filter({ has: sourceHeading });
+  assert.match(await sourceRow.innerText(), /TCX/);
+  await sourceRow.locator('[data-action=workout-delete]').click();
+  await page.locator('#fact-delete-form button[type=submit]').click();await close();assert.equal((await snapshot(ctx)).workouts.length,2);
+  assert.equal(await paceRecord.locator('button[data-action=workout-source]').count(), 1);
+  check('Equal pace records link to both saved imports and recalculate after removing one source');
   check('Conflicting import is atomic; TCX import and independent activity deletion work');
+
+  await action('workout-new').click();
+  const manualForm = page.locator('#workout-form');
+  await manualForm.locator('select[name=kind]').selectOption('cycling');
+  await manualForm.locator('[name=date]').fill(addDays(data.today, -1));
+  await manualForm.locator('[name=startTime]').fill('10:30');
+  await manualForm.locator('[name=minutes]').fill('45');
+  await manualForm.locator('[name=distanceKm]').fill('12.5');
+  await manualForm.locator('[type=submit]').click();
+  await close();
+  const afterManual = await snapshot(ctx);
+  const firstRide = afterManual.workouts.find(item => item.source === 'manual');
+  assert.equal(firstRide?.distanceMeters, 12500);
+  assert.equal(firstRide.kind, 'cycling');
+  assert.equal(firstRide.minutes, 45);
+  assert.ok(!firstRide.sessionId);
+
+  await page.reload({waitUntil:'networkidle'});
+  await page.locator(`[data-action="workout-repeat"][data-id="${firstRide.id}"]`).click();
+  assert.equal(await manualForm.locator('[name=date]').inputValue(), afterManual.today);
+  assert.equal(await manualForm.locator('[name=kind]').inputValue(), 'cycling');
+  assert.equal(await manualForm.locator('[name=minutes]').inputValue(), '45');
+  assert.equal(await manualForm.locator('[name=distanceKm]').inputValue(), '12.5');
+  assert.equal((await snapshot(ctx)).revision, afterManual.revision);
+  await manualForm.locator('[name=minutes]').fill('50');
+  await manualForm.locator('[name=distanceKm]').fill('');
+  await manualForm.locator('[name=startTime]').fill('00:00');
+  await manualForm.locator('[type=submit]').click();
+  await close();
+  const afterRepeat = await snapshot(ctx);
+  assert.equal(afterRepeat.workouts.length, afterManual.workouts.length + 1);
+  const secondRide = afterRepeat.workouts.find(item => item.source === 'manual' && item.id !== firstRide.id);
+  assert.equal(secondRide.date, afterManual.today);
+  assert.equal(secondRide.minutes, 50);
+  assert.equal(secondRide.distanceMeters, undefined);
+  assert.deepEqual(afterRepeat.workouts.find(item => item.id === firstRide.id), firstRide);
+  assert.deepEqual(afterRepeat.entries, afterManual.entries);
+  check('A manual ride persists across reload and can be repeated as an editable, independent workout');
+
 
   await page.getByRole('button',{name:'Настройки и данные',exact:true}).click();await action('reminders').click();
   assert.equal(await page.locator('#dialog-title').evaluate(e=>e===document.activeElement),true);
@@ -203,6 +259,13 @@ try {
   await page.goto(base,{waitUntil:'networkidle'});await page.getByRole('button',{name:'Отметить день',exact:true}).click();await page.getByLabel('Сколько часов вы спали?').fill('6.5');
   await page.evaluate(()=>window.dispatchEvent(new Event('focus')));assert.equal(await page.getByLabel('Сколько часов вы спали?').inputValue(),'6.5');await page.keyboard.press('Escape');
   check('Visibility/focus refresh preserves an open diary form');
+  for (const [width, method] of [[320,'manual'], [390,'import']]) {
+    const firstRun = await makeContext();
+    await checkFirstWorkout({...firstRun, base, output, width, method});
+  }
+  check('A new mobile user resumes the selected workout form after creating a plan and gets a rules-based answer on the saved diary');
+  await checkFirstHabit({...await makeContext(), base, output});
+  check('Canceling the first import discards its intent; retrying profile creation resumes the selected habit editor and requires explicit saving');
   assert.deepEqual(errors,[]);check('No uncaught JavaScript errors in the full-product flow');
   await writeFile(resolve(output,'full-product-browser.json'),JSON.stringify({generatedAt:new Date().toISOString(),scope:'Synthetic local Chromium browser acceptance; no live Telegram/device integration',checks,errors},null,2)+'\n');
 } catch(error) {await page.screenshot({path:resolve(output,'full-product-failure.png'),fullPage:true});throw error;}

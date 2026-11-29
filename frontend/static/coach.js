@@ -1,5 +1,6 @@
 import { request } from './api.js';
 import { escapeHTML as esc, dateLabel } from './format.js';
+import { reportButton } from './weekly-report.js';
 import { icon } from './icons.js';
 
 const tasks = {
@@ -25,9 +26,10 @@ export function createCoach(ctx) {
   }
   function view() {
     const response = currentReply(), status = state().ai || {}, selected = tasks[task];
-    if (!status.configured) return `<div class="page-heading"><div><p class="eyebrow">РИТМ · ПОМОЩНИК</p><h1>Разобраться в своём ритме</h1><p class="subtitle">Ответы по правилам уже работают с вашим планом и дневником.</p></div></div><section class="panel"><h2>AI пока не подключён</h2><p>Можно задать вопрос помощнику по правилам ниже или самостоятельно записать день. Передача данных AI сейчас недоступна.</p><div class="dialog-actions"><button class="button outline" data-action="rules-helper">К ответам по правилам</button><button class="button primary" data-action="checkin">Записать день</button></div></section>`;
+    if (!status.configured) return `<div class="page-heading"><div><p class="eyebrow">РИТМ · ПОМОЩНИК</p><h1>Разобраться в своём ритме</h1><p class="subtitle">Ответы по правилам уже работают с вашим планом и дневником.</p></div></div><section class="panel"><h2>AI пока не подключён</h2><p>Можно задать вопрос помощнику по правилам ниже или самостоятельно записать день. Передача данных AI сейчас недоступна.</p><div class="dialog-actions">${state().profile ? reportButton : ''}<button class="button outline" data-action="rules-helper">К ответам по правилам</button><button class="button primary" data-action="checkin">Записать день</button></div></section>`;
     return `<div class="page-heading"><div><p class="eyebrow">РИТМ · ПЕРСОНАЛЬНЫЙ ПОМОЩНИК</p><h1>Больше понимания. Меньше рутины.</h1><p class="subtitle">Ваши наблюдения, понятные объяснения и следующий небольшой шаг.</p></div></div>
       <section class="coach-hero panel"><div><span class="pill ${status.configured ? 'green' : 'neutral'}">${icon('spark')} ${status.configured ? `AI · ${esc(status.provider || 'OpenAI')}` : 'AI · подключение впереди'}</span><h2>От «как я себя чувствую»<br>к понятному действию</h2><p>Помощник видит только те данные, которые вы подтвердите. Изменения в дневнике всегда остаются вашим решением.</p></div><div class="coach-orbit" aria-hidden="true"><span>вы</span><i>контекст</i><b>маленький шаг</b></div></section>
+      ${state().profile ? reportButton : ''}
       <div class="coach-tasks" role="group" aria-label="Задача AI-помощника">${Object.entries(tasks).map(([key, item], index) => `<button class="coach-task ${key === task ? 'selected' : ''}" data-action="coach-task" data-task="${key}" aria-pressed="${key === task}" ${busy ? 'disabled' : ''}><span class="coach-number">0${index + 1}</span><strong>${item.title}</strong><span>${item.description}</span></button>`).join('')}</div>
       ${!status.configured ? '<div class="notice"><span>AI-сервис ещё не подключён владельцем Ритма. Помощник по правилам ниже уже работает с вашим планом.</span></div>' : ''}
       <form id="coach-form" class="panel coach-form" aria-busy="${busy}"><label class="field"><span class="field-label">${task === 'checkin' ? 'Как прошёл ваш день?' : task === 'review' ? 'Что важно учесть? Необязательно' : 'Что хотите понять?'}</span><textarea name="message" rows="3" maxlength="2000" ${task === 'review' ? '' : 'required'} placeholder="${esc(selected.placeholder)}" ${busy ? 'disabled' : ''}>${esc(message)}</textarea></label><div class="coach-form-footer"><p class="small-print">Перед отправкой покажем контекст. Имя и Telegram ID в него не входят.</p><button class="button primary" type="submit" ${busy ? 'disabled' : ''}>${busy ? 'Готовим ответ…' : 'Проверить и отправить'} ${icon('arrow')}</button></div></form>
@@ -47,7 +49,7 @@ export function createCoach(ctx) {
   }
   async function prepare() {
     if (!state().ai?.configured) return;
-    if (!state().profile) { ctx.profileDialog(); return; }
+    if (!state().profile) { ctx.profileDialog(prepare); return; }
     if (busy) return;
     const id = ++generation, binding = state().sessionBinding, revision = state().revision;
     busy = true; error = ''; reply = preview = null; ctx.render();
@@ -84,6 +86,13 @@ export function createCoach(ctx) {
   }
   async function handleClick(action, button) {
     if (!action.startsWith('coach-')) return false;
+    if (action === 'coach-week-review' && state().ai?.configured) {
+      reset();
+      task = 'review';
+      message = 'Как идёт моя неделя по записям о движении и привычках? Предложи один следующий шаг с учётом того, какие данные у тебя есть.';
+      ctx.navigate('assistant');
+      return true;
+    }
     if (action === 'coach-task' && !busy && tasks[button.dataset.task]) { task = button.dataset.task; message = ''; reply = preview = null; error = ''; ctx.render(); document.querySelector(`[data-task="${task}"]`)?.focus(); }
     if (action === 'coach-clear') { generation++; busy = false; reply = preview = draftCommand = null; error = ''; ctx.render(); }
     if (action === 'coach-draft') draftDialog();

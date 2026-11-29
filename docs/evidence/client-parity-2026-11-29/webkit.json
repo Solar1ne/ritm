@@ -1,0 +1,128 @@
+{
+  "comparison" : {
+    "closeUpDecoded" : true,
+    "decodedFrames" : 3,
+    "openedFrame" : 2
+  },
+  "dateUTC" : "2026-11-29T15:43:41Z",
+  "engine" : "Apple WKWebView on macOS",
+  "fixture" : "isolated empty guest diary; loopback Go server",
+  "iOSSimulator" : false,
+  "method" : "production WebKit delegate; DOM clicks and visible controller geometry",
+  "pass" : true,
+  "physicalIPhone" : false,
+  "reader" : {
+    "externalNavigation" : false,
+    "helpLoaded" : true,
+    "privacyLoaded" : true,
+    "returnedToRoute" : "exercises"
+  },
+  "routes" : [
+    {
+      "h1" : "Ваша неделя в движении.",
+      "navigation" : "tab",
+      "pass" : true,
+      "primaryControl" : "[data-action=profile]",
+      "route" : "overview"
+    },
+    {
+      "h1" : "План недели",
+      "navigation" : "tab",
+      "pass" : true,
+      "primaryControl" : "[data-action=profile]",
+      "route" : "week"
+    },
+    {
+      "h1" : "Мой дневник",
+      "navigation" : "tab",
+      "pass" : true,
+      "primaryControl" : "[data-action=checkin]",
+      "route" : "journal"
+    },
+    {
+      "h1" : "Ваш прогресс",
+      "navigation" : "tab",
+      "pass" : true,
+      "primaryControl" : "[data-action=checkin]",
+      "route" : "insights"
+    },
+    {
+      "h1" : "Мои привычки",
+      "navigation" : "menu",
+      "pass" : true,
+      "primaryControl" : "[data-action=habit-add]",
+      "route" : "habits"
+    },
+    {
+      "h1" : "Моё движение",
+      "navigation" : "menu",
+      "pass" : true,
+      "primaryControl" : "[data-action=workout-new]",
+      "route" : "activities"
+    },
+    {
+      "h1" : "Картина вашего самочувствия",
+      "navigation" : "menu",
+      "pass" : true,
+      "primaryControl" : "[data-action=measurement-add]",
+      "route" : "wellness"
+    },
+    {
+      "h1" : "Питание в вашем ритме",
+      "navigation" : "menu",
+      "pass" : true,
+      "primaryControl" : "#nutrition-filter-form select",
+      "route" : "nutrition"
+    },
+    {
+      "h1" : "Разобраться в своём ритме",
+      "navigation" : "menu",
+      "pass" : true,
+      "primaryControl" : "[data-action=rules-helper]",
+      "route" : "assistant"
+    },
+    {
+      "h1" : "Привычки, которым есть место",
+      "navigation" : "menu",
+      "pass" : true,
+      "primaryControl" : "a[href='#lab']",
+      "route" : "about"
+    },
+    {
+      "h1" : "Лаборатория Ритма",
+      "navigation" : "menu",
+      "pass" : true,
+      "primaryControl" : "[data-action=lab-all]",
+      "route" : "lab"
+    },
+    {
+      "h1" : "Упражнения",
+      "navigation" : "menu",
+      "pass" : true,
+      "primaryControl" : "[data-action=exercise-open]",
+      "route" : "exercises"
+    }
+  ],
+  "sdk" : "macOS Command Line Tools",
+  "slowMotion" : {
+    "diagnostic" : {
+      "canPlay" : "maybe",
+      "displayedRate" : 0.5,
+      "error" : 0,
+      "height" : 384,
+      "network" : 1,
+      "played" : "playing",
+      "positionMs" : 0,
+      "ready" : 4,
+      "source" : "/exercise-media/squat.mp4",
+      "width" : 640
+    },
+    "id" : "squat",
+    "metadataAvailable" : true,
+    "rate" : 0.5
+  },
+  "viewport" : [
+    390,
+    844
+  ]
+}

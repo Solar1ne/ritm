@@ -1,3 +1,5 @@
+import { additionalPoses } from './exercise-poses-extended.js';
+
 // Original local vector demonstrations. Coordinates are a schematic side view,
 // not a model for prescribing an individual's range of motion.
 const standing = {
@@ -6,7 +8,7 @@ const standing = {
   elbowFar: [178, 112], wristFar: [180, 148], kneeFar: [175, 186], ankleFar: [169, 233],
 };
 const pose = (changes) => ({ ...standing, ...changes });
-const definitions = {
+const basics = {
   squat: { name: 'Приседание', phases: ['Исходное положение', 'Таз назад и вниз'], poses: [pose({}), pose({ shoulder: [177, 111], hip: [153, 164], head: [187, 88], elbow: [216, 109], wrist: [252, 110], elbowFar: [210, 117], wristFar: [246, 118], knee: [205, 187], kneeFar: [179, 188] })] },
   'reverse-lunge': { name: 'Выпад назад', note: 'Показана одна сторона; затем смените сторону.', phases: ['Стойка', 'Шаг назад', 'Опускание таза'], poses: [
     pose({ knee: [211, 186], ankle: [211, 233], kneeFar: [188, 186], ankleFar: [188, 233] }),
@@ -21,13 +23,29 @@ const definitions = {
   'dead-bug': { name: 'Dead bug', floor: true, note: 'Показана одна сторона; затем смените сторону.', phases: ['Руки вверх, колени под 90°', 'Противоположные рука и нога'], poses: [pose({ head: [94, 221], shoulder: [121, 226], hip: [185, 226], elbow: [121, 188], wrist: [121, 150], elbowFar: [131, 188], wristFar: [131, 150], knee: [185, 173], ankle: [240, 173], kneeFar: [197, 173], ankleFar: [252, 173], heel: [246, 171], toe: [246, 151], heelFar: [258, 171], toeFar: [258, 151] }), pose({ head: [94, 221], shoulder: [121, 226], hip: [185, 226], elbow: [82, 218], wrist: [44, 211], elbowFar: [131, 188], wristFar: [131, 150], knee: [185, 173], ankle: [240, 173], heel: [246, 171], toe: [246, 151], kneeFar: [250, 215], ankleFar: [305, 222], heelFar: [311, 222], toeFar: [326, 215] })] },
   'calf-raise': { name: 'Подъём на носки', wall: true, phases: ['Пятки на полу', 'Подъём пяток'], poses: [pose({ shoulder: [220, 78], hip: [220, 139], head: [220, 52], elbow: [255, 100], wrist: [289, 104], elbowFar: [255, 110], wristFar: [289, 114], knee: [229, 186], ankle: [223, 233], kneeFar: [205, 186], ankleFar: [199, 233] }), pose({ shoulder: [220, 62], hip: [220, 123], head: [220, 36], elbow: [255, 85], wrist: [289, 104], elbowFar: [255, 95], wristFar: [289, 114], knee: [229, 170], ankle: [223, 217], kneeFar: [205, 170], ankleFar: [199, 217], heel: [214, 222], toe: [241, 238], heelFar: [190, 222], toeFar: [217, 238] })] },
   'dumbbell-row': { name: 'Тяга гантели в наклоне', weight: true, note: 'Показана одна сторона; затем смените сторону.', phases: ['Рука под плечом', 'Локоть вдоль корпуса'], poses: [pose({ shoulder: [235, 117], hip: [180, 147], head: [258, 106], knee: [209, 187], ankle: [199, 233], kneeFar: [172, 188], ankleFar: [162, 233], elbow: [236, 154], wrist: [237, 191], elbowFar: [210, 145], wristFar: [209, 181] }), pose({ shoulder: [235, 117], hip: [180, 147], head: [258, 106], knee: [209, 187], ankle: [199, 233], kneeFar: [172, 188], ankleFar: [162, 233], elbow: [202, 136], wrist: [225, 165], elbowFar: [210, 145], wristFar: [209, 181] })] },
-  'biceps-curl': { name: 'Сгибание рук с гантелью', weight: true, note: 'Показана одна сторона; затем смените сторону.', phases: ['Рука опущена', 'Сгибание локтя'], poses: [pose({ elbow: [199, 115], wrist: [203, 152] }), pose({ elbow: [199, 115], wrist: [225, 88] })] },
+  'biceps-curl': { name: 'Сгибание руки с гантелью', weight: true, note: 'Показана одна сторона; затем смените сторону.', phases: ['Рука опущена', 'Сгибание локтя'], poses: [pose({ elbow: [199, 115], wrist: [203, 152] }), pose({ elbow: [199, 115], wrist: [225, 88] })] },
   'hip-hinge': { name: 'Наклон от тазобедренных суставов', phases: ['Стойка', 'Таз назад, спина нейтральна'], poses: [pose({}), pose({ shoulder: [235, 116], hip: [180, 146], head: [258, 103], elbow: [245, 151], wrist: [243, 187], elbowFar: [234, 155], wristFar: [232, 191], knee: [202, 188], ankle: [193, 233], kneeFar: [178, 188], ankleFar: [169, 233] })] },
 };
+const definitions = { ...basics, ...additionalPoses(basics) };
 const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 function definition(id) { return Object.hasOwn(definitions, id) ? definitions[id] : null; }
 
 export function getDemoPhases(id) { return definition(id)?.phases.slice() ?? []; }
+
+// Two links of fixed length can bend as a foot leaves or lands on a support.
+function bendJoint(start, end, upperLength, lowerLength, side) {
+  const x = end[0] - start[0], y = end[1] - start[1];
+  const span = Math.hypot(x, y);
+  const along = Math.min(upperLength, (span * span + upperLength ** 2 - lowerLength ** 2) / (2 * span));
+  const across = side * Math.sqrt(Math.max(0, upperLength ** 2 - along ** 2));
+  return [start[0] + (x * along + y * across) / span, start[1] + (y * along - x * across) / span];
+}
+
+function rotateAround(joint, point, angle) {
+  const x = point[0] - joint[0], y = point[1] - joint[1];
+  return [joint[0] + x * Math.cos(angle) - y * Math.sin(angle),
+    joint[1] + x * Math.sin(angle) + y * Math.cos(angle)];
+}
 
 // Return fresh joint arrays: callers cannot mutate the stored demonstrations.
 export function exercisePose(id, progress = 0) {
@@ -62,13 +80,65 @@ export function exercisePose(id, progress = 0) {
     for (const key of ['ankleFar', 'heelFar', 'toeFar']) result[key][1] -= lift;
     result.kneeFar[1] -= lift * 0.3;
   }
+  if (id === 'step-up') {
+    const side = segment === 0 ? '' : 'Far';
+    const lift = 31 * Math.sin(Math.PI * local);
+    for (const key of ['ankle', 'heel', 'toe']) result[key + side][1] -= lift;
+    for (const suffix of ['', 'Far']) {
+      result['knee' + suffix] = bendJoint(result.hip, result['ankle' + suffix], 49, 49, 1);
+    }
+  }
+  if (id === 'mountain-climber') {
+    for (const key of ['ankle', 'heel', 'toe']) result[key][1] -= 9 * Math.sin(Math.PI * t);
+    result.knee = bendJoint(result.hip, result.ankle, 54, 57, -1);
+  }
+  if (id === 'step-up' || id === 'sit-to-stand') {
+    for (const suffix of ['', 'Far']) {
+      result['elbow' + suffix] = bendJoint(result.shoulder, result['wrist' + suffix], 36, 36, -1);
+    }
+  }
+  if (id === 'shoulder-press') {
+    result.elbow = bendJoint(result.shoulder, result.wrist, 35, 35, -1);
+  }
+  if (id === 'standing-march') {
+    const start = first.knee, hip = result.hip;
+    const angle = Math.atan2(last.knee[1] - hip[1], last.knee[0] - hip[0]) -
+      Math.atan2(start[1] - hip[1], start[0] - hip[0]);
+    const knee = rotateAround(hip, start, angle * t);
+    for (const key of ['ankle', 'toe', 'heel']) {
+      result[key] = [result[key][0] + knee[0] - result.knee[0], result[key][1] + knee[1] - result.knee[1]];
+    }
+    result.knee = knee;
+  }
+  if (id === 'seated-knee-extension') {
+    // Lift the whole foot around the stationary knee; preserve the shin length.
+    const knee = first.knee;
+    const rotation = Math.atan2(last.ankle[1] - knee[1], last.ankle[0] - knee[0]) -
+      Math.atan2(first.ankle[1] - knee[1], first.ankle[0] - knee[0]);
+    for (const [key, initial] of Object.entries({
+      ankle: first.ankle, heel: [first.ankle[0] - 9, first.ankle[1] + 5],
+      toe: [first.ankle[0] + 18, first.ankle[1] + 5],
+    })) result[key] = rotateAround(knee, initial, rotation * t);
+  }
+  if (id === 'triceps-kickback') {
+    const elbow = first.elbow;
+    const rotation = Math.atan2(last.wrist[1] - elbow[1], last.wrist[0] - elbow[0]) -
+      Math.atan2(first.wrist[1] - elbow[1], first.wrist[0] - elbow[0]);
+    result.wrist = rotateAround(elbow, first.wrist, rotation * t);
+  }
   return result;
 }
 const point = p => p.map(n => Number(n.toFixed(2))).join(',');
 function figure(p) {
   const chain = (names, className) => `<polyline class="${className}" points="${names.map(name => point(p[name])).join(' ')}"/>`;
   const limb = (suffix, className) => chain(['shoulder', `elbow${suffix}`, `wrist${suffix}`], className) + chain(['hip', `knee${suffix}`, `ankle${suffix}`, `heel${suffix}`, `toe${suffix}`], className);
-  return limb('Far', 'demo-limb demo-far') + chain(['shoulder', 'hip'], 'demo-torso') + limb('', 'demo-limb') +
+  let torso = chain(['shoulder', 'hip'], 'demo-torso');
+  if (p.spine) {
+    const midpoint = p.shoulder.map((value, axis) => (value + p.hip[axis]) / 2);
+    const control = [2 * p.spine[0] - midpoint[0], 2 * (p.spine[1] + 12) - midpoint[1]];
+    torso = `<path class="demo-torso" d="M${point(p.shoulder)} Q${point(control)} ${point(p.hip)}"/>`;
+  }
+  return limb('Far', 'demo-limb demo-far') + torso + limb('', 'demo-limb') +
     chain(['shoulder', 'head'], 'demo-neck') + `<circle class="demo-head" cx="${p.head[0]}" cy="${p.head[1]}" r="12"/>` +
     ['shoulder', 'elbow', 'wrist', 'hip', 'knee', 'ankle'].map(name => `<circle class="demo-joint" cx="${p[name][0]}" cy="${p[name][1]}" r="3"/>`).join('');
 }
@@ -76,8 +146,13 @@ function svg(id, progress = 0, preview = false) {
   const demo = definition(id), p = exercisePose(id, progress);
   if (!demo) return '';
   const equipment = (demo.floor ? '<rect class="demo-mat" x="32" y="238" width="322" height="7" rx="3"/>' : '') + (demo.wall ? '<path class="demo-wall" d="M296 43V241"/><path class="demo-wall-hatch" d="M302 49l9 -9m-9 35l9 -9m-9 35l9 -9m-9 35l9 -9m-9 35l9 -9m-9 35l9 -9m-9 35l9 -9m-9 35l9 -9"/>' : '');
-  const weight = demo.weight ? `<g class="demo-weight" transform="translate(${point(p.wrist).replace(',', ' ')}) rotate(-12)"><path d="M-14 0h28"/><path d="M-11 -8v16M11 -8v16"/></g>` : '';
-  return `<svg class="exercise-demo-svg" viewBox="0 0 400 280" role="img" aria-label="${escapeHTML(demo.name)}: схематичный вид сбоку" xmlns="http://www.w3.org/2000/svg"><title>${escapeHTML(demo.name)}</title><desc>Схематичный вид сбоку. ${escapeHTML(demo.note || 'Положение показано условно; двигайтесь в комфортной амплитуде.')}</desc><path class="demo-ground" d="M28 245H372"/>${equipment}${figure(p)}${weight}${preview ? '' : '<text class="demo-view-label" x="28" y="266">Схема · вид сбоку</text>'}</svg>`;
+  const supports = {
+    chair: '<path class="demo-wall" fill="none" d="M113 140V237M113 190H185V237"/>',
+    step: '<path class="demo-mat" d="M207 213H295V239H207Z"/>',
+    'back-wall': '<path class="demo-wall" d="M148 44V240"/>',
+  };
+  const weight = demo.weight ? `<g class="demo-weight" transform="translate(${point(p.wrist).replace(',', ' ')}) rotate(${demo.prop === 'goblet' ? 90 : -12})"><path d="M-14 0h28"/><path d="M-11 -8v16M11 -8v16"/></g>` : '';
+  return `<svg class="exercise-demo-svg" viewBox="0 0 400 280" role="img" aria-label="${escapeHTML(demo.name)}: схематичный вид сбоку" xmlns="http://www.w3.org/2000/svg"><title>${escapeHTML(demo.name)}</title><desc>Схематичный вид сбоку. ${escapeHTML(demo.note || 'Положение показано условно; двигайтесь в комфортной амплитуде.')}</desc><path class="demo-ground" d="M28 245H372"/>${equipment}${supports[demo.prop] || ''}${figure(p)}${weight}${preview ? '' : '<text class="demo-view-label" x="28" y="266">Схема · вид сбоку</text>'}</svg>`;
 }
 export function exerciseIllustration(id) { return svg(id, 0.75, true); }
 
@@ -99,6 +174,7 @@ export function mountExerciseDemo(root, id, environment = {}) {
   const requestFrame = environment.requestAnimationFrame ?? view.requestAnimationFrame?.bind(view);
   const cancelFrame = environment.cancelAnimationFrame ?? view.cancelAnimationFrame?.bind(view);
   const media = (environment.matchMedia ?? view.matchMedia?.bind(view))?.('(prefers-reduced-motion: reduce)');
+  const inspector = host.closest?.('details');
   const stage = host.querySelector('[data-demo-stage]'), phase = host.querySelector('[data-demo-phase]');
   const range = host.querySelector('[data-demo-range]'), play = host.querySelector('[data-demo-action="play"]');
   const note = host.querySelector('[data-demo-motion-note]');
@@ -129,7 +205,7 @@ export function mountExerciseDemo(root, id, environment = {}) {
     frameID = null;
     if (disposed) return;
     if (host.isConnected === false || host.dataset.exerciseId !== id) { dispose(); return; }
-    if (!playing || doc?.hidden || reduced()) { stop(); return; }
+    if (!playing || doc?.hidden || reduced() || (inspector && !inspector.open)) { stop(); return; }
     if (lastTime !== null) {
       // Cap background/throttled deltas so resuming cannot jump across poses.
       progress += direction * Math.min(Math.max(time - lastTime, 0), 80) / 2200;
@@ -167,6 +243,7 @@ export function mountExerciseDemo(root, id, environment = {}) {
     render();
   }
   function onVisibility() { if (doc?.hidden) stop(); }
+  function onToggle() { if (!inspector.open) stop(); }
   function onMotionChange() { stop(); }
   function dispose() {
     if (disposed) return;
@@ -174,11 +251,13 @@ export function mountExerciseDemo(root, id, environment = {}) {
     host.removeEventListener('click', onClick);
     range.removeEventListener('input', onInput);
     doc?.removeEventListener('visibilitychange', onVisibility);
+    inspector?.removeEventListener('toggle', onToggle);
     media?.removeEventListener?.('change', onMotionChange);
   }
   host.addEventListener('click', onClick);
   range.addEventListener('input', onInput);
   doc?.addEventListener('visibilitychange', onVisibility);
+  inspector?.addEventListener('toggle', onToggle);
   media?.addEventListener?.('change', onMotionChange);
   renderControls();
   return dispose;

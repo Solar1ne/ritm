@@ -17,10 +17,20 @@ export function shoppingFor(selections, recipes) {
     for (const ingredient of recipe.ingredients) {
       if (!items.has(ingredient.name)) items.set(ingredient.name, new Map());
       const quantities = items.get(ingredient.name);
-      quantities.set(ingredient.amount, (quantities.get(ingredient.amount) || 0) + 1);
+      const counts = quantities.get(ingredient.amount) || { total: 0, remaining: 0 };
+      counts.total++;
+      if (!selection.purchasedIngredients?.includes(ingredient.name)) counts.remaining++;
+      quantities.set(ingredient.amount, counts);
     }
   }
-  return [...items.entries()].sort(([a], [b]) => a.localeCompare(b, 'ru')).map(([name, quantities]) => ({ name, quantities: [...quantities.entries()].map(([amount, count]) => ({ amount, count })) }));
+  return [...items.entries()].sort(([a], [b]) => a.localeCompare(b, 'ru')).map(([name, amounts]) => {
+    const quantities = [], remaining = [];
+    for (const [amount, counts] of amounts) {
+      quantities.push({ amount, count: counts.total });
+      if (counts.remaining) remaining.push({ amount, count: counts.remaining });
+    }
+    return { name, quantities, remaining };
+  });
 }
 
 export function quantityLabel(item) {

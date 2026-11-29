@@ -1,8 +1,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { exerciseDemoView, exerciseIllustration, exercisePose, getDemoPhases, mountExerciseDemo } from '../static/exercise-demo.js';
 
-const ids = ['squat', 'reverse-lunge', 'glute-bridge', 'push-up', 'wall-push-up', 'plank', 'bird-dog', 'dead-bug', 'calf-raise', 'dumbbell-row', 'biceps-curl', 'hip-hinge'];
+import { EXERCISES } from '../static/exercises-data.js';
+
+const ids = EXERCISES.map(exercise => exercise.id);
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
 class Target {
@@ -28,7 +31,7 @@ function fixture(id = 'squat', reduced = false) {
   return { host, doc, media, range, stage, phase, note, play, frames, canceled, click, advance, environment };
 }
 
-test('all 12 local previews and stages are accessible and contain no external media or duplicate SVG IDs', () => {
+test('all catalogued local previews and stages are accessible and contain no external media or duplicate SVG IDs', () => {
   const svgIDs = [];
   for (const id of ids) {
     const html = exerciseDemoView(id), preview = exerciseIllustration(id);
@@ -39,7 +42,7 @@ test('all 12 local previews and stages are accessible and contain no external me
     assert.match(preview, /viewBox="0 0 400 280"/);
     assert.doesNotMatch(html + preview, /<video|<image|\ssrc=|<iframe|autoplay|data-action=|aria-live=/);
     svgIDs.push(...[...html.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]));
-    if (id !== 'plank') {
+    if (getDemoPhases(id).length > 1) {
       assert.match(html, /data-demo-action="play"[^>]*aria-pressed="false"/);
       assert.match(html, /data-demo-range/);
     }
@@ -221,4 +224,111 @@ test('hidden pages pause and stay paused when visible; stale identity or detache
   const detached = fixture(); mountExerciseDemo(detached.host, 'squat', detached.environment);
   detached.click('play'); detached.host.isConnected = false; detached.advance(100);
   assert.equal(detached.frames.size, 0); assert.equal(detached.host.count(), 0);
+});
+
+test('closing the phase inspector stops its animation and reopening retains the paused position', () => {
+  const f = fixture(), inspector = new Target();
+  inspector.open = true;
+  f.host.closest = () => inspector;
+  const dispose = mountExerciseDemo(f.host, 'squat', f.environment);
+  f.click('play'); f.advance(0); f.advance(80);
+  const position = f.range.value;
+  assert.ok(Number(position) > 0);
+  inspector.open = false; inspector.emit('toggle');
+  assert.equal(f.frames.size, 0);
+  inspector.open = true; inspector.emit('toggle');
+  assert.equal(f.frames.size, 0);
+  assert.equal(f.range.value, position);
+  assert.equal(f.play.attributes['aria-pressed'], 'false');
+  dispose();
+  assert.equal(inspector.count(), 0);
+});
+
+test('step-up clears the front edge and only starts lifting the second foot after the first is planted', () => {
+  const start = exercisePose('step-up', 0), landed = exercisePose('step-up', .5), end = exercisePose('step-up', 1);
+  assert.equal(start.toe[1], 238); assert.equal(start.toeFar[1], 238);
+  assert.equal(landed.heel[1], 213); assert.equal(landed.toe[1], 213);
+  assert.equal(end.heelFar[1], 213); assert.equal(end.toeFar[1], 213);
+  for (let index = 0; index <= 100; index++) {
+    const time = index / 100, p = exercisePose('step-up', time);
+    for (const side of ['', 'Far']) {
+      const [x, y] = p['toe' + side];
+      if (x >= 207) assert.ok(y <= 213.001, 'swinging toes must clear the step');
+      assert.ok(Math.abs(distance(p.hip, p['knee' + side]) - 49) < .01);
+    }
+    if (time < .5) assert.deepEqual(p.ankleFar, start.ankleFar);
+    else assert.deepEqual(p.ankle, landed.ankle);
+  }
+  assert.ok(end.hip[1] < landed.hip[1]);
+});
+
+test('chair movements remain grounded and seated knee extension rotates the shin about a fixed knee', () => {
+  const sit = exercisePose('sit-to-stand', 0), stand = exercisePose('sit-to-stand', 1);
+  assert.ok(sit.hip[1] > stand.hip[1]);
+  assert.deepEqual(sit.ankle, stand.ankle);
+  const initial = exercisePose('seated-knee-extension', 0);
+  for (const time of [0, .25, .5, .75, 1]) {
+    const p = exercisePose('seated-knee-extension', time);
+    for (const key of ['hip', 'knee', 'ankleFar']) assert.deepEqual(p[key], initial[key]);
+    assert.ok(Math.abs(distance(p.knee, p.ankle) - distance(initial.knee, initial.ankle)) < .01);
+  }
+  assert.ok(exercisePose('seated-knee-extension', 1).toe[1] < initial.toe[1]);
+});
+
+test('new floor and standing exercises keep the load on the illustrated points of support', () => {
+  const supports = {
+    'single-leg-bridge': ['shoulder', 'heel', 'toe'],
+    'knee-push-up': ['knee', 'kneeFar', 'wrist', 'wristFar'],
+    'mountain-climber': ['wrist', 'wristFar', 'toeFar'],
+    'standing-march': ['heelFar', 'toeFar'],
+    'goblet-squat': ['heel', 'toe', 'heelFar', 'toeFar'],
+    'cat-cow': ['wrist', 'wristFar', 'knee', 'kneeFar'],
+  };
+  for (const [id, keys] of Object.entries(supports)) {
+    const start = exercisePose(id, 0);
+    for (const time of [.25, .5, .75, 1]) {
+      const p = exercisePose(id, time);
+      for (const key of keys) assert.deepEqual(p[key], start[key], id + ': ' + key);
+    }
+  }
+  for (const time of [0, .5, 1]) {
+    const p = exercisePose('single-leg-bridge', time);
+    assert.ok(p.toeFar[1] < 175);
+    const shin = [p.ankleFar[0] - p.kneeFar[0], p.ankleFar[1] - p.kneeFar[1]];
+    const thigh = [p.kneeFar[0] - p.hip[0], p.kneeFar[1] - p.hip[1]];
+    assert.ok(Math.abs(shin[0] * thigh[1] - shin[1] * thigh[0]) < 120);
+  }
+  assert.deepEqual(exercisePose('wall-sit', 0), exercisePose('wall-sit', 1));
+  assert.equal(getDemoPhases('wall-sit').length, 1);
+  assert.ok(exercisePose('cat-cow', 1).spine[1] < exercisePose('cat-cow', 0).spine[1] - 16);
+});
+
+test('weighted arm demonstrations maintain their pivots and every checkpoint maps to rendered joints', () => {
+  for (const time of [0, .25, .5, .75, 1]) {
+    const press = exercisePose('shoulder-press', time);
+    assert.ok(Math.abs(distance(press.shoulder, press.elbow) - 35) < .01);
+    assert.ok(Math.abs(distance(press.elbow, press.wrist) - 35) < .01);
+    const arm = exercisePose('triceps-kickback', time), first = exercisePose('triceps-kickback', 0);
+    assert.deepEqual(arm.elbow, first.elbow);
+    assert.ok(Math.abs(distance(arm.elbow, arm.wrist) - distance(first.elbow, first.wrist)) < .01);
+  }
+  for (const exercise of EXERCISES) for (const checkpoint of exercise.checkpoints) {
+    const frame = exercisePose(exercise.id, checkpoint.progress);
+    for (const name of checkpoint.joints) assert.ok(frame[name], exercise.id + ': missing ' + name);
+  }
+});
+
+test('every coached position has distinct full and detail WebP illustrations in the embedded asset tree', async () => {
+  const directory = new URL('../static/exercise-media/', import.meta.url);
+  for (const { id, checkpoints } of EXERCISES) {
+    for (let index = 0; index < checkpoints.length; index++) {
+      const stem = id + '-focus-' + (index + 1);
+      const [overview, detail] = await Promise.all(['', '-detail'].map(suffix => readFile(new URL(stem + suffix + '.webp', directory))));
+      for (const image of [overview, detail]) {
+        assert.equal(image.toString('ascii', 0, 4), 'RIFF', stem);
+        assert.equal(image.toString('ascii', 8, 12), 'WEBP', stem);
+      }
+      assert.ok(!overview.equals(detail), stem + ': the close-up must use its own framing');
+    }
+  }
 });

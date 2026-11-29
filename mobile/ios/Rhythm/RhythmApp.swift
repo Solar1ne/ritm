@@ -2,19 +2,25 @@ import SwiftUI
 import RhythmCore
 
 @main @MainActor struct RhythmApp: App {
-    private let configuration: Result<APIClient, Error>
+    private let origin: WebOrigin?
+
     init() {
-        configuration = Result {
-            guard let raw = Bundle.main.object(forInfoDictionaryKey: "RhythmBaseURL") as? String,
-                  let url = URL(string: raw) else { throw URLError(.badURL) }
-            return try APIClient(baseURL: url)
-        }
+        let address = Bundle.main.object(forInfoDictionaryKey: "RhythmBaseURL") as? String ?? ""
+        #if DEBUG && targetEnvironment(simulator)
+        let simulatorAddress = ProcessInfo.processInfo.environment["RHYTHM_SIMULATOR_URL"] ?? address
+        origin = WebOrigin(simulatorAddress, allowSimulatorLoopback: true)
+        #else
+        origin = WebOrigin(address)
+        #endif
     }
+
     var body: some Scene {
         WindowGroup {
-            switch configuration {
-            case .success(let api): RootView(api: api)
-            case .failure: ContentUnavailableView("Ошибка конфигурации", systemImage: "exclamationmark.triangle", description: Text("Укажите корректный HTTPS сервер в RhythmBaseURL."))
+            if let origin {
+                RootView(origin: origin)
+            } else {
+                ContentUnavailableView("Сервер Ритма не настроен", systemImage: "network.slash",
+                                       description: Text("Укажите HTTPS-адрес вашего сервера в параметре сборки RHYTHM_BASE_URL."))
             }
         }
     }
