@@ -4,19 +4,35 @@ import XCTest
 @MainActor final class SharedDiaryTests: XCTestCase {
     private let app = XCUIApplication()
     private var diary: XCUIElement { app.webViews.firstMatch }
-    private var menu: XCUIElement {
-        diary.buttons.matching(NSPredicate(format: "label CONTAINS[c] %@ OR label == %@", "все разделы", "Ещё")).firstMatch
+    // WebKit exposes controls that open dialogs as Other on iOS 18.5.
+    private var webElements: XCUIElementQuery { diary.descendants(matching: .any) }
+    private func labeled(_ label: String) -> XCUIElement {
+        webElements.matching(NSPredicate(format: "label == %@", label)).firstMatch
+    }
+    private var menu: XCUIElement { labeled("Ещё, все разделы") }
+
+    private func failWithHierarchy(_ message: String, file: StaticString, line: UInt) {
+        let hierarchy = XCTAttachment(string: app.debugDescription)
+        hierarchy.name = "Дерево доступности — " + message
+        hierarchy.lifetime = .keepAlways
+        add(hierarchy)
+        XCTFail(message, file: file, line: line)
     }
 
     private func launchDiary() {
         continueAfterFailure = false
         app.launchEnvironment["RHYTHM_SIMULATOR_URL"] = "http://127.0.0.1:18085"
         app.launch()
-        XCTAssertTrue(menu.waitForExistence(timeout: 30), "После запуска должен открыться общий дневник")
+        if !menu.waitForExistence(timeout: 30) {
+            failWithHierarchy("После запуска отсутствует меню дневника", file: #filePath, line: #line)
+        }
     }
 
     private func tap(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
-        XCTAssertTrue(element.waitForExistence(timeout: 10), "Нет элемента \(element)", file: file, line: line)
+        guard element.waitForExistence(timeout: 10) else {
+            failWithHierarchy("Элемент для нажатия не найден", file: file, line: line)
+            return
+        }
         for _ in 0..<8 where !element.isHittable {
             // Gesture inside the scrollable content, clear of the fixed bottom tabs.
             let upwards = element.frame.midY >= diary.frame.midY
@@ -24,24 +40,30 @@ import XCTest
             let end = diary.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: upwards ? 0.32 : 0.64))
             start.press(forDuration: 0.05, thenDragTo: end)
         }
-        XCTAssertTrue(element.isHittable, "Элемент недоступен для нажатия", file: file, line: line)
+        guard element.isHittable else {
+            failWithHierarchy("Элемент недоступен для нажатия: " + element.label, file: file, line: line)
+            return
+        }
         element.tap()
     }
 
     private func openSection(tab: String, menuTitle: String) {
-        let shortcut = diary.links.matching(NSPredicate(format: "label == %@", tab)).firstMatch
+        let tabBar = webElements.matching(NSPredicate(format: "label BEGINSWITH %@", "Основная навигация")).firstMatch
+        let shortcut = tabBar.links.matching(NSPredicate(format: "label == %@", tab)).firstMatch
         if shortcut.exists && shortcut.isHittable {
             tap(shortcut)
         } else {
             tap(menu)
-            let link = diary.links.matching(NSPredicate(format: "label BEGINSWITH %@", menuTitle)).firstMatch
+            let sections = webElements.matching(NSPredicate(format: "label BEGINSWITH %@", "Все разделы Ритма")).firstMatch
+            let link = sections.links.matching(NSPredicate(format: "label BEGINSWITH %@", menuTitle)).firstMatch
             tap(link)
         }
     }
 
     private func hasText(_ value: String, file: StaticString = #filePath, line: UInt = #line) {
-        let element = diary.descendants(matching: .any).matching(NSPredicate(format: "label == %@", value)).firstMatch
-        XCTAssertTrue(element.waitForExistence(timeout: 10), "Ожидался текст «\(value)»", file: file, line: line)
+        if !labeled(value).waitForExistence(timeout: 10) {
+            failWithHierarchy("Ожидался текст «\(value)»", file: file, line: line)
+        }
     }
 
     func testAllDiarySectionsAreReachable() {
@@ -74,12 +96,19 @@ import XCTest
     func testOpensSharedDiaryAndExerciseTechnique() {
         launchDiary()
         openSection(tab: "Техника", menuTitle: "Упражнения")
-        let technique = diary.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Смотреть технику")).firstMatch
+        let exercisePrefix = "Смотреть технику: "
+        let technique = webElements.matching(NSPredicate(format: "label BEGINSWITH %@", exercisePrefix)).firstMatch
+        XCTAssertTrue(technique.waitForExistence(timeout: 10))
+        let exercise = technique.label.dropFirst(exercisePrefix.count)
         tap(technique)
         hasText("Как выполнять")
-        tap(diary.buttons["Ключевые кадры"])
-        let frame = diary.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Кадр 2")).firstMatch
+        tap(labeled("Ключевые кадры"))
+        let framePrefix = "Кадр 2. "
+        let frame = webElements.matching(NSPredicate(format: "label BEGINSWITH %@", framePrefix)).firstMatch
+        XCTAssertTrue(frame.waitForExistence(timeout: 10))
+        let checkpoint = frame.label.dropFirst(framePrefix.count)
         tap(frame)
+        hasText("\(exercise). \(checkpoint).")
         let screenshot = XCTAttachment(screenshot: app.screenshot())
         screenshot.name = "Ключевой кадр упражнения на iPhone"
         screenshot.lifetime = .keepAlways
@@ -103,7 +132,7 @@ import XCTest
         if keyboardDone.exists && keyboardDone.isHittable {
             tap(keyboardDone)
         } else {
-            tap(diary.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Ваш опыт")).firstMatch)
+            tap(labeled("Ваш опыт"))
         }
         let saveButtons = diary.buttons.matching(NSPredicate(format: "label IN %@", ["Создать мой план", "Сохранить настройки"]))
         // WebKit can expose the page's identically named button before the shared dialog.
