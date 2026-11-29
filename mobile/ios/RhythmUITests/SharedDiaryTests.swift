@@ -86,7 +86,7 @@ import XCTest
         add(screenshot)
     }
 
-    func testProfileAndCheckInSurviveRelaunch() {
+    func testProfileAndCheckInSurviveRelaunch() throws {
         launchDiary()
         openSection(tab: "План", menuTitle: "План недели")
         let settings = diary.buttons.matching(NSPredicate(format: "label IN %@", ["Настроить", "Создать мой план"])).firstMatch
@@ -105,8 +105,10 @@ import XCTest
         } else {
             tap(diary.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Ваш опыт")).firstMatch)
         }
-        let save = diary.buttons.matching(NSPredicate(format: "label IN %@", ["Создать мой план", "Сохранить настройки"])).firstMatch
-        tap(save)
+        let saveButtons = diary.buttons.matching(NSPredicate(format: "label IN %@", ["Создать мой план", "Сохранить настройки"]))
+        // WebKit can expose the page's identically named button before the shared dialog.
+        let formSubmit = try XCTUnwrap(saveButtons.allElementsBoundByIndex.last)
+        tap(formSubmit)
         let dismissed = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: name)
         XCTAssertEqual(XCTWaiter.wait(for: [dismissed], timeout: 10), .completed)
         openSection(tab: "Сегодня", menuTitle: "Сегодня")
@@ -116,7 +118,10 @@ import XCTest
         tap(diary.buttons["Добавить отметку"].firstMatch)
         tap(diary.buttons["8 ч"])
         tap(diary.buttons["4 · Хорошо"])
-        tap(diary.buttons["Сохранить отметку"])
+        let saveCheckIn = diary.buttons["Сохранить отметку"]
+        tap(saveCheckIn)
+        let saved = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: saveCheckIn)
+        XCTAssertEqual(XCTWaiter.wait(for: [saved], timeout: 10), .completed)
         hasText("Моё самочувствие")
 
         app.terminate()
