@@ -145,8 +145,8 @@ import XCTest
 
         openSection(tab: "Дневник", menuTitle: "Мой дневник")
         tap(diary.buttons["Добавить отметку"].firstMatch)
-        tap(diary.buttons["8 ч"])
-        tap(diary.buttons["4 · Хорошо"])
+        tap(labeled("8 ч"))
+        tap(labeled("4 · Хорошо"))
         let saveCheckIn = diary.buttons["Сохранить отметку"]
         tap(saveCheckIn)
         let saved = XCTNSPredicateExpectation(predicate: NSPredicate(format: "exists == false"), object: saveCheckIn)
@@ -158,8 +158,19 @@ import XCTest
         hasText("Привет, " + uniqueName)
         openSection(tab: "Дневник", menuTitle: "Мой дневник")
         hasText("Моё самочувствие")
-        hasText("8 ч")
-        hasText("4/10")
+        // WebKit may read the adjacent sleep and fatigue chips as one label.
+        let combined = webElements.matching(NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "8 ч", "4/10")).firstMatch
+        if !combined.exists {
+            hasText("8 ч")
+            hasText("4/10")
+        }
+        tap(diary.buttons["Изменить"].firstMatch)
+        for label in ["8 ч", "4 · Хорошо"] {
+            let preset = labeled(label)
+            XCTAssertTrue(preset.waitForExistence(timeout: 10))
+            let value = preset.value.map { String(describing: $0) }
+            XCTAssertTrue(preset.isSelected || value == "1", "После открытия записи должна сохраниться отметка «\(label)»")
+        }
     }
 
     func testAssistantAnswersWithoutAIProvider() {
