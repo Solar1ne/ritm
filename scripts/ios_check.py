@@ -13,8 +13,24 @@ import uuid
 from qa import ROOT, Runner, available_port, wait_ready
 
 
-def iphone_destination(devices):
+def simulator_sdk_versions(listing):
+    versions = {tuple(map(int, value.split('.'))) for value in
+                re.findall(r'-sdk\s+iphonesimulator(\d+(?:\.\d+)*)\b', listing)}
+    if not versions:
+        raise ValueError('Active Xcode lists no iOS Simulator SDK')
+    return versions
+
+
+def available_destinations(listing):
+    # Only scheme-eligible simulator IDs. Xcode can also list rejected devices below this table.
+    available = listing.partition('Ineligible destinations')[0]
+    return {match.upper() for match in
+            re.findall(r'\{\s*platform:\s*iOS Simulator,[^}\n]*?\bid:\s*([\dA-Fa-f-]{36})\b', available)}
+
+
+def iphone_destination(devices, sdk_versions, destinations):
     choices = []
+    latest_sdk = max(sdk_versions)
     for runtime, group in devices.items():
         match = re.fullmatch(r'com\.apple\.CoreSimulator\.SimRuntime\.iOS-(\d+(?:-\d+)*)', runtime)
         if not match:
@@ -23,11 +39,13 @@ def iphone_destination(devices):
         if version < (17,):
             continue
         for device in group:
-            if device['isAvailable'] and device['deviceTypeIdentifier'].startswith('com.apple.CoreSimulator.SimDeviceType.iPhone-'):
-                choices.append((version, device['deviceTypeIdentifier'], runtime))
+            if (device['isAvailable'] and device['udid'].upper() in destinations and
+                    device['deviceTypeIdentifier'].startswith('com.apple.CoreSimulator.SimDeviceType.iPhone-')):
+                choices.append((version in sdk_versions, version <= latest_sdk, version,
+                                device['deviceTypeIdentifier'], runtime))
     if not choices:
-        raise ValueError('Install an iOS 17 or newer iPhone Simulator in Xcode')
-    _, device_type, runtime = max(choices)
+        raise ValueError('Active Xcode lists no eligible iPhone Simulator running iOS 17 or newer for Rhythm')
+    *_, device_type, runtime = max(choices)
     return device_type, runtime
 
 
@@ -36,7 +54,8 @@ def temporary_iphone(device_type, runtime):
     # Create a fresh device. Existing simulators can contain a developer's real session.
     raw = subprocess.check_output(['xcrun', 'simctl', 'create', 'Rhythm UI ' + uuid.uuid4().hex[:8],
                                    device_type, runtime], text=True)
-    udid = str(uuid.UUID(raw.strip()))
+    # xcodebuild compares destination IDs case-sensitively. Apple prints canonical uppercase IDs.
+    udid = str(uuid.UUID(raw.strip())).upper()
     try:
         yield udid
     finally:
@@ -81,7 +100,12 @@ def main():
         devices = subprocess.check_output(['xcrun', 'simctl', 'list', 'devices', 'available', '--json'], text=True)
     except (FileNotFoundError, subprocess.CalledProcessError) as exc:
         raise SystemExit('Install Xcode and select it with xcode-select so that xcrun can run simctl') from exc
-    device_type, runtime = iphone_destination(json.loads(devices)['devices'])
+    project = ['xcodebuild', '-project', str(ROOT / 'mobile/ios/Rhythm.xcodeproj'), '-scheme', 'Rhythm']
+    sdks = subprocess.check_output(['xcodebuild', '-showsdks'], text=True)
+    destinations = subprocess.check_output([*project, '-showdestinations'], text=True)
+    device_type, runtime = iphone_destination(json.loads(devices)['devices'], simulator_sdk_versions(sdks),
+                                              available_destinations(destinations))
+    print(f'iOS destination: {runtime} / {device_type}', flush=True)
     port = 18085
     available_port(port)
     evidence = args.evidence_dir.resolve()
@@ -99,8 +123,7 @@ def main():
         result_bundle = evidence / 'Rhythm.xcresult'
         with temporary_iphone(device_type, runtime) as udid:
             runner.run('xcodebuild', [
-                'xcodebuild', '-project', str(ROOT / 'mobile/ios/Rhythm.xcodeproj'), '-scheme', 'Rhythm',
-                '-configuration', 'Debug', '-destination', f'platform=iOS Simulator,id={udid}',
+                *project, '-configuration', 'Debug', '-destination', f'platform=iOS Simulator,id={udid}',
                 '-derivedDataPath', str(fixture / 'DerivedData'), '-resultBundlePath', str(result_bundle),
                 '-parallel-testing-enabled', 'NO', '-only-testing:RhythmUITests', 'test',
             ], timeout=1500)

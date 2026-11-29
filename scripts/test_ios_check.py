@@ -3,32 +3,52 @@ import re
 import unittest
 from unittest.mock import call, patch
 
-from ios_check import EXPECTED_CASES, ROOT, assert_completed, iphone_destination, temporary_iphone
+from ios_check import (EXPECTED_CASES, ROOT, assert_completed, available_destinations, iphone_destination,
+                       simulator_sdk_versions, temporary_iphone)
 
 
-def device(model, available=True):
-    return {'deviceTypeIdentifier': 'com.apple.CoreSimulator.SimDeviceType.' + model, 'isAvailable': available}
+CURRENT_ID = 'E60E0F56-3267-4D04-A12E-6645AD9F21FC'
+NEWER_ID = '092B2A05-7125-4888-B862-10BC43F105B9'
+REJECTED_ID = '899104D2-8090-4D2F-A437-AB864F9B322B'
+
+
+def device(model, udid, available=True):
+    return {'deviceTypeIdentifier': 'com.apple.CoreSimulator.SimDeviceType.' + model,
+            'udid': udid, 'isAvailable': available}
 
 
 class IPhoneDestinationTests(unittest.TestCase):
-    def test_selects_supported_runtime_and_iphone_type_for_new_device(self):
+    def test_active_sdk_and_scheme_destinations_outrank_newest_simctl_runtime(self):
+        # Reproduce the hosted image with Xcode 16.4, SDK 18.5 and multiple newer runtimes.
         devices = {
-            'com.apple.CoreSimulator.SimRuntime.iOS-18-9': [device('iPhone-16')],
-            'com.apple.CoreSimulator.SimRuntime.iOS-18-10': [device('iPhone-17')],
-            'com.apple.CoreSimulator.SimRuntime.iOS-26': [device('iPad-Pro'), device('iPhone-17', available=False)],
+            'com.apple.CoreSimulator.SimRuntime.iOS-18-5': [device('iPhone-16', CURRENT_ID.lower())],
+            'com.apple.CoreSimulator.SimRuntime.iOS-26-2': [device('iPhone-17', NEWER_ID)],
         }
-        self.assertEqual(iphone_destination(devices), ('com.apple.CoreSimulator.SimDeviceType.iPhone-17',
-                                                       'com.apple.CoreSimulator.SimRuntime.iOS-18-10'))
+        sdks = simulator_sdk_versions('iOS 18.5 -sdk iphoneos18.5\niOS Simulator 18.5 -sdk iphonesimulator18.5')
+        listing = f"""Available destinations for the "Rhythm" scheme:
+           {{ platform:iOS Simulator, arch:arm64, id:{CURRENT_ID}, OS:18.5, name:iPhone 16 }}
+           {{ platform:iOS Simulator, arch:x86_64, id:{CURRENT_ID}, OS:18.5, name:iPhone 16 }}
+           {{ platform:iOS Simulator, id:{NEWER_ID}, OS:26.2, name:Rhythm UI }}
+           Ineligible destinations for the "Rhythm" scheme:
+           {{ platform:iOS Simulator, id:{REJECTED_ID}, OS:26.2, name:iPhone 16 }}"""
+        eligible = available_destinations(listing)
+        self.assertEqual(eligible, {CURRENT_ID, NEWER_ID})
+        self.assertEqual(iphone_destination(devices, sdks, eligible),
+                         ('com.apple.CoreSimulator.SimDeviceType.iPhone-16', 'com.apple.CoreSimulator.SimRuntime.iOS-18-5'))
+        self.assertEqual(iphone_destination(devices, sdks, {NEWER_ID})[1], 'com.apple.CoreSimulator.SimRuntime.iOS-26-2')
 
-    def test_no_compatible_iphone(self):
+    def test_no_compatible_iphone_or_sdk(self):
         with self.assertRaisesRegex(ValueError, 'iOS 17'):
-            iphone_destination({'com.apple.CoreSimulator.SimRuntime.iOS-16-4': [device('iPhone-14')]})
+            iphone_destination({'com.apple.CoreSimulator.SimRuntime.iOS-16-4': [device('iPhone-14', CURRENT_ID)]},
+                               {(18, 5)}, {CURRENT_ID})
+        with self.assertRaisesRegex(ValueError, 'no iOS Simulator SDK'):
+            simulator_sdk_versions('iOS 18.5 -sdk iphoneos18.5')
 
     @patch('ios_check.subprocess.run')
     @patch('ios_check.subprocess.check_output')
     def test_only_disposes_created_device_also_after_failed_run(self, create, run):
-        owned = '304a91d7-1e6d-4df9-9a35-6ac9acb1ae35'
-        create.return_value = owned.upper() + '\n'
+        owned = NEWER_ID
+        create.return_value = owned + '\n'
         with self.assertRaisesRegex(RuntimeError, 'test failure'):
             with temporary_iphone('model', 'runtime') as result:
                 self.assertEqual(result, owned)
