@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
+import { addDays } from '../frontend/static/format.js';
 import { confirmImport } from './import-check-helpers.mjs';
 
 async function openSection(page, route) {
@@ -27,15 +28,16 @@ export async function checkFirstWorkout({page, ctx, base, output, width, method}
   await form.waitFor();
   assert.equal(await page.locator('#dialog-title').evaluate(el => el === document.activeElement), true);
   assert.equal(await form.evaluate(el => el.closest('dialog').scrollWidth <= el.closest('dialog').clientWidth + 1), true);
-  assert.equal((await state()).workouts.length, 0);
+  const { today, workouts } = await state();
+  assert.equal(workouts.length, 0);
   await page.locator('#dialog').screenshot({path:resolve(output,'first-workout-' + method + '-' + width + '.png')});
   if (manual) {
+    await form.locator('[name=date]').fill(addDays(today, -1));
     await form.locator('[name=minutes]').fill('20');
     await form.locator('[name=startTime]').fill('08:00');
     await form.locator('[type=submit]').click();
     await page.locator('#dialog').waitFor({state:'hidden'});
   } else {
-    const {today} = await state();
     await form.locator('input[type=file]').setInputFiles({name:'first-workout.csv', mimeType:'text/csv',
       buffer:Buffer.from('id,date,kind,minutes,distance\nfirst-walk,' + today + ',walking,20,1000\n')});
     await form.locator('button[value=preview]').click();
