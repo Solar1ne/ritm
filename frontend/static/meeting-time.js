@@ -7,6 +7,18 @@ export function localMinute(date) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
+export function meetingDateLabel(startsAt, now = Date.now()) {
+  const start = new Date(startsAt);
+  const today = new Date(now);
+  const tomorrow = new Date(now);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  const date = start.toDateString();
+  const clock = start.toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' });
+  if (date === today.toDateString()) return 'Сегодня, ' + clock;
+  if (date === tomorrow.toDateString()) return 'Завтра, ' + clock;
+  return start.toLocaleString('ru', { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+}
+
 export function meetingTimeRange(now = Date.now()) {
   // Native pickers compare wall-clock strings, which repeat when clocks go back.
   // Limit their dates and validate the exact instant on submission.

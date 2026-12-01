@@ -221,6 +221,29 @@ async function verify(browser, engine, {width, height}) {
     assert.equal(requests.length, 2);
     assert.deepEqual(errors, []);
     pass('Going back and re-entering creates one clean map, including the Mini App section menu');
+
+    if (width === 390) {
+      // Start a fresh document so the in-memory atlas cannot satisfy the request.
+      await page.goto('about:blank');
+      let releaseAtlas;
+      const gate = new Promise(resolve => { releaseAtlas = resolve; });
+      await page.route('**/map-assets/world-110m.geojson', async route => { await gate; await route.continue(); }, {times:1});
+      const atlas = page.waitForRequest('**/map-assets/world-110m.geojson');
+      const heading = finder.locator('[data-meetings-heading]:focus');
+      const heightOfMap = () => finder.locator('.gym-canvas').evaluate(node => node.getBoundingClientRect().height);
+      let reservedHeight;
+      try {
+        await page.goto(origin + '/mini#gyms?view=meetings', {waitUntil:'domcontentloaded'});
+        await atlas;
+        await heading.waitFor();
+        assert.equal(await map.count(), 0);
+        reservedHeight = await heightOfMap();
+      } finally { releaseAtlas(); }
+      await map.locator('.gym-map-country').first().waitFor({state:'attached'});
+      assert.equal(await heightOfMap(), reservedHeight);
+      assert.ok(await heading.isVisible());
+      pass('Meetings receive focus before the atlas arrives and loading the map preserves its reserved height');
+    }
   } finally {
     try {
       const state = await record();

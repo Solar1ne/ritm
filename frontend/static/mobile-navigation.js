@@ -3,6 +3,13 @@
 const preferenceKey = 'rhythm-mobile-tabs-v1';
 export const defaultShortcuts = Object.freeze(['week', 'journal', 'insights']);
 
+// initData must be the same value authenticated by /api/auth/telegram.
+export function telegramStartDestination(initData, fragment, routes) {
+  const section = fragment.slice(1).split('?', 1)[0];
+  if (Object.hasOwn(routes, section)) return null;
+  return new URLSearchParams(initData).get('start_param') === 'meetings' ? { route: 'gyms?view=meetings', checkin: false } : null;
+}
+
 export function validShortcuts(keys, routes) {
   return Array.isArray(keys) && keys.length === defaultShortcuts.length &&
     new Set(keys).size === keys.length &&

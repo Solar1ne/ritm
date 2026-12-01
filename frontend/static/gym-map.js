@@ -4,7 +4,7 @@ const worldBounds = [[-59, -178], [79, 178]];
 const streetZoom = 7;
 const pinStyles = {
   gym: { icon: 'strength', single: '', group: 'залов', anchor: [21, 21], priority: 0 },
-  friend: { icon: 'user', single: 'Друг на карте: ', group: 'друзей', anchor: [5, 37], priority: 500 },
+  friend: { icon: 'user', single: 'Друг на карте: ', group: 'друзей', anchor: [5, 37], placeAnchor: [39, 39], priority: 500 },
   meeting: { icon: 'calendar', single: 'Место встречи: ', group: 'встреч', anchor: [30, 12], priority: 300 },
 };
 const oceans = [
@@ -30,21 +30,37 @@ function worldData() {
   return worldRequest;
 }
 
-// A marker group only merges nearby markers at overview scales. Zooming into a
-// city always makes individual venues available, including ones on one block.
-function markerGroups(map, gyms) {
-  const groups = [];
+export function markerGroups(map, gyms) {
+  const places = new Map(), pins = [];
   for (const gym of gyms) {
-    const point = map.project([gym.lat, gym.lon]);
     const kind = gym.kind === 'friend' || gym.kind === 'meeting' ? gym.kind : 'gym';
-    const neighbor = map.getZoom() < 11 && groups.find(group => group.kind === kind && group.point.distanceTo(point) < 33);
+    const placeId = kind === 'friend' ? gym.placeId : undefined;
+    const samePlace = places.get(placeId);
+    if (samePlace) {
+      samePlace.gyms.push(gym);
+      samePlace.placeId = placeId;
+    } else {
+      const group = { kind, gyms: [gym] };
+      pins.push(group);
+      if (placeId) places.set(placeId, group);
+    }
+  }
+  if (map.getZoom() >= 11) return pins;
+
+  // Keep the roster of a shared public venue accessible even on the world map.
+  const groups = [];
+  for (const pin of pins) {
+    if (pin.placeId) { groups.push(pin); continue; }
+    const [gym] = pin.gyms;
+    const point = map.project([gym.lat, gym.lon]);
+    const neighbor = groups.find(group => group.kind === pin.kind && !group.placeId && group.point.distanceTo(point) < 33);
     if (neighbor) neighbor.gyms.push(gym);
-    else groups.push({ point, kind, gyms: [gym] });
+    else groups.push({ ...pin, point });
   }
   return groups;
 }
 
-export async function createGymMap(element, { onSelect, onMove } = {}) {
+export async function createGymMap(element, { onSelect, onMove, onFriendGroup } = {}) {
   const [L, world] = await Promise.all([import('./map-assets/leaflet-1.9.4/leaflet.esm.js'), worldData()]);
   if (!element.isConnected) throw new DOMException('Карта уже закрыта.', 'AbortError');
   element.classList.add('gym-map');
@@ -122,7 +138,7 @@ export async function createGymMap(element, { onSelect, onMove } = {}) {
   });
 
   const markers = L.layerGroup().addTo(map);
-  let gyms = [], cities = [], selected, publicView, destroyed = false;
+  let gyms = [], cities = [], selected, openFriendPlace, publicView, destroyed = false;
   function drawPrivateGrid() {
     graticule.clearLayers();
     if (!publicView || map.getZoom() < 7) return;
@@ -182,49 +198,69 @@ export async function createGymMap(element, { onSelect, onMove } = {}) {
       L.marker(at, { pane: 'atlasLabels', icon, interactive: false, keyboard: false }).addTo(labels);
     }
   }
-  function paintSelection() {
+  function paintMarkerState() {
+    const selectedGym = selected == null ? undefined : gyms.find(gym => String(gym.id) === String(selected));
     markers.eachLayer(marker => {
       const pin = marker.getElement();
-      if (pin?.dataset.gymId) {
-        const active = pin.dataset.gymId === String(selected);
-        pin.classList.toggle('is-selected', active);
-        pin.setAttribute('aria-pressed', String(active));
-        marker.setZIndexOffset(active ? 1000 : pinStyles[pin.dataset.pinKind].priority);
-        if (active && !marker.getTooltip()) {
-          const label = document.createElement('span');
-          label.textContent = pin.dataset.name;
-          marker.bindTooltip(label, { permanent: true, direction: 'auto', offset: [16, 0] });
-        } else if (!active && marker.getTooltip()) marker.unbindTooltip();
-      }
+      const placeId = pin?.dataset.friendPlaceId;
+      if (!placeId && !pin?.dataset.gymId) return;
+      const active = Boolean(selectedGym && (placeId
+        ? selectedGym.kind === 'friend' && selectedGym.placeId === placeId
+        : pin.dataset.gymId === String(selectedGym.id)));
+      pin.classList.toggle('is-selected', active);
+      if (placeId) {
+        pin.setAttribute('aria-expanded', String(openFriendPlace === placeId));
+        pin.setAttribute('aria-current', active ? 'location' : 'false');
+      } else pin.setAttribute('aria-pressed', String(active));
+      marker.setZIndexOffset(active ? 1000 : pinStyles[pin.dataset.pinKind].priority);
+      const tooltip = marker.getTooltip();
+      if (active && tooltip?.getContent().textContent !== selectedGym.name) {
+        const label = document.createElement('span');
+        label.textContent = selectedGym.name;
+        marker.bindTooltip(label, { permanent: true, direction: 'auto', offset: [16, 0] });
+      } else if (!active && tooltip) marker.unbindTooltip();
     });
   }
   function drawGyms() {
     const focused = document.activeElement;
     const focusedPin = element.contains(focused) ? focused.closest('.gym-map-pin') : null;
+    const focusedId = focusedPin?.dataset.gymId, focusedPlace = focusedPin?.dataset.friendPlaceId;
     let nextFocus;
     markers.clearLayers();
     for (const group of markerGroups(map, gyms)) {
       const venues = group.gyms;
       const gym = venues[0];
       const clustered = venues.length > 1;
-      const bounds = clustered && L.latLngBounds(venues.map(item => [item.lat, item.lon]));
-      const position = clustered ? bounds.getCenter() : [gym.lat, gym.lon];
+      const bounds = clustered && !group.placeId && L.latLngBounds(venues.map(item => [item.lat, item.lon]));
+      const position = bounds ? bounds.getCenter() : [gym.lat, gym.lon];
       const style = pinStyles[group.kind];
-      const label = clustered ? `Приблизить группу ${style.group} (${venues.length})` : style.single + gym.name;
+      const symbol = !clustered || group.placeId ? icon(style.icon) : '';
+      let label = style.single + gym.name;
+      if (group.placeId) label = `Друзья в зале: ${gym.placeName} (${venues.length})`;
+      else if (clustered) label = `Приблизить группу ${style.group} (${venues.length})`;
       const marker = L.marker(position, {
         title: label, alt: label, zIndexOffset: style.priority,
-        icon: L.divIcon({ className: 'gym-map-pin is-' + group.kind, iconSize: [42, 42], iconAnchor: style.anchor,
-          html: `<span aria-hidden="true">${clustered ? venues.length : icon(style.icon)}</span>` }),
+        icon: L.divIcon({ className: 'gym-map-pin is-' + group.kind, iconSize: [42, 42], iconAnchor: group.placeId ? style.placeAnchor : style.anchor,
+          html: `<span aria-hidden="true">${symbol}${clustered ? venues.length : ''}</span>` }),
       }).addTo(markers);
       const pin = marker.getElement();
       pin.dataset.pinKind = group.kind;
-      pin.dataset.name = gym.name;
+      pin.dataset.name = group.placeId ? gym.placeName : gym.name;
       pin.setAttribute('aria-label', label);
       if (clustered) pin.classList.add('is-group');
       else pin.dataset.gymId = String(gym.id);
-      if (!clustered && focusedPin?.dataset.gymId === pin.dataset.gymId && map.getBounds().contains(position)) nextFocus = pin;
+      if (group.placeId) {
+        pin.classList.add('is-friend-place');
+        pin.dataset.friendPlaceId = group.placeId;
+        pin.setAttribute('aria-controls', 'gym-friends-at-place');
+      }
+      const samePin = focusedId && venues.some(item => String(item.id) === focusedId);
+      const samePlace = focusedPlace && group.kind === 'friend' && gym.placeId === focusedPlace;
+      if (!bounds && (samePin || samePlace) && map.getBounds().contains(position)) nextFocus = pin;
       const activate = () => {
-        if (clustered) {
+        if (!pin.isConnected) return;
+        if (group.placeId) onFriendGroup?.(group.placeId);
+        else if (bounds) {
           const zoom = Math.min(13, Math.max(map.getZoom() + 1, map.getBoundsZoom(bounds, false, [64, 64])));
           map.setView(position, zoom, { animate: false });
           element.focus({ preventScroll: true });
@@ -238,7 +274,7 @@ export async function createGymMap(element, { onSelect, onMove } = {}) {
         activate();
       });
     }
-    paintSelection();
+    paintMarkerState();
     drawLabels();
     if (focusedPin && !focusedPin.isConnected) {
       (nextFocus || element).focus({ preventScroll: true });
@@ -275,7 +311,8 @@ export async function createGymMap(element, { onSelect, onMove } = {}) {
         Math.abs(gym.lat) <= 90 && Math.abs(gym.lon) <= 180);
       drawGyms();
     },
-    select(id) { selected = id; paintSelection(); },
+    select(id) { selected = id; paintMarkerState(); },
+    setOpenFriendGroup(placeId) { openFriendPlace = placeId; paintMarkerState(); },
     flyTo(lat, lon, zoom) { map.setView([lat, lon], zoom, { animate: false }); },
     setPrivateView(enabled) {
       if (enabled === Boolean(publicView)) return;

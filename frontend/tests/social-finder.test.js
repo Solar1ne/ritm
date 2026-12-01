@@ -1,11 +1,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { inviteActions, meetingMarkers, meetingProximity, socialMarkers } from '../static/social-map.js';
-import { cityMatches, shownGyms } from '../static/gym-finder.js';
+import { cityMatches, isMeetingsHash, shownGyms } from '../static/gym-finder.js';
 
 const now = Date.parse('2026-12-01T12:00:00Z');
 const at = offset => new Date(now + offset).toISOString();
 const venue = { id: 'node/17', name: 'Зал у парка', lat: 55.75, lon: 37.61 };
+
+test('only the meetings view of the gym route opts into the social map', () => {
+  for (const hash of ['#gyms?view=meetings', '#gyms?tgWebAppVersion=8.0&view=meetings']) {
+    assert.equal(isMeetingsHash(hash), true, hash);
+  }
+  for (const hash of ['', '#gyms', '#gyms?', '#gyms?view=friends', '#overview?view=meetings',
+    '#gyms?next=view%3Dmeetings', '#gyms?view=meetings?extra']) {
+    assert.equal(isMeetingsHash(hash), false, hash);
+  }
+});
 
 test('meetings distinguish an explicit gym check-in from an approximate or expired location', t => {
   t.mock.method(Date, 'now', () => now);
@@ -21,15 +31,18 @@ test('meetings distinguish an explicit gym check-in from an approximate or expir
 
 test('only friends with unexpired consent have a pin, with no tracking or account fields', t => {
   t.mock.method(Date, 'now', () => now);
-  const position = { lat: 55.751, lon: 37.612, shareId: 'private-share', expiresAt: at(1) };
+  const position = { kind: 'live', lat: venue.lat, lon: venue.lon, shareId: 'private-share', expiresAt: at(1) };
+  const checkin = { ...position, kind: 'gym', place: { ...venue, address: 'internal address' } };
   const friends = [
-    { id: 'f-active', name: 'Лена', presence: position },
-    { id: 'f-at-deadline', presence: { ...position, expiresAt: at(0) } },
-    { id: 'f-expired', presence: { ...position, expiresAt: at(-1) } },
+    { id: 'f-live', name: 'Лена', presence: { ...position, place: venue } },
+    { id: 'f-gym', name: 'Денис', presence: checkin },
+    { id: 'f-at-deadline', presence: { ...checkin, expiresAt: at(0) } },
+    { id: 'f-expired', presence: { ...checkin, expiresAt: at(-1) } },
     { id: 'f-without-consent' },
   ];
-  assert.deepEqual(socialMarkers({ friends, presence: position }), [
-    { id: 'friend:f-active', kind: 'friend', name: 'Лена', lat: position.lat, lon: position.lon },
+  assert.deepEqual(socialMarkers({ friends, presence: checkin }), [
+    { id: 'friend:f-live', kind: 'friend', name: 'Лена', lat: position.lat, lon: position.lon },
+    { id: 'friend:f-gym', kind: 'friend', name: 'Денис', lat: position.lat, lon: position.lon, placeId: venue.id, placeName: venue.name },
   ]);
   assert.deepEqual(socialMarkers(null), []);
 });

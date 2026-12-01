@@ -1,15 +1,29 @@
 import assert from 'node:assert/strict';
 import { createHmac } from 'node:crypto';
 
-export function signedLaunchData(token, userID) {
+export function signedLaunchData(token, userID, startParam) {
   const fields = new URLSearchParams({
     auth_date: String(Math.floor(Date.now() / 1000)),
     user: JSON.stringify({id:userID, first_name:'QA'}),
   });
+  if (startParam !== undefined) fields.set('start_param', startParam);
+  fields.sort();
   const secret = createHmac('sha256', 'WebAppData').update(token).digest();
   const check = [...fields].map(([key, value]) => key + '=' + value).join('\n');
   fields.set('hash', createHmac('sha256', secret).update(check).digest('hex'));
   return fields.toString();
+}
+
+export async function checkMeetingsLaunch(page, pressBack) {
+  const agenda = page.locator('[data-invitations]');
+  await agenda.locator('[data-meetings-heading]:focus').waitFor();
+  await agenda.getByText(/^Пока нет встреч\./).waitFor();
+  assert.equal(new URL(page.url()).hash, '#gyms?view=meetings');
+  assert.equal(await page.evaluate(() => window.Telegram.WebApp.BackButton.isVisible), true);
+  await pressBack();
+  await page.locator('#main[data-section=overview]').waitFor();
+  assert.equal(new URL(page.url()).hash, '#overview');
+  assert.equal(await page.evaluate(() => window.Telegram.WebApp.BackButton.isVisible), false);
 }
 
 export async function checkSDKRecovery(browser, base, host, signedData) {

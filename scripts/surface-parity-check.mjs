@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
@@ -8,6 +8,7 @@ import { routes } from '../frontend/static/views.js';
 
 const viewport = { width:390, height:844 };
 const digest = text => createHash('sha256').update(text).digest('hex');
+const todayMeetings = page => page.locator('#main[data-section=overview]').getByRole('link', {name:'Мои встречи', exact:true});
 
 async function exportDiary(mini) {
   await mini.getByRole('button', {name:'Настройки и данные'}).click();
@@ -76,15 +77,27 @@ async function prepareDiaries(web, mini, source, base) {
   const backup = await exportDiary(source);
   await web.goto(base);
   await Promise.all([restoreDiary(web, backup), restoreDiary(mini, backup)]);
-  const [a, b, original] = await Promise.all([web, mini, source].map(page => diaryState(page, base)));
-  assert.deepEqual([a.identity, b.identity, original.identity], ['guest', 'telegram', 'telegram']);
-  assert.equal(new Set([a.sessionBinding, b.sessionBinding, original.sessionBinding]).size, 3);
-  for (const field of ['profile', 'entries', 'workouts', 'habits', 'mealSelections', 'favoriteRecipeIds', 'reminder']) {
-    for (const copy of [a, b]) assert.deepEqual(copy[field], original[field], 'Portable diary field ' + field);
-  }
+  const [guest, telegram, original] = await Promise.all([web, mini, source].map(page => diaryState(page, base)));
+  assert.deepEqual([guest.identity, telegram.identity, original.identity], ['guest', 'telegram', 'telegram']);
   const health = await web.context().request.get(base + '/api/health');
   assert.equal(health.status(), 200);
-  return checkImportReceipts(base, source, original, [[web, a], [mini, b]], (await health.json()).storage);
+  const receipts = await checkImportReceipts(base, source, original, [[web, guest], [mini, telegram]], (await health.json()).storage);
+
+  await web.locator('#main[data-section=overview] .today-focus').waitFor();
+  assert.equal(await todayMeetings(web).count(), 0, 'Guests should not see the meetings shortcut on Today');
+  const registration = await web.context().request.post(base + '/api/auth/register', {
+    headers:{Origin:new URL(base).origin, 'X-Rhythm-Session':guest.sessionBinding},
+    data:{login:'qa-parity-' + randomBytes(7).toString('hex'), password:randomBytes(24).toString('hex'),
+      keepGuestData:true, revision:guest.revision},
+  });
+  assert.equal(registration.status(), 200);
+  const account = await diaryState(web, base);
+  assert.equal(account.identity, 'account');
+  assert.equal(new Set([guest, account, telegram, original].map(state => state.sessionBinding)).size, 4);
+  for (const field of ['profile', 'entries', 'workouts', 'habits', 'mealSelections', 'favoriteRecipeIds', 'reminder']) {
+    for (const copy of [guest, account, telegram]) assert.deepEqual(copy[field], original[field], 'Portable diary field ' + field);
+  }
+  return receipts;
 }
 
 async function snapshot(page, route) {
@@ -105,7 +118,7 @@ async function snapshot(page, route) {
   });
   return page.locator('#main').evaluate(main => {
     const frame = main.getBoundingClientRect();
-    // Guest registration and Telegram identity live outside <main>. Measure
+    // Account controls and Telegram identity live outside <main>. Measure
     // product components relative to their shared content origin.
     const visible = el => el.getClientRects().length && getComputedStyle(el).visibility === 'visible';
     const bounds = el => {
@@ -137,7 +150,7 @@ async function snapshot(page, route) {
 function sameElement(a, b) {
   if (!a?.bounds || !b?.bounds) return isDeepStrictEqual(a, b);
   const {bounds:boxA, ...restA} = a, {bounds:boxB, ...restB} = b;
-  // A fractional page origin from the guest notice can round an otherwise
+  // A fractional page origin can round an otherwise
   // identical frame to the adjacent CSS pixel. Text and styling stay exact.
   return isDeepStrictEqual(restA, restB) && boxA.every((n, i) => Math.abs(n - boxB[i]) <= 1);
 }
@@ -354,7 +367,7 @@ export async function checkSurfaceParity({browser, mini, source, base, output}) 
   await mkdir(dir, {recursive:true});
   const context = await browser.newContext({viewport, locale:'ru-RU', colorScheme:'light', reducedMotion:'reduce'});
   const evidence = {
-    scope:'Chromium, local Go API, light and dark themes. Guest website and signed synthetic Telegram iOS host.',
+    scope:'Chromium, local Go API, light and dark themes. Registered website account and signed synthetic Telegram iOS host.',
     viewport, routes:[], darkRoutes:[], interactions:[],
     hostDifferences:['Independent identity and account controls', 'Telegram native Back and safe-area insets', 'Browser download or Telegram file save dialog'],
   };
@@ -366,7 +379,11 @@ export async function checkSurfaceParity({browser, mini, source, base, output}) 
     evidence.importReceipts = await prepareDiaries(web, mini, source, base);
     // Compare two independently restored diaries after a fresh launch.
     await Promise.all([web.reload(), mini.reload()]);
-    await Promise.all([web, mini].map(page => page.locator('#main h1').waitFor()));
+    await Promise.all([web, mini].map(async page => {
+      const link = todayMeetings(page);
+      await link.waitFor();
+      assert.equal(await link.getAttribute('href'), '#gyms?view=meetings');
+    }));
     assert.deepEqual(Object.keys(landmarks).sort(), Object.keys(routes).sort(), 'Add a product landmark for every route');
     await compareRoutes(web, mini, dir, '', evidence.routes);
     await enableDarkAppearance(web, mini);
@@ -378,6 +395,7 @@ export async function checkSurfaceParity({browser, mini, source, base, output}) 
     await checkHostInsets(mini, dir);
     assert.deepEqual(errors, []);
     evidence.interactions = ['One JSON export restored independently in the website and a new Telegram identity', 'Next-week plan preview', 'Prior weekly report',
+      'Today shows My Meetings to the registered website account and Telegram member after guest access was checked',
       'Body measurement form', 'Diary question answered via rules', 'Five laboratory scenarios via API',
       'Same AI context, opt-in and answer with an isolated synthetic provider on both clients',
       'Privacy and help readers preserve the route and native Back', 'Telegram theme and safe-area change'];

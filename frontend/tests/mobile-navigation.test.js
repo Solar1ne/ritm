@@ -1,7 +1,19 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { defaultShortcuts, readShortcuts, saveShortcuts, validShortcuts } from '../static/mobile-navigation.js';
+import { defaultShortcuts, readShortcuts, saveShortcuts, telegramStartDestination, validShortcuts } from '../static/mobile-navigation.js';
 import { routes } from '../static/views.js';
+
+test('Telegram meetings start respects explicit routes and ignores other launch values', () => {
+  for (const fragment of ['', '#tgWebAppVersion=8.0']) {
+    assert.deepEqual(telegramStartDestination('start_param=meetings', fragment, routes), { route: 'gyms?view=meetings', checkin: false });
+  }
+  for (const fragment of ['#gyms', '#gyms?tgWebAppVersion=8.0', '#overview', '#journal']) {
+    assert.equal(telegramStartDestination('start_param=meetings', fragment, routes), null);
+  }
+  for (const start of ['', 'gyms?view=meetings', 'https://example.com', 'unknown']) {
+    assert.equal(telegramStartDestination(new URLSearchParams({ start_param: start }), '', routes), null);
+  }
+});
 
 test('navigation preferences reject invalid route sets before writing to storage', () => {
   const invalid = [null, 'week', ['week', 'journal'], ['week', 'week', 'journal'],

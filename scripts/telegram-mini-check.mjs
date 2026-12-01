@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { checkMobileNavigation, saveMiniHabit } from './telegram-navigation-check.mjs';
 import { checkSurfaceParity } from './surface-parity-check.mjs';
-import { checkSDKRecovery, signedLaunchData } from './telegram-sdk-check.mjs';
+import { checkMeetingsLaunch, checkSDKRecovery, signedLaunchData } from './telegram-sdk-check.mjs';
 import { checkMiniFiles } from './telegram-files-check.mjs';
 import { checkMiniTraining } from './telegram-training-check.mjs';
 import { checkInlinePlayback, inspectCheckpoints, openExerciseGIF } from './exercise-media-check.mjs';
@@ -60,7 +60,7 @@ async function openMini(data, version, section = 'overview') {
   page.on('pageerror', error => errors.push(error.name));
   const auth = page.waitForResponse(r => new URL(r.url()).pathname === '/api/auth/telegram');
   const launchParams = new URLSearchParams({tgWebAppPlatform:'ios', tgWebAppVersion:version, tgWebAppData:data});
-  await page.goto(base + '/mini#' + section + '?' + launchParams);
+  await page.goto(base + '/mini#' + (section ? section + '?' : '') + launchParams);
   const response = await auth;
   return {ctx, page, response};
 }
@@ -71,6 +71,13 @@ const state = async ctx => {
 };
 const check = title => { checks.push(title); console.log('PASS ' + title); };
 try {
+  const meetings = await openMini(signedLaunchData(token, user, 'meetings'), '8.0', '');
+  try {
+    assert.equal(meetings.response.status(), 200);
+    await checkMeetingsLaunch(meetings.page, () => meetings.page.evaluate(() => window.qaHost.back()));
+    check('Signed startapp=meetings opens My Meetings and native Back returns to Today');
+  } finally { await meetings.ctx.close(); }
+
   const first = await openMini(initData(user), '6.8');
   assert.equal(first.response.status(), 200);
   const page = first.page;

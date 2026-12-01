@@ -2,10 +2,11 @@ import { request } from './api.js';
 import { escapeHTML as esc } from './format.js';
 import { distanceMetres } from './gym-search.js';
 import { canSaveMeeting, meetingCalendarFile } from './social-calendar.js';
-import { localMinute, meetingStart, meetingTimeRange, suggestedMeetingTime } from './meeting-time.js';
+import { localMinute, meetingDateLabel, meetingStart, meetingTimeRange, suggestedMeetingTime } from './meeting-time.js';
 
 const pollInterval = 15000;
-const fresh = presence => presence && Date.parse(presence.expiresAt) > Date.now();
+const fresh = (presence, now = Date.now()) => presence && Date.parse(presence.expiresAt) > now;
+const checkinPlace = presence => presence?.kind === 'gym' && presence.place?.id && presence.place.name ? presence.place : null;
 const time = value => new Date(value).toLocaleTimeString('ru', { hour: '2-digit', minute: '2-digit' });
 const dateTime = value => new Date(value).toLocaleString('ru', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 const statusName = { pending: 'Ждём ответа', accepted: 'Встреча подтверждена', declined: 'Предложение отклонено', cancelled: 'Встреча отменена' };
@@ -13,10 +14,16 @@ const pendingOrAccepted = invite => invite.status === 'pending' || invite.status
 const byStart = (a, b) => Date.parse(a.startsAt) - Date.parse(b.startsAt) || a.id.localeCompare(b.id);
 const meetingPoint = place => ({ ...place, id: 'meeting:' + place.id, kind: 'meeting' });
 
-export function socialMarkers(state) {
-  return (state?.friends || []).filter(friend => fresh(friend.presence)).map(friend => ({
-    id: 'friend:' + friend.id, kind: 'friend', name: friend.name || 'Друг', lat: friend.presence.lat, lon: friend.presence.lon,
-  }));
+export function socialMarkers(state, now = Date.now()) {
+  return (state?.friends || []).filter(friend => fresh(friend.presence, now)).map(({ id, name, presence }) => {
+    const pin = { id: 'friend:' + id, kind: 'friend', name: name || 'Друг', lat: presence.lat, lon: presence.lon };
+    const place = checkinPlace(presence);
+    if (place) {
+      pin.placeId = place.id;
+      pin.placeName = place.name;
+    }
+    return pin;
+  });
 }
 export function meetingMarkers(state, now = Date.now()) {
   const venues = new Map();
@@ -71,7 +78,7 @@ function invitationRow(invite, friend, group, now) {
   if (group === 'history' && invite.status === 'pending') status = 'Срок ответа истёк';
   if (group === 'history' && invite.status === 'accepted') status = 'Время встречи наступило';
   return `<li data-meeting-id="${id}" tabindex="-1"><strong>${esc(invite.place.name)}</strong>
-    <time datetime="${esc(invite.startsAt)}">${esc(dateTime(invite.startsAt))}</time>
+    <time datetime="${esc(invite.startsAt)}" title="${esc(dateTime(invite.startsAt))}">${esc(meetingDateLabel(invite.startsAt, now))}</time>
     <small>${invite.incoming ? 'Отправитель' : 'Получатель'} · ${esc(name)}</small>
     ${group === 'reply' ? '' : `<span class="meeting-status" data-status="${esc(invite.status)}">${esc(status || '')}</span>`}
     ${proximity ? `<small>${esc(proximity)}</small>` : ''}<div>
@@ -94,7 +101,7 @@ export function mountSocialMap(panel, { getState, pinsChanged, chooseGym, focusP
   const identity = getState().identity;
   const signedIn = identity === 'account' || identity === 'telegram';
   let active = false, disposed = false, state, selectedGym, chosenFriend, code, timer, expiryTimer;
-  let loadFailed = false, draftRecipient;
+  let loadFailed = false, draftRecipient, meetingsOpen = false;
   let revision = 0, gpsEpoch = 0, broadcasting = false, locating = false, reading = false, writing = false;
   const one = selector => panel.querySelector(selector);
   const writeText = (selector, text) => { const el = one(selector); if (el && el.textContent !== text) el.textContent = text; };
@@ -102,14 +109,18 @@ export function mountSocialMap(panel, { getState, pinsChanged, chooseGym, focusP
   const message = text => writeText('[data-social-message]', text);
   let focusedMeeting, timeSuggestion;
   const publicPlace = gym => ({ id: gym.id, name: gym.name, lat: gym.lat, lon: gym.lon });
+  const guestIntro = 'Войдите, чтобы добавить друга по коду, отметить зал и договориться о тренировке.';
+  const meetingsHeading = `<h3 id="gym-meetings-title" data-meetings-heading tabindex="-1" aria-describedby="gym-meetings-status"${signedIn ? '' : ' hidden'}>Мои встречи</h3>`;
   panel.innerHTML = signedIn ? `<header class="gym-social-heading"><h2>Друзья на карте</h2>
     <button type="button" class="text-link" data-social="refresh">Обновить</button></header>
     <p role="status" data-social-message></p>
-    <div data-invitations hidden>
-      <section data-meeting-group="reply" hidden><h3 class="meeting-group-title">Нужен ваш ответ</h3><ul></ul></section>
-      <section data-meeting-group="upcoming" hidden><h3 class="meeting-group-title">Ближайшие встречи</h3><ul></ul></section>
+    <section data-invitations aria-labelledby="gym-meetings-title" hidden>${meetingsHeading}
+      <p id="gym-meetings-status" data-meetings-status role="status" hidden></p>
+      <button type="button" class="button outline" data-social="retry-meetings" hidden>Повторить загрузку встреч</button>
+      <section data-meeting-group="reply" hidden><h4 class="meeting-group-title">Нужен ваш ответ</h4><ul></ul></section>
+      <section data-meeting-group="upcoming" hidden><h4 class="meeting-group-title">Ближайшие встречи</h4><ul></ul></section>
       <details data-meeting-group="history" hidden><summary class="meeting-group-title">Завершённые приглашения</summary><ul></ul></details>
-    </div>
+    </section>
     <section><h3>Мои друзья</h3><div data-friends></div>
     <button type="button" class="text-link" data-social="code">Создать код дружбы</button>
     <div data-code-card hidden>
@@ -134,8 +145,9 @@ export function mountSocialMap(panel, { getState, pinsChanged, chooseGym, focusP
     <p>Вашу отметку видят только подтверждённые друзья. Геопозиция обновляется, пока открыта эта вкладка.</p>
     <div class="gym-social-actions"><button type="button" class="button outline" data-social="startLive">Делиться на 15 минут</button><button type="button" class="button outline" data-social="hide" hidden>Скрыться с карты</button></div>
     </section>` :
-    `<h2>Друзья на карте</h2><p>Войдите, чтобы добавить друга по коду, отметить зал и договориться о тренировке.</p>
-    <button type="button" class="button primary" data-action="account-login">Войти</button>`;
+    `<h2>Друзья на карте</h2><section data-invitations aria-labelledby="gym-meetings-title">${meetingsHeading}
+      <p id="gym-meetings-status" data-meetings-status>${guestIntro}</p>
+      <button type="button" class="button primary" data-action="account-login">Войти</button></section>`;
 
   const expiredCodeMessage = 'Срок кода истёк. Создайте новый код дружбы.';
   let copyAttempt = 0;
@@ -175,7 +187,7 @@ export function mountSocialMap(panel, { getState, pinsChanged, chooseGym, focusP
   }
 
   function publishPins(now = Date.now()) {
-    const pins = [...socialMarkers(state), ...meetingMarkers(state, now)];
+    const pins = [...socialMarkers(state, now), ...meetingMarkers(state, now)];
     if (focusedMeeting) {
       const current = state?.invitations.find(invite => invite.id === focusedMeeting.id && Date.parse(invite.startsAt) > now);
       const movedToHistory = current && pendingOrAccepted(focusedMeeting) && !pendingOrAccepted(current);
@@ -195,7 +207,7 @@ export function mountSocialMap(panel, { getState, pinsChanged, chooseGym, focusP
   function paint() {
     if (!active || !signedIn) return;
     const now = Date.now();
-    const friends = state?.friends || [], presence = fresh(state?.presence) ? state.presence : null;
+    const friends = state?.friends || [], presence = fresh(state?.presence, now) ? state.presence : null;
     const sharing = presence?.kind === 'live';
     if (!sharing) broadcasting = false;
     const writesDisabled = !state || writing;
@@ -216,17 +228,18 @@ export function mountSocialMap(panel, { getState, pinsChanged, chooseGym, focusP
     Object.assign(one('[name=when]'), meetingTimeRange());
     one('[data-at-gym]').hidden = !selectedGym;
     const list = friends.map(friend => {
-      const current = fresh(friend.presence) ? friend.presence : null;
-      const where = current?.kind === 'gym' ? current.place.name : current ? 'Геопозиция · ' + time(current.updatedAt || current.expiresAt) : 'Нет открытой отметки';
+      const current = fresh(friend.presence, now) ? friend.presence : null;
+      const place = checkinPlace(current);
+      const where = place ? place.name : current ? 'Геопозиция · ' + time(current.updatedAt || current.expiresAt) : 'Нет открытой отметки';
       return `<li tabindex="-1" data-friend-id="${esc(friend.id)}"><strong>${esc(friend.name || 'Друг')}</strong><small>${esc(where)}</small><div>
         ${current ? `<button class="text-link" data-social="point" data-id="${esc(friend.id)}">На карте</button>` : ''}
-        ${current?.kind === 'gym' ? `<button class="text-link" data-social="meet-at-checkin" data-id="${esc(friend.id)}" data-place-id="${esc(current.place.id)}">Встретиться здесь</button>` : ''}
+        ${place ? `<button class="text-link" data-social="meet-at-checkin" data-id="${esc(friend.id)}" data-place-id="${esc(place.id)}">Встретиться здесь</button>` : ''}
         <button class="text-link" data-social="plan" data-id="${esc(friend.id)}">Позвать в зал</button>
         <button class="text-link" data-social="remove" data-id="${esc(friend.id)}">Удалить из друзей</button></div></li>`;
     }).join('');
     const emptyList = state ? 'Обменяйтесь одноразовым кодом, чтобы добавить первого друга.'
       : loadFailed ? 'Список друзей временно недоступен.' : 'Загружаем список друзей…';
-    replace('[data-friends]', list ? '<ul>' + list + '</ul>' : '<p>' + emptyList + '</p>');
+    replaceFriends(list ? '<ul>' + list + '</ul>' : '<p>' + emptyList + '</p>');
     const select = one('select[name=friend]');
     if (!chosenFriend && friends.length === 1) chosenFriend = friends[0].id;
     const recipients = !state && draftRecipient ? [draftRecipient] : friends;
@@ -245,12 +258,46 @@ export function mountSocialMap(panel, { getState, pinsChanged, chooseGym, focusP
     if (delay <= pollInterval) expiryTimer = setTimeout(paint, Math.max(1, delay));
   }
 
+  function replaceFriends(markup) {
+    const focused = document.activeElement;
+    const previousRow = focused && one('[data-friends]').contains(focused) ? focused.closest('[data-friend-id]') : null;
+    replace('[data-friends]', markup);
+    if (!previousRow || focused.isConnected) return;
+    const row = one(`[data-friend-id="${CSS.escape(previousRow.dataset.friendId)}"]`);
+    const action = focused.dataset.social;
+    const control = action && row?.querySelector(`[data-social="${CSS.escape(action)}"]`);
+    const target = control && control.dataset.placeId === focused.dataset.placeId ? control : row;
+    (target || one('[data-social="refresh"]')).focus({ preventScroll: true });
+  }
+
+  function paintMeetingsStatus() {
+    if (!signedIn) {
+      one('[data-meetings-heading]').hidden = !meetingsOpen;
+      writeText('[data-meetings-status]', meetingsOpen ? 'Войдите, чтобы увидеть свои встречи и пригласить друга на тренировку.' : guestIntro);
+      return;
+    }
+    const hasInvitations = Boolean(state?.invitations?.length);
+    one('[data-invitations]').hidden = !meetingsOpen && !hasInvitations;
+    let text = '';
+    if (meetingsOpen && !hasInvitations) {
+      if (state) {
+        const addFriend = state.friends?.length ? '' : 'Добавьте друга по коду. ';
+        text = 'Пока нет встреч. ' + addFriend + 'Выберите зал на карте, нажмите «Встретиться здесь» и пригласите друга на удобное время.';
+      } else {
+        text = loadFailed ? 'Не удалось загрузить встречи.' : 'Загружаем встречи…';
+      }
+    }
+    one('[data-meetings-status]').hidden = !text;
+    writeText('[data-meetings-status]', text);
+    one('[data-social="retry-meetings"]').hidden = !(meetingsOpen && loadFailed);
+  }
+
   function paintInvitations(friends, now) {
     const invitations = state?.invitations || [];
     const groups = groupInvitations(invitations, now);
     const friendsByID = new Map(friends.map(friend => [friend.id, friend]));
     const root = one('[data-invitations]'), summary = one('[data-meeting-group=history] > summary');
-    const focused = document.activeElement;
+    const focused = safe() && !document.hidden ? document.activeElement : null;
     const focusedRow = focused && root.contains(focused) ? focused.closest('[data-meeting-id]') : null;
     for (const [group, items] of Object.entries(groups)) {
       const selector = `[data-meeting-group=${group}]`;
@@ -259,15 +306,17 @@ export function mountSocialMap(panel, { getState, pinsChanged, chooseGym, focusP
     }
     const title = 'Завершённые приглашения · ' + groups.history.length;
     if (summary.textContent !== title) summary.textContent = title;
-    root.hidden = !invitations.length;
+    paintMeetingsStatus();
+    const fallback = meetingsOpen ? '[data-meetings-heading]' : '[data-social="refresh"]';
     if (focusedRow && !focused.isConnected) {
       const row = one(`[data-meeting-id="${CSS.escape(focusedRow.dataset.meetingId)}"]`);
       const action = focused.dataset.social;
       const target = row?.closest('details:not([open])')?.querySelector('summary') ||
         (action && row?.querySelector(`[data-social="${CSS.escape(action)}"]`)) || row;
-      (target || one('[data-social="refresh"]')).focus({ preventScroll: true });
-    } else if (focused === summary && !groups.history.length) {
-      one('[data-social="refresh"]').focus({ preventScroll: true });
+      (target || one(fallback)).focus({ preventScroll: true });
+    } else if ((focused === summary && !groups.history.length) ||
+      (focused === one('[data-social="retry-meetings"]') && !loadFailed)) {
+      one(fallback).focus({ preventScroll: true });
     }
   }
   function replace(selector, html) {
@@ -355,6 +404,22 @@ export function mountSocialMap(panel, { getState, pinsChanged, chooseGym, focusP
   }
   function pauseGPS() { gpsEpoch++; broadcasting = locating = false; }
 
+  function planAtCheckin(friendId, placeId) {
+    if (!safe() || document.hidden || !state) return false;
+    const presence = state.friends.find(friend => friend.id === friendId)?.presence;
+    const place = fresh(presence) && checkinPlace(presence);
+    if (!place || place.id !== placeId) {
+      paint();
+      message('Отметка друга изменилась. Выберите зал для встречи.');
+      return false;
+    }
+    selectedGym = publicPlace(place);
+    chosenFriend = friendId;
+    paint();
+    one('[name=when]').focus();
+    return true;
+  }
+
   panel.addEventListener('click', async event => {
     const button = event.target.closest('[data-social]');
     if (!button || !safe()) return;
@@ -375,21 +440,17 @@ export function mountSocialMap(panel, { getState, pinsChanged, chooseGym, focusP
       paint();
       one('[name=when]').focus();
     }
-    if (action === 'plan' || action === 'meet-at-checkin') {
-      const friend = state?.friends.find(item => item.id === id);
-      if (!friend) return;
-      if (action === 'meet-at-checkin') {
-        const presence = friend.presence;
-        if (!fresh(presence) || presence.kind !== 'gym' || presence.place.id !== button.dataset.placeId) {
-          paint(); message('Отметка друга изменилась. Выберите зал для встречи.'); return;
-        }
-        selectedGym = publicPlace(presence.place);
-      }
+    if (action === 'meet-at-checkin') planAtCheckin(id, button.dataset.placeId);
+    if (action === 'plan') {
+      if (!state?.friends.some(friend => friend.id === id)) return;
       chosenFriend = id;
       if (!selectedGym) { chooseGym(); return; }
       paint(); one('[name=when]').focus();
     }
-    if (action === 'refresh') { if (!loadFailed) message(''); await refresh(); }
+    if (action === 'refresh' || (action === 'retry-meetings' && meetingsOpen && loadFailed)) {
+      if (!loadFailed) message('');
+      await refresh();
+    }
     if (action === 'code' && state && !writing) {
       setFriendCode();
       await command({ type: 'createCode' }, 'Передайте код только тому, кого хотите добавить.');
@@ -483,7 +544,7 @@ export function mountSocialMap(panel, { getState, pinsChanged, chooseGym, focusP
   document.addEventListener('visibilitychange', visibility);
   return {
     activate() {
-      if (active) return;
+      if (active || disposed) return;
       active = true;
       if (signedIn) {
         paint(); void refresh();
@@ -493,11 +554,23 @@ export function mountSocialMap(panel, { getState, pinsChanged, chooseGym, focusP
         }, pollInterval);
       }
     },
+    openMeetings() {
+      if (!safe()) return;
+      meetingsOpen = true;
+      paintMeetingsStatus();
+      if (document.hidden) return;
+      const heading = one('[data-meetings-heading]');
+      heading.focus({ preventScroll: true });
+      heading.scrollIntoView({ block: 'start', behavior: 'instant' });
+    },
     deactivate() {
+      if (disposed) return;
       loadFailed = false; draftRecipient = undefined; message('');
-      active = false; revision++; reading = false; pauseGPS(); clearInterval(timer); clearTimeout(expiryTimer); setFriendCode(); state = undefined; publishPins();
+      active = false; meetingsOpen = false; revision++; reading = false; pauseGPS(); clearInterval(timer); clearTimeout(expiryTimer); setFriendCode(); state = undefined; publishPins();
+      if (signedIn) paintInvitations([], Date.now()); else paintMeetingsStatus();
     },
     async focusPlanner(trigger) {
+      if (!safe() || document.hidden) return;
       if (!signedIn) { one('[data-action="account-login"]').focus(); return; }
       const latest = state || await refresh();
       if (!safe() || document.hidden || document.activeElement !== trigger) return;
@@ -506,6 +579,7 @@ export function mountSocialMap(panel, { getState, pinsChanged, chooseGym, focusP
       const recipient = one('[name=friend]');
       (recipient.value ? one('[name=when]') : recipient).focus();
     },
+    planAtCheckin,
     focusPin(pin) {
       if (!safe() || !state) return;
       const now = Date.now();
@@ -526,8 +600,11 @@ export function mountSocialMap(panel, { getState, pinsChanged, chooseGym, focusP
     },
     pick(gym) { selectedGym = gym; paint(); },
     destroy() {
+      if (disposed) return;
       disposed = true; active = false; pauseGPS(); clearInterval(timer); clearTimeout(expiryTimer); setFriendCode();
       document.removeEventListener('visibilitychange', visibility);
+      state = undefined;
+      panel.textContent = '';
     },
   };
 }

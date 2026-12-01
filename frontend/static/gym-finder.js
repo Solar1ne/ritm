@@ -1,6 +1,7 @@
 import { escapeHTML as esc, plural } from './format.js';
 import { icon } from './icons.js';
 import { mountSocialMap } from './social-map.js';
+import { mountFriendsAtPlace } from './gym-friends-at-place.js';
 import { distanceMetres, findNearbyGyms } from './gym-search.js';
 
 const pageSize = 12;
@@ -75,10 +76,16 @@ async function localData(path, signal) {
   return rows;
 }
 
-export function mountGymFinder(outlet, { openDialog, closeDialog, dialogHeader, saveFile, getState, onSessionChanged }) {
+export function isMeetingsHash(hash) {
+  const prefix = '#gyms?';
+  return hash.startsWith(prefix) && new URLSearchParams(hash.slice(prefix.length)).get('view') === 'meetings';
+}
+
+export function mountGymFinder(outlet, { openDialog, closeDialog, dialogHeader, saveFile, getState, onSessionChanged, onChooseGyms }) {
   const element = document.createElement('section');
   element.className = 'gym-finder';
-  element.innerHTML = `<header class="page-heading"><div><h1>Карта залов и друзей</h1><p class="subtitle">Найдите зал, пригласите друга и договоритесь о тренировке.</p></div></header>
+  element.innerHTML = `<header class="page-heading"><div><h1>Карта залов и друзей</h1><p class="subtitle">Найдите зал, пригласите друга и договоритесь о тренировке.</p></div>
+    <a class="button outline gym-meetings-link" href="#gyms?view=meetings">${icon('calendar')}Мои встречи</a></header>
     <div class="period-switch gym-switch" role="group" aria-label="Слой карты"><button type="button" data-layer="gyms" aria-pressed="true">Спортзалы</button><button type="button" data-layer="friends" aria-pressed="false">Друзья</button></div>
     <div class="gym-searchbar"><label for="gym-query">Город, название зала или адрес</label>
       <div class="gym-searchline"><input id="gym-query" type="search" autocomplete="off" maxlength="120" placeholder="Москва, World Class" aria-controls="gym-cities gym-results" aria-describedby="gym-search-scope">
@@ -86,6 +93,11 @@ export function mountGymFinder(outlet, { openDialog, closeDialog, dialogHeader, 
       <small id="gym-search-scope" class="small-print"></small>
       <div id="gym-cities" class="gym-cities" role="group" aria-label="Перейти к городу"></div></div>
     <div class="gym-layout"><div class="gym-map-column"><div class="gym-canvas" id="gym-canvas"></div>
+      <section id="gym-friends-at-place" data-gym-friends aria-labelledby="gym-friends-place-name" hidden>
+        <header><div><h3 id="gym-friends-place-name"></h3><p></p></div>
+        <button type="button" data-close-gym-friends aria-label="Закрыть список">${icon('close')}</button></header>
+        <ul></ul>
+      </section>
       <div class="gym-area-bar"><button type="button" class="button primary" data-nearby disabled>Найти залы здесь</button>
       <p class="small-print" data-area-hint>Выберите город или приблизьте карту до района.</p></div>
       <p data-live-status role="status" class="gym-status"></p></div>
@@ -96,13 +108,25 @@ export function mountGymFinder(outlet, { openDialog, closeDialog, dialogHeader, 
   outlet.replaceWith(element);
   const one = selector => element.querySelector(selector);
   const input = one('#gym-query'), canvas = one('.gym-canvas'), nearbyButton = one('[data-nearby]');
+  const meetingsLink = one('.gym-meetings-link');
   const lifetime = new AbortController();
   const catalog = { path: '/gyms-world.json', label: 'каталог залов', state: 'idle', rows: [] };
   const cities = { path: '/gym-cities.json', label: 'справочник городов', state: 'idle', rows: [] };
   let map, initialView, desiredView, pending, selected, area, nearby = [], matches = [];
   let layer = 'gyms', friendPins = [];
+  const friendGroup = mountFriendsAtPlace(one('[data-gym-friends]'), {
+    canvas,
+    onChange(placeId) {
+      map?.setOpenFriendGroup(placeId);
+      if (!placeId || !map || map.getView().zoom >= 12) return;
+      const member = friendPins.find(pin => pin.kind === 'friend' && pin.placeId === placeId);
+      if (member) moveTo(member.lat, member.lon, 12);
+    },
+    chooseFriend: id => showVenue(id),
+    inviteFriend: (id, placeId) => social.planAtCheckin(id.slice('friend:'.length), placeId),
+  });
   const social = mountSocialMap(one('.gym-social'), {
-    getState, saveFile, onSessionChanged, chooseGym: () => { switchLayer('gyms'); input.focus(); },
+    getState, saveFile, onSessionChanged, chooseGym: () => { chooseGyms(); input.focus(); },
     pinsChanged: pins => {
       if (JSON.stringify(friendPins) !== JSON.stringify(pins)) {
         friendPins = pins;
@@ -112,10 +136,12 @@ export function mountGymFinder(outlet, { openDialog, closeDialog, dialogHeader, 
             if (map && initialView) map.flyTo(initialView.lat, initialView.lon, initialView.zoom);
           }
           paintPins();
+          friendGroup.update(pins);
         }
       }
     },
     focusPoint(point) {
+      friendGroup.close();
       selected = point.id;
       moveTo(point.lat, point.lon, point.kind === 'friend' ? 10 : 12); map?.select(point.id);
       canvas.focus({ preventScroll: true }); canvas.scrollIntoView({ block: 'nearest' });
@@ -127,11 +153,12 @@ export function mountGymFinder(outlet, { openDialog, closeDialog, dialogHeader, 
 
   function switchLayer(next) {
     if (layer === next) return;
+    friendGroup.close();
     cancelSearch();
     if (layer === 'friends') desiredView = undefined;
     layer = next;
     const friends = next === 'friends';
-    map?.setPrivateView(friends);
+    if (friends) map?.setPrivateView(true);
     selected = undefined;
     one('[data-venue-id][aria-current]')?.removeAttribute('aria-current');
     element.querySelectorAll('[data-layer]').forEach(button => button.setAttribute('aria-pressed', String(button.dataset.layer === next)));
@@ -139,8 +166,19 @@ export function mountGymFinder(outlet, { openDialog, closeDialog, dialogHeader, 
     one('.gym-social').hidden = !friends;
     one('.gym-area-bar').hidden = friends;
     one('.gym-searchbar').hidden = friends;
+    if (!friends) meetingsLink.removeAttribute('aria-current');
     if (friends) social.activate(); else social.deactivate();
     paintPins();
+    // Drop private pins before the map restores its public viewport and street tiles.
+    if (!friends) map?.setPrivateView(false);
+  }
+  function chooseGyms() {
+    switchLayer('gyms');
+    onChooseGyms?.();
+  }
+  function openMeetings() {
+    meetingsLink.setAttribute('aria-current', 'location');
+    social.openMeetings();
   }
   function paintPins() {
     map?.setGyms(layer === 'friends' ? friendPins : matches);
@@ -219,6 +257,7 @@ export function mountGymFinder(outlet, { openDialog, closeDialog, dialogHeader, 
   }
   function showVenue(id, trigger) {
     if (layer === 'friends') {
+      friendGroup.close();
       const pin = friendPins.find(item => item.id === id);
       if (pin) {
         selected = pin.id;
@@ -265,6 +304,11 @@ export function mountGymFinder(outlet, { openDialog, closeDialog, dialogHeader, 
     }
   }
 
+  meetingsLink.addEventListener('click', event => {
+    if (!isMeetingsHash(location.hash) || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    openMeetings();
+  });
   element.addEventListener('input', event => {
     if (event.target !== input) return;
     cancelSearch(); limit = pageSize; selected = undefined; draw();
@@ -272,7 +316,8 @@ export function mountGymFinder(outlet, { openDialog, closeDialog, dialogHeader, 
   element.addEventListener('click', event => {
     const button = event.target.closest('button');
     if (!button) return;
-    if (button.hasAttribute('data-layer')) switchLayer(button.dataset.layer);
+    if (button.dataset.layer === 'gyms') chooseGyms();
+    else if (button.dataset.layer === 'friends') switchLayer('friends');
     else if (button.hasAttribute('data-city-index')) {
       const [name, , , lat, lon] = cities.rows[Number(button.dataset.cityIndex)];
       cancelSearch(); input.value = ''; limit = pageSize; selected = undefined;
@@ -296,12 +341,18 @@ export function mountGymFinder(outlet, { openDialog, closeDialog, dialogHeader, 
     try {
       const { createGymMap } = await import('./gym-map.js');
       if (lifetime.signal.aborted) return;
-      const instance = await createGymMap(canvas, { onSelect: id => showVenue(id), onMove(view) {
-        if (pending && searchCentre && distanceMetres(view, searchCentre) > 500) {
-          cancelSearch(); notice('Центр карты изменился. Можно повторить поиск в новом районе.');
-        }
-        updateNearby();
-      } });
+      const instance = await createGymMap(canvas, {
+        onSelect: id => showVenue(id),
+        onFriendGroup(placeId) {
+          if (layer === 'friends') friendGroup.open(placeId, friendPins);
+        },
+        onMove(view) {
+          if (pending && searchCentre && distanceMetres(view, searchCentre) > 500) {
+            cancelSearch(); notice('Центр карты изменился. Можно повторить поиск в новом районе.');
+          }
+          updateNearby();
+        },
+      });
       if (lifetime.signal.aborted) { instance.destroy(); return; }
       map = instance;
       initialView = map.getView();
@@ -321,6 +372,8 @@ export function mountGymFinder(outlet, { openDialog, closeDialog, dialogHeader, 
   }
   void startMap(); loadLocal();
   return { element,
+    setLayer: switchLayer,
+    openMeetings,
     meet() {
       const gym = matches.find(item => item.id === selected);
       if (!gym) return;
@@ -329,6 +382,6 @@ export function mountGymFinder(outlet, { openDialog, closeDialog, dialogHeader, 
       tab.focus({ preventScroll: true });
       void social.focusPlanner(tab);
     },
-    destroy() { lifetime.abort(); pending?.abort(); social.destroy(); map?.destroy(); },
+    destroy() { lifetime.abort(); pending?.abort(); friendGroup.close(); social.destroy(); map?.destroy(); },
   };
 }

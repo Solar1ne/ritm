@@ -15,9 +15,9 @@ const snapshot = {
 };
 const unavailable = { error: { code: 'social_unavailable', message: 'Карта друзей временно недоступна.' } };
 
-function friendsPanel(t) {
+function friendsPanel(t, identity = 'account') {
   const previous = { document: globalThis.document, FormData: globalThis.FormData };
-  globalThis.document = new EventTarget();
+  const document = globalThis.document = new EventTarget();
   globalThis.FormData = class {
     constructor(form) { this.elements = form.elements; }
     get(name) { return this.elements[name]?.value; }
@@ -35,11 +35,16 @@ function friendsPanel(t) {
   });
   function node(selector) {
     if (selector === '[name=friend]') selector = 'select[name=friend]';
-    if (!nodes.has(selector)) nodes.set(selector, { dataset: {}, value: '', focus() {} });
+    if (!nodes.has(selector)) nodes.set(selector, {
+      dataset: {}, value: '', contains: () => false,
+      focus(options) { this.focusOptions = options; document.activeElement = this; },
+      scrollIntoView: t.mock.fn(),
+    });
     return nodes.get(selector);
   }
   const panel = { querySelector: node, addEventListener(type, handler) { handlers.set(type, handler); } };
-  const map = mountSocialMap(panel, { getState: () => ({ identity: 'account' }), pinsChanged(next) { pins = next; } });
+  const onSessionChanged = t.mock.fn();
+  const map = mountSocialMap(panel, { getState: () => ({ identity }), pinsChanged(next) { pins = next; }, onSessionChanged });
   t.after(() => { map.destroy(); Object.assign(globalThis, previous); });
   function click(social, id) {
     const button = node('[data-social="' + social + '"]');
@@ -56,9 +61,123 @@ function friendsPanel(t) {
     node('[name=friend]').value = value;
     handlers.get('change')({ target: { name: 'friend', value } });
   }
-  return { map, node, click, submit, selectFriend, requests, pins: () => pins, tick: () => poll(),
+  return { map, node, click, submit, selectFriend, requests, document, onSessionChanged, pins: () => pins, tick: () => poll(),
     reply(value, httpStatus = 200) { payload = value; status = httpStatus; } };
 }
+
+test('opening My Meetings immediately focuses and scrolls to the heading only on explicit entry', async t => {
+  const ui = friendsPanel(t);
+  const root = ui.node('[data-invitations]'), heading = ui.node('[data-meetings-heading]');
+  const status = ui.node('[data-meetings-status]'), when = ui.node('[name=when]');
+  const response = Promise.withResolvers();
+  ui.reply(response.promise);
+  ui.map.openMeetings();
+  assert.equal(ui.document.activeElement, undefined);
+  ui.map.activate();
+  assert.equal(root.hidden, true, 'the ordinary Friends view waits for an invitation');
+  ui.map.openMeetings();
+  assert.equal(root.hidden, false);
+  assert.equal(ui.document.activeElement, heading);
+  assert.deepEqual(heading.focusOptions, { preventScroll: true });
+  assert.deepEqual(heading.scrollIntoView.mock.calls.map(call => call.arguments), [[{ block: 'start', behavior: 'instant' }]]);
+  assert.equal(status.textContent, 'Загружаем встречи…');
+  const loading = ui.click('refresh');
+  when.focus();
+  response.resolve(empty);
+  await loading;
+  assert.equal(ui.document.activeElement, when);
+  assert.equal(heading.scrollIntoView.mock.callCount(), 1);
+  assert.match(status.textContent, /Пока нет встреч.*друга по коду.*Встретиться здесь/);
+  assert.equal(status.hidden, false);
+  ui.map.openMeetings();
+  assert.equal(ui.document.activeElement, heading);
+  assert.equal(heading.scrollIntoView.mock.callCount(), 2);
+  await ui.click('retry-meetings');
+  assert.deepEqual(ui.requests, ['GET']);
+  ui.map.deactivate();
+  assert.equal(root.hidden, true);
+  ui.map.activate();
+  await ui.click('refresh');
+  assert.equal(root.hidden, true);
+  assert.equal(heading.scrollIntoView.mock.callCount(), 2);
+});
+
+test('My Meetings clears private rows on failure, offers a retry and respects the next snapshot', async t => {
+  const ui = friendsPanel(t, 'telegram');
+  const root = ui.node('[data-invitations]'), heading = ui.node('[data-meetings-heading]');
+  const status = ui.node('[data-meetings-status]'), retry = ui.node('[data-social="retry-meetings"]');
+  const rows = ui.node('[data-meeting-group=reply] ul');
+  ui.reply(snapshot);
+  ui.map.activate();
+  await ui.click('refresh');
+  ui.map.openMeetings();
+  assert.match(rows.innerHTML, /data-meeting-id="i1"/);
+  assert.equal(status.hidden, true);
+  ui.reply(unavailable, 503);
+  await ui.click('refresh');
+  assert.equal(ui.document.activeElement, heading);
+  assert.equal(rows.innerHTML, '');
+  assert.equal(root.hidden, false);
+  assert.equal(status.textContent, 'Не удалось загрузить встречи.');
+  assert.equal(retry.hidden, false);
+  ui.reply({ ...empty, friends: [other] });
+  retry.focus();
+  await ui.click('retry-meetings');
+  assert.equal(ui.document.activeElement, heading, 'the retry button is now hidden');
+  assert.equal(retry.hidden, true);
+  assert.match(status.textContent, /Пока нет встреч.*пригласите друга/);
+  assert.doesNotMatch(status.textContent, /друга по коду/);
+  assert.deepEqual(ui.requests, ['GET', 'GET', 'GET']);
+});
+
+test('revocation and navigation discard meeting details while pending reads finish', async t => {
+  const ui = friendsPanel(t);
+  const rows = ui.node('[data-meeting-group=reply] ul');
+  ui.reply(snapshot);
+  ui.map.activate();
+  ui.map.openMeetings();
+  await ui.click('refresh');
+  ui.reply({ error: { code: 'session' } }, 401);
+  await ui.click('refresh');
+  assert.equal(ui.onSessionChanged.mock.callCount(), 1);
+  assert.equal(rows.innerHTML, '');
+  assert.deepEqual(ui.pins(), []);
+  assert.doesNotMatch(ui.node('[data-meetings-status]').textContent, /Пока нет встреч/);
+
+  for (const leave of ['deactivate', 'destroy']) {
+    const response = Promise.withResolvers();
+    ui.reply(response.promise);
+    ui.map.activate();
+    ui.map.openMeetings();
+    const read = ui.click('refresh');
+    ui.map[leave]();
+    response.resolve(snapshot);
+    await read;
+    assert.equal(rows.innerHTML, '');
+    const previous = ui.node('[name=when]');
+    previous.focus();
+    ui.map.openMeetings();
+    assert.equal(ui.document.activeElement, previous);
+  }
+  ui.map.activate();
+  assert.deepEqual(ui.requests, ['GET', 'GET', 'GET', 'GET']);
+});
+
+test('guests can reach the meeting sign-in prompt without a social request', async t => {
+  const ui = friendsPanel(t, 'guest');
+  const heading = ui.node('[data-meetings-heading]'), status = ui.node('[data-meetings-status]');
+  ui.map.activate();
+  ui.map.openMeetings();
+  assert.equal(heading.hidden, false);
+  assert.equal(ui.document.activeElement, heading);
+  assert.match(status.textContent, /Войдите.*свои встречи/);
+  await ui.click('refresh');
+  ui.map.deactivate();
+  ui.map.activate();
+  assert.equal(heading.hidden, true);
+  assert.match(status.textContent, /добавить друга по коду/);
+  assert.deepEqual(ui.requests, []);
+});
 
 for (const retained of [true, false]) {
   test('a failed refresh preserves the local meeting draft when the intended recipient ' +

@@ -13,6 +13,10 @@ export const routes = {
 const actionButton = (action, text, glyph = 'plus', classes = 'primary') => `<button class="button ${classes}" data-action="${action}" aria-label="${esc(text)}">${icon(glyph)}<span class="button-label">${text}</span></button>`;
 const empty = (title, text, action, label, glyph = 'leaf') => `<div class="empty-state">${icon(glyph)}<h2>${title}</h2><p>${text}</p>${actionButton(action, label)}</div>`;
 const heading = (eyebrow, title, subtitle, action = '') => `<div class="page-heading"><div><p class="eyebrow">${eyebrow}</p><h1>${title}</h1>${subtitle ? `<p class="subtitle">${subtitle}</p>` : ''}</div>${action}</div>`;
+function meetingsLink(identity, style) {
+  if (identity !== 'account' && identity !== 'telegram') return '';
+  return `<a class="${style}" href="#gyms?view=meetings">${icon('calendar')}Мои встречи</a>`;
+}
 const compactTitle = { gyms: 'Залы', overview: 'Сегодня', week: 'План', journal: 'Дневник', habits: 'Привычки',
   insights: 'Прогресс', activities: 'Движение', exercises: 'Техника', wellness: 'Замеры',
   nutrition: 'Питание', assistant: 'Помощник', about: 'О Ритме', lab: 'PoC' };
@@ -84,6 +88,7 @@ function welcome(state) {
         <div class="welcome-actions">
           <button class="button" data-action="profile">Создать мой план ${icon('arrow')}</button>
           <a class="text-link" href="#week">Посмотреть пример</a>
+          ${meetingsLink(state.identity, 'text-link')}
         </div>
         ${state.identity === 'guest' ? '<p class="welcome-note">Можно начать без регистрации.</p>' : ''}
       </div>
@@ -128,7 +133,7 @@ function todayFocus(state, plan, completed, today) {
   const total = plan?.sessions.length || 0;
   const percent = total ? Math.round(completed / total * 100) : 0;
   const next = plan?.sessions.find(item => item.date > today && item.status === 'planned');
-  return `<section class="today-focus" aria-label="Ваш фокус на сегодня"><div class="focus-copy"><p class="eyebrow">${icon(session ? sessionIcon(session.kind) : 'sun')}Сегодня</p><h2>${title}</h2><p class="focus-description">${description}</p><div class="focus-actions">${action}${plan ? `<a href="#week" class="focus-link">План недели ${icon('arrow')}</a>` : ''}</div></div>
+  return `<section class="today-focus" aria-label="Ваш фокус на сегодня"><div class="focus-copy"><p class="eyebrow">${icon(session ? sessionIcon(session.kind) : 'sun')}Сегодня</p><h2>${title}</h2><p class="focus-description">${description}</p><div class="focus-actions">${action}${plan ? `<a href="#week" class="focus-link">План недели ${icon('arrow')}</a>` : ''}${meetingsLink(state.identity, 'focus-link')}</div></div>
     ${plan ? `<div class="week-completion"><span class="completion-label">Занятия за неделю</span><div class="completion-ring" role="img" aria-label="Выполнено ${completed} из ${total} запланированных занятий за неделю"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-track" cx="60" cy="60" r="51"/>${percent ? `<circle class="ring-fill" cx="60" cy="60" r="51" pathLength="100" stroke-dasharray="${percent} 100" transform="rotate(-90 60 60)"/>` : ''}</svg><div class="ring-label"><strong>${completed}<span> / ${total}</span></strong><small>выполнено</small></div></div>${next ? `<p>Далее · ${dateLabel(next.date, { weekday: 'short', day: 'numeric', month: 'short' })}${next.detailsKnown === false ? '' : ` · ${next.minutes} мин`}</p>` : ''}</div>` : ''}</section>`;
 }
 

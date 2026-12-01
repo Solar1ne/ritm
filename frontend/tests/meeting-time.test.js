@@ -1,6 +1,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { localMinute, meetingStart, meetingTimeRange, suggestedMeetingTime } from '../static/meeting-time.js';
+import { localMinute, meetingDateLabel, meetingStart, meetingTimeRange, suggestedMeetingTime } from '../static/meeting-time.js';
+
+test('meeting cards label dates on the device calendar across New Year and the 25-hour autumn day', () => {
+  const previous = process.env.TZ;
+  try {
+    process.env.TZ = 'America/New_York';
+    const now = Date.parse('2026-11-01T04:05:00Z');
+    assert.equal(meetingDateLabel('2026-11-02T04:55:00Z', now), 'Сегодня, 23:55');
+    assert.equal(meetingDateLabel('2026-11-02T05:10:00Z', now), 'Завтра, 00:10');
+    assert.match(meetingDateLabel('2026-11-03T14:17:00Z', now), /вт.*3 нояб.*09:17/);
+    assert.equal(meetingDateLabel('2027-01-01T05:10:00Z', Date.parse('2027-01-01T04:50:00Z')), 'Завтра, 00:10');
+  } finally {
+    if (previous === undefined) delete process.env.TZ;
+    else process.env.TZ = previous;
+  }
+});
 
 test('shortcuts fill local time across midnight and the year boundary', () => {
   const now = new Date(2026, 11, 31, 23, 45, 28).getTime();

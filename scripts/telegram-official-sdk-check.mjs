@@ -4,7 +4,7 @@ import { createHash, randomInt } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { chromium, webkit } from 'playwright';
-import { signedLaunchData } from './telegram-sdk-check.mjs';
+import { checkMeetingsLaunch, signedLaunchData } from './telegram-sdk-check.mjs';
 
 const sdkURL = 'https://telegram.org/js/telegram-web-app.js?65';
 const sdkSHA256 = 'baa788a6f686f4238db1b82ce8e76470930af7411b18b521ebb95a2c1480a267';
@@ -81,6 +81,14 @@ async function verify(browser, engine) {
     assert.deepEqual(preview.observed.auth, []);
     pass('Ordinary preview does not request the SDK');
   } finally { await preview.close(); }
+
+  const meetings = await client(browser);
+  try {
+    const {page} = meetings;
+    await launch(page, launchURL('', signedLaunchData(key, user, 'meetings')), 200);
+    await checkMeetingsLaunch(page, () => nativeEvent(page, 'back_button_pressed'));
+    pass('Signed startapp=meetings opens My Meetings and native Back returns to Today');
+  } finally { await meetings.close(); }
 
   const first = await client(browser);
   try {

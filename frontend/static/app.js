@@ -1,6 +1,6 @@
 import { createFileSaver } from './file-save.js';
 import { followSystemAppearance } from './appearance.js';
-import { defaultShortcuts, readShortcuts, saveShortcuts } from './mobile-navigation.js';
+import { defaultShortcuts, readShortcuts, saveShortcuts, telegramStartDestination } from './mobile-navigation.js';
 import { request, APIError, resetSessionBinding, adoptSession } from './api.js';
 import { installView, initializeInstall, promptInstall } from './install.js';
 import { productHelpView } from './product-help.js';
@@ -20,7 +20,7 @@ import { todayGoals } from './today-goals.js';
 import { createCoach } from './coach.js';
 import { createVariants } from './variants.js';
 import { createWellness } from './wellness.js';
-import { mountGymFinder } from './gym-finder.js';
+import { isMeetingsHash, mountGymFinder } from './gym-finder.js';
 import { createNutrition } from './nutrition.js';
 import { escapeHTML as esc, shortDays, goals, isoDate, monday, dateLabel, samplePlan, setTimeZone } from './format.js';
 import { shell, routes, overview, week, journal, journalPageSize, insights, about, lab, scenarios, scenarioPayload, sectionMenu, shortcutForm } from './views.js';
@@ -161,8 +161,10 @@ const pages = {
 function syncImportHistory() {
   features.setImportVisible(ready && route === 'activities' && state.importMode === 'queued' && !!state.profile && !document.hidden);
 }
-function render() {
+function render({ navigation = false } = {}) {
   const showGyms = ready && route === 'gyms';
+  const enterGymView = showGyms && (navigation || !gymPage);
+  const enterMeetings = enterGymView && isMeetingsHash(location.hash);
   const gymFocus = gymPage?.element.contains(document.activeElement) ? document.activeElement : null;
   if (!showGyms && gymPage) { gymPage.destroy(); gymPage = undefined; }
   const content = !ready ? `<section class="connection-state" role="status"><span class="wordmark">ритм<span>.</span></span><h1>${loadError ? 'Вернёмся к вашему ритму' : 'Загружаем ваше пространство'}</h1><p>${loadError ? 'Восстановите соединение или войдите в аккаунт, чтобы продолжить.' : 'Проверяем сохранённый план и дневник.'}</p></section>` : pages[route]();
@@ -173,11 +175,18 @@ function render() {
     const outlet = root.querySelector('#gym-outlet');
     if (gymPage) {
       outlet.replaceWith(gymPage.element);
-      gymFocus?.focus({ preventScroll: true });
-    } else gymPage = mountGymFinder(outlet, { openDialog, closeDialog, dialogHeader, saveFile: files.save, getState: () => state, onSessionChanged: blockChangedSession });
+      if (!navigation) gymFocus?.focus({ preventScroll: true });
+    } else gymPage = mountGymFinder(outlet, { openDialog, closeDialog, dialogHeader, saveFile: files.save, getState: () => state,
+      onSessionChanged: blockChangedSession, onChooseGyms: leaveMeetingsRoute });
+    if (enterGymView) gymPage.setLayer(enterMeetings ? 'friends' : 'gyms');
+  }
+  updatePageTitle();
+  if (enterMeetings) gymPage.openMeetings();
+  else if (navigation) {
+    window.scrollTo({ top: 0 });
+    document.getElementById('main').focus({ preventScroll: true });
   }
   syncImportHistory();
-  document.title = `${routes[route].title} · Ритм`;
   syncTelegramBack();
 }
 function syncTelegramBack() {
@@ -191,7 +200,19 @@ function telegramBack() {
   else if (route !== 'overview' && history.state?.rhythmMiniEntry === 'route') history.back();
   else if (route !== 'overview') navigate('overview');
 }
-function navigate(next) { if (route === next) return; location.hash = next; }
+function navigate(next) {
+  if (route !== next || (next === 'gyms' && isMeetingsHash(location.hash))) location.hash = next;
+}
+function updatePageTitle() {
+  const title = isMeetingsHash(location.hash) ? 'Мои встречи' : routes[route].title;
+  document.title = `${title} · Ритм`;
+}
+function leaveMeetingsRoute() {
+  if (!isMeetingsHash(location.hash)) return;
+  // The finder switched to public gyms. Keep its focus and let Back reopen meetings.
+  history.pushState(telegram ? { ...history.state, rhythmMiniEntry: 'route' } : history.state, '', '#gyms');
+  updatePageTitle();
+}
 function haptic() { if (telegram?.isVersionAtLeast('6.1')) telegram.HapticFeedback.notificationOccurred('success'); }
 function openDialog(content, trigger) {
   files.close();
@@ -578,7 +599,12 @@ window.addEventListener('hashchange', () => {
   // A new fragment entry can return to the previous section inside this Mini App.
   // The initial entry (including a deep link) must never navigate out of Telegram.
   if (telegram && !history.state?.rhythmMiniEntry) history.replaceState({ ...history.state, rhythmMiniEntry: 'route' }, '');
-  route = routeFromHash(); if (route !== 'week') historyView = null; closeDialog(); render(); if (route === 'nutrition' && ready) void nutrition.load(); window.scrollTo({ top: 0 }); document.querySelector('#main')?.focus({ preventScroll: true }); });
+  route = routeFromHash();
+  if (route !== 'week') historyView = null;
+  closeDialog();
+  render({ navigation: true });
+  if (route === 'nutrition' && ready) void nutrition.load();
+});
 dialog.addEventListener('click', event => { if (event.target === dialog) { const box = dialog.getBoundingClientRect(); if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) closeDialog(); } });
 dialog.addEventListener('cancel', event => { if (mutationBusy) event.preventDefault(); });
 
@@ -601,11 +627,13 @@ async function boot() {
     if (epoch !== stateEpoch) return;
     telegram = context.app; miniPreview = context.preview;
     if (telegram && !history.state?.rhythmMiniEntry) history.replaceState({ ...history.state, rhythmMiniEntry: 'root' }, '');
-    if (telegram?.initData) {
-      const value = await request('/api/auth/telegram', { initData: telegram.initData });
+    const initData = telegram?.initData;
+    if (initData) {
+      const value = await request('/api/auth/telegram', { initData });
       if (epoch !== stateEpoch) return;
       applyState(value);
-      // Trust only the authenticated server response, never initDataUnsafe.
+      const destination = telegramStartDestination(initData, location.hash, routes);
+      if (destination) history.replaceState(history.state, '', '#' + destination.route);
       route = routeFromHash();
     } else {
       const value = await request('/api/state');
