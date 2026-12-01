@@ -1,11 +1,23 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { inviteActions, meetingMarkers, socialMarkers } from '../static/social-map.js';
+import { inviteActions, meetingMarkers, meetingProximity, socialMarkers } from '../static/social-map.js';
 import { cityMatches, shownGyms } from '../static/gym-finder.js';
 
 const now = Date.parse('2026-12-01T12:00:00Z');
 const at = offset => new Date(now + offset).toISOString();
 const venue = { id: 'node/17', name: 'Зал у парка', lat: 55.75, lon: 37.61 };
+
+test('meetings distinguish an explicit gym check-in from an approximate or expired location', t => {
+  t.mock.method(Date, 'now', () => now);
+  const accepted = { status: 'accepted', place: venue };
+  const shared = { kind: 'gym', place: venue, lat: venue.lat, lon: venue.lon, expiresAt: at(1) };
+  assert.equal(meetingProximity(accepted, shared), 'Друг отметился в этом зале');
+  assert.match(meetingProximity(accepted, { ...shared, kind: 'live' }), /меньше 100 м/);
+  assert.match(meetingProximity(accepted, { ...shared, kind: 'live', lat: venue.lat + 0.02 }), /2,2 км/);
+  assert.equal(meetingProximity(accepted, { ...shared, expiresAt: at(0) }), '');
+  assert.equal(meetingProximity({ ...accepted, status: 'cancelled' }, shared), '');
+  assert.equal(meetingProximity(accepted), '');
+});
 
 test('only friends with unexpired consent have a pin, with no tracking or account fields', t => {
   t.mock.method(Date, 'now', () => now);
@@ -92,18 +104,33 @@ test('local and live POIs merge by OSM identity while preserving local place nam
   assert.equal(live.city, '');
 });
 
-test('area results sort by distance and include the boundary; a text query searches the full directory', () => {
+test('area searches keep matching gyms within the radius and sort them by distance', () => {
   const origin = { lat: 0, lon: 0 };
   const exact = { ...origin, id: 'node/1', name: 'Атлетика' };
-  const near = { ...origin, lat: .005, id: 'node/2' };
-  const far = { ...origin, lat: .1, id: 'node/3', name: 'Дальний зал' };
+  const near = { ...origin, lat: .005, id: 'node/2', name: 'Атлетика Парк' };
+  const far = { ...origin, lat: .1, id: 'node/3', name: 'Атлетика Вокзал' };
   const all = [far, near, exact];
   const area = { ...origin, radius: 1000 };
-  const shown = shownGyms(all, [], area, '');
-  assert.deepEqual(shown.map(gym => gym.id), [exact.id, near.id]);
-  assert.equal(shown[0].metres, 0);
-  assert.equal(Math.round(shown[1].metres), 556);
-  assert.deepEqual(shownGyms(all, [], { ...area, radius: 0 }, '').map(gym => gym.id), [exact.id]);
-  assert.deepEqual(shownGyms(all, [], area, 'дальний').map(gym => gym.id), [far.id]);
+  for (const query of ['', 'АТЛЕТИКА']) {
+    const shown = shownGyms(all, [], area, query);
+    assert.deepEqual(shown.map(gym => gym.id), [exact.id, near.id]);
+    assert.equal(shown[0].metres, 0);
+    assert.equal(Math.round(shown[1].metres), 556);
+    assert.deepEqual(shownGyms(all, [], { ...area, radius: 0 }, query).map(gym => gym.id), [exact.id]);
+  }
+  assert.deepEqual(shownGyms(all, [], area, 'вокзал'), []);
+  assert.deepEqual(shownGyms(all, [], undefined, 'вокзал'), [far]);
   assert.equal('metres' in near, false);
+});
+
+test('all query words can match the name and address of one merged venue in any order', () => {
+  const stored = { ...venue, name: 'Café-Fit', city: 'Москва', country: 'Россия' };
+  const live = { ...venue, name: stored.name, address: 'улица Зелёная, 12' };
+  const other = { ...venue, id: 'node/18', name: 'Café-Fit', address: 'улица Зелёная, 38' };
+  const area = { ...venue, radius: 3000 };
+  for (const scope of [undefined, area]) {
+    const results = shownGyms([other, stored], [live], scope, ' 12, москва / fit CAFÉ зеленая ');
+    assert.deepEqual(results.map(gym => gym.id), [stored.id]);
+    assert.deepEqual(shownGyms([other, stored], [live], scope, 'Россия 38'), []);
+  }
 });

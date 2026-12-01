@@ -30,6 +30,20 @@ async function verify(browser, engine, {width, height}) {
   };
   const pass = label => { checks.push({engine, width, label}); console.log(engine, width, 'PASS', label); };
   try {
+    const delayedPath = mobile ? '/gyms-world.json' : '/gym-cities.json';
+    const catalogLoads = [];
+    let failTransfer, finishRetry;
+    const delayed = new Promise(resolve => { failTransfer = resolve; });
+    const retried = new Promise(resolve => { finishRetry = resolve; });
+    await ctx.route(/\/(?:gyms-world|gym-cities)\.json$/, route => {
+      const path = new URL(route.request().url()).pathname;
+      const first = !catalogLoads.includes(path);
+      catalogLoads.push(path);
+      if (path === delayedPath) {
+        return first ? delayed.then(() => route.fulfill({status:503, body:''})) : retried.then(() => route.continue());
+      }
+      return route.continue();
+    });
     await ctx.route('https://tile.openstreetmap.org/**', route => {
       tiles++;
       return route.fulfill({ contentType:'image/png', body:pixel });
@@ -44,11 +58,15 @@ async function verify(browser, engine, {width, height}) {
       if (!centre) { transportErrors.push('The query did not bound its area'); return route.abort(); }
       if (requests.length === 1) return route.fulfill({ status:503, contentType:'application/json', body:'{}' });
       return route.fulfill({ json:{ elements:[{type:'node', id:1987654321, lat:Number(centre[1]), lon:Number(centre[2]),
-        tags:{name:fixtureName, leisure:'fitness_centre', 'addr:city':'Москва'}}] } });
+        tags:{name:fixtureName, leisure:'fitness_centre', 'addr:city':'Москва', 'addr:street':'улица Проверочная', 'addr:housenumber':'17'}}] } });
     });
     const page = await ctx.newPage();
     page.setDefaultTimeout(11000);
     page.on('pageerror', e => errors.push(e.message));
+    const dataRequests = [];
+    page.on('request', request => {
+      if (['fetch', 'xhr'].includes(request.resourceType())) dataRequests.push(request.url());
+    });
     const original = await record();
     assert.equal(original.profile, null, 'Use an isolated guest');
     assert.ok(original.sessionBinding);
@@ -61,6 +79,31 @@ async function verify(browser, engine, {width, height}) {
     const nearby = finder.locator('[data-nearby]');
     const dialog = page.locator('#dialog');
     await map.locator('.gym-map-country').first().waitFor({state:'attached'});
+    const input = finder.locator('#gym-query');
+    const suggestion = finder.locator('[data-city-index]').filter({hasText:'Москва'}).first();
+    await input.fill('Москва');
+    const available = mobile ? suggestion : venues.first();
+    await available.focus();
+    failTransfer();
+    const retry = finder.getByRole('button', {name:'Повторить загрузку'});
+    await retry.waitFor();
+    assert.ok(await available.evaluate(el => el === document.activeElement), 'A failed transfer preserves focus in the working catalogue');
+    if (mobile) {
+      assert.equal(await finder.locator('[data-gym-count]').textContent(), '');
+      assert.equal(await finder.getByText(/Совпадений в каталоге нет/).count(), 0);
+    }
+    await retry.focus();
+    await retry.press('Enter');
+    assert.ok(await input.evaluate(el => el === document.activeElement), 'Retry returns the keyboard to the search field');
+    await available.focus();
+    finishRetry();
+    await (mobile ? venues.first() : suggestion).waitFor();
+    assert.ok(await available.evaluate(el => el === document.activeElement), 'Completing the retry preserves the current focus');
+    assert.equal(await input.inputValue(), 'Москва');
+    assert.deepEqual(catalogLoads.toSorted(), ['/gyms-world.json', '/gym-cities.json', delayedPath].sort());
+    await input.fill('');
+    pass('The available catalogue works while the other transfer is delayed; retry fetches only the failed file');
+
     await map.locator('.gym-map-pin.is-group').first().waitFor();
     await venues.first().waitFor();
     assert.ok(await nearby.isDisabled(), 'Zoom into a neighbourhood before querying');
@@ -71,18 +114,39 @@ async function verify(browser, engine, {width, height}) {
     await page.screenshot({path:join(output, engine + '-' + width + '-world.png')});
     pass('Week opens the local world atlas with clustered markers and attribution');
 
-    const input = finder.locator('#gym-query');
+    const scope = finder.locator('#gym-search-scope');
     await input.fill('Москва');
-    const suggestion = finder.locator('[data-city-index]').filter({hasText:'Москва'}).first();
     await suggestion.waitFor();
     assert.equal(await venues.count(), 12, 'Moscow search returns the curated local selection');
     await suggestion.click();
     await finder.locator('#gym-results-title').getByText(/Москва/).waitFor();
+    const beforeFiltering = dataRequests.length;
+    await input.fill('6, Малая Дмитровка X-Fit');
+    await venues.filter({hasText:'X-Fit Ленком'}).getByText(/Малая Дмитровка, 6/).waitFor();
+    assert.equal(await venues.count(), 1);
+    await scope.getByText(/Москва.*25 км/).waitFor();
+    assert.equal(await map.locator('[data-gym-id]').count(), 1);
+    await input.fill('SportMix');
+    await finder.locator('.gym-empty').getByText(/в выбранной области/i).waitFor();
+    assert.equal(await venues.count(), 0);
+    assert.equal(await map.locator('[data-gym-id]').count(), 0);
+    await finder.getByRole('button', {name:'Весь мир', exact:true}).click();
+    await scope.getByText(/по всему миру/).waitFor();
+    assert.equal(await input.inputValue(), '');
+    await input.fill('SportMix');
+    await venues.filter({hasText:'Санкт-Петербург'}).getByText('SportMix', {exact:true}).waitFor();
+    assert.deepEqual(dataRequests.slice(beforeFiltering), [], 'Text filters and the world reset use the loaded catalogues');
+    pass('City filters combine the address and name; the world reset reveals venues outside the radius');
+
+    await input.fill('Moskva');
+    await suggestion.click();
     const button = venues.first();
     const id = await button.getAttribute('data-venue-id');
     const name = await button.locator('strong').innerText();
     await button.click();
     await dialog.getByRole('heading', {name, exact:true}).waitFor();
+    assert.equal(await button.getAttribute('aria-current'), 'location');
+    assert.equal(await finder.locator('[data-venue-id][aria-current]').count(), 1);
     const source = dialog.getByRole('link', {name:/OpenStreetMap/});
     assert.equal(await source.getAttribute('href'), 'https://www.openstreetmap.org/' + id);
     const catalog = await (await ctx.request.get(origin + '/gyms-world.json')).json();
@@ -120,14 +184,27 @@ async function verify(browser, engine, {width, height}) {
     await finder.locator('[data-live-status]').getByText(/недоступен|повторите|попробуйте/i).waitFor();
     assert.equal(requests.length, 1);
     assert.ok(await venues.count() > 0, 'Local gyms remain usable after the failed request');
+    await input.fill(fixtureName);
     await nearby.click();
     await finder.locator('[data-venue-id="' + fixtureID + '"]').getByText(fixtureName).waitFor();
+    assert.equal(await input.inputValue(), fixtureName);
     assert.equal(requests.length, 2, 'The manual retry sends one more query');
     assert.equal(requests[0], requests[1]);
     assert.deepEqual(transportErrors, []);
     assert.ok(tiles > 0, 'Street detail is requested after zooming');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'Area results fit the viewport');
     pass('Explicit area search survives a failed provider, then one retry adds a nearby venue');
+
+    const afterRetry = dataRequests.length;
+    await input.fill('проверочная 17 зал');
+    await finder.locator('[data-venue-id="' + fixtureID + '"]').waitFor();
+    assert.equal(await venues.count(), 1);
+    await input.fill('SportMix');
+    await finder.locator('.gym-empty').getByText(/в выбранной области/i).waitFor();
+    await scope.getByText(/3 км/).waitFor();
+    assert.equal(await venues.count(), 0);
+    assert.deepEqual(dataRequests.slice(afterRetry), []);
+    pass('Typing filters the loaded neighbourhood by address and keeps distant catalogue entries out');
 
     await page.goBack();
     await week.waitFor();

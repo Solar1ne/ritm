@@ -199,6 +199,9 @@ export async function createGymMap(element, { onSelect, onMove } = {}) {
     });
   }
   function drawGyms() {
+    const focused = document.activeElement;
+    const focusedPin = element.contains(focused) ? focused.closest('.gym-map-pin') : null;
+    let nextFocus;
     markers.clearLayers();
     for (const group of markerGroups(map, gyms)) {
       const venues = group.gyms;
@@ -219,6 +222,7 @@ export async function createGymMap(element, { onSelect, onMove } = {}) {
       pin.setAttribute('aria-label', label);
       if (clustered) pin.classList.add('is-group');
       else pin.dataset.gymId = String(gym.id);
+      if (!clustered && focusedPin?.dataset.gymId === pin.dataset.gymId && map.getBounds().contains(position)) nextFocus = pin;
       const activate = () => {
         if (clustered) {
           const zoom = Math.min(13, Math.max(map.getZoom() + 1, map.getBoundsZoom(bounds, false, [64, 64])));
@@ -236,6 +240,9 @@ export async function createGymMap(element, { onSelect, onMove } = {}) {
     }
     paintSelection();
     drawLabels();
+    if (focusedPin && !focusedPin.isConnected) {
+      (nextFocus || element).focus({ preventScroll: true });
+    }
   }
   function zoomChanged() {
     const showStreets = !publicView && map.getZoom() >= streetZoom;

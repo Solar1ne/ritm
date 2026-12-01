@@ -45,6 +45,9 @@
 .gym-switch { display:inline-flex; margin:0 0 16px; }
 .gym-switch button { min-height:44px; }
 .gym-social h2 { font:400 22px/1.35 var(--display); margin:0; }
+.gym-social-heading { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:0 12px; }
+.gym-social [data-social-message] { margin:0; }
+.gym-social [data-social-message]:not(:empty) { padding:8px 12px; background:var(--bg); border-inline-start:2px solid var(--line); }
 .gym-social h3 { font-size:16px; margin:0 0 8px; }
 .gym-social section { padding-top:16px; margin-top:16px; border-top:1px solid var(--line); }
 .gym-social p, .gym-social small { font-size:13px; line-height:1.55; }
@@ -52,9 +55,73 @@
 .gym-social li { display:grid; border-bottom:1px solid var(--line); padding-block:8px; }
 .gym-social li div, .gym-social-actions { display:flex; flex-wrap:wrap; gap:4px 10px; }
 .gym-social .text-link, .gym-social .button { min-height:44px; }
-.gym-social form, .gym-social label, .gym-social output { display:grid; gap:6px; }
+.gym-social form, .gym-social label, .gym-social output { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; }
 .gym-social form { margin-top:12px; }
 .gym-social label { font-size:13px; }
 .gym-social input, .gym-social select { width:100%; min-width:0; min-height:44px; padding:8px; background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:8px; }
 .gym-social output { font-weight:600; overflow-wrap:anywhere; }
 .gym-social-status { color:var(--green); font-weight:600; }
+
+.gym-list button { padding-inline:10px; border-radius:8px; }
+.gym-list button[aria-current="location"] {
+  color:var(--green);
+  background:var(--green-soft);
+  box-shadow:inset 3px 0 var(--green);
+}
+@media (hover:hover) {
+  .gym-list button:hover, .gym-cities button:hover { background:var(--green-soft); }
+}
+.gym-social [data-invitations]:not(:empty) { margin-top:18px; }
+.gym-social [data-invitations] ul { display:grid; gap:10px; }
+.gym-social [data-invitations] li {
+  gap:5px;
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:12px;
+}
+.meeting-status {
+  justify-self:start;
+  padding:3px 8px;
+  border-radius:6px;
+  color:var(--muted);
+  background:var(--bg);
+  font-size:12px;
+  font-weight:600;
+}
+.meeting-status[data-status="pending"] { color:var(--accent); background:var(--accent-soft); }
+.meeting-status[data-status="accepted"] { color:var(--green); background:var(--green-soft); }
+
+#gym-search-scope { margin: 0; }
+.gym-social [data-friend-id], .gym-social [data-meeting-id] { overflow-wrap:anywhere; scroll-margin-block: 20px 96px; }
+.gym-social [data-friend-id]:focus, .gym-social [data-meeting-id]:focus {
+  outline: 2px solid var(--green);
+  outline-offset: -2px;
+  border-radius: 10px;
+}
+.gym-social [data-friend-id] { padding: 10px; }
+.gym-social [data-code-card] {
+  display: grid;
+  gap: 8px;
+  margin-block: 6px 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--green-soft);
+}
+.gym-social [data-code] { font-family: ui-monospace, monospace; }
+.gym-social [data-code-card] button { justify-self: start; }
+.gym-social [data-code-status]:empty { margin: 0; }
+.gym-social .meeting-time-options { display:flex; flex-wrap:wrap; gap:6px; }
+.gym-social .meeting-time-options button { flex: 1 1 auto; padding-inline: 8px; }
+.gym-social [data-meeting-group]:not(:first-child) { margin-top: 12px; }
+.gym-social .meeting-group-title { margin: 0; font-size: 15px; }
+.gym-social [data-meeting-id] time { color:var(--ink); font-size:14px; font-variant-numeric:tabular-nums; }
+.gym-social [data-meeting-id] .text-link { font-size:12px; }
+.gym-social [data-meeting-group=reply] li { border-inline-start:3px solid var(--accent); }
+.gym-social details[data-meeting-group] > summary { cursor: pointer; min-height: 44px; align-content: center; }
+@media (min-width: 901px) and (min-height: 740px) {
+  .gym-layout:has(.gym-social:not([hidden])) > .gym-map-column {
+    position: sticky;
+    top: 16px;
+  }
+}

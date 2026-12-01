@@ -1,4 +1,4 @@
-// Two isolated browser contexts register fresh synthetic accounts on the local Go server.
+// Three isolated browser contexts register fresh synthetic accounts on the local Go server.
 // Public tile images are intercepted. The test never contacts a map provider or Telegram.
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
@@ -55,6 +55,9 @@ async function freshMember(browser, name, engine) {
   };
   await ctx.addInitScript(() => {
     window.qaGeoCalls = 0;
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: {
+      writeText: async value => { window.qaCopiedCode = value; },
+    } });
     const geolocation = navigator.geolocation;
     const get = geolocation.getCurrentPosition.bind(geolocation);
     geolocation.getCurrentPosition = (...args) => { window.qaGeoCalls++; return get(...args); };
@@ -107,8 +110,11 @@ async function verify(engine, browser) {
     pass('Public map requests no social state; opening Friends starts hidden without GPS or street tile requests.');
 
     const code = await a.submit('createCode', () => a.action('code').click());
-    const codeText = await a.finder.locator('[data-code]').textContent();
-    assert.ok(code.code && codeText.includes(code.code));
+    const codeText = await a.finder.locator('[data-code]').inputValue();
+    assert.ok(code.code && codeText === code.code);
+    assert.equal(await a.page.evaluate(() => window.qaCopiedCode), undefined);
+    await a.action('copyCode').click();
+    assert.equal(await a.page.evaluate(() => window.qaCopiedCode), code.code);
     assert.ok(!(await a.socialState()).code);
     const accept = b.finder.locator('[data-social-form=redeem]');
     await accept.locator('input').fill(code.code);
@@ -126,23 +132,47 @@ async function verify(engine, browser) {
     const gymName = await card.locator('#dialog-title').innerText();
     await card.locator('[data-action=gym-meet]').click();
     await a.finder.locator('[data-place]').getByText(gymName,{exact:true}).waitFor();
+    await a.page.waitForFunction(() => document.activeElement?.name === 'when');
     await a.submit('shareGym', () => a.action('checkin').click());
     await b.refresh();
     await b.finder.locator('[data-friends]').getByText(gymName,{exact:true}).waitFor();
     await b.action('point').click();
     await b.finder.locator('.gym-map-pin.is-friend').waitFor();
     assert.equal(b.metrics.tiles,0);
+    await b.finder.getByRole('button', {name:'Друг на карте: Лада',exact:true}).press('Enter');
+    const friend = b.finder.locator('[data-friend-id]').filter({hasText:'Лада'});
+    assert.equal(await friend.evaluate(row => row === document.activeElement), true);
+    await friend.locator('[data-social=meet-at-checkin]').click();
+    const planned = b.finder.locator('[data-social-form=invite]');
+    assert.equal(await planned.locator('option:checked').innerText(), 'Лада');
+    assert.equal(await b.finder.locator('[data-place]').innerText(), gymName);
+    assert.equal(await planned.locator('[name=when]').evaluate(field => field === document.activeElement), true);
+    await planned.getByRole('button', {name:'Завтра в 19:00'}).click();
+    assert.match(await planned.locator('[name=when]').inputValue(), /T19:00$/);
+    assert.ok(!b.metrics.commands.includes('invite'));
+    pass('A friend marker opens the right card. Their gym check-in preselects the public venue and the person without sending a message.');
+
     const invite = a.finder.locator('[data-social-form=invite]');
-    const start = await a.page.evaluate(() => new Date(Date.now()+3600*1000).toISOString().slice(0,16));
-    await invite.locator('[name=when]').fill(start);
-    await a.submit('invite', () => invite.locator('button').click());
+    await invite.getByRole('button', {name:'Через час'}).click();
+    const expectedStart = await invite.locator('[name=when]').inputValue();
+    const sent = await a.submit('invite', () => invite.getByRole('button', {name:'Пригласить на тренировку'}).click());
+    assert.equal(Date.parse(sent.invitations[0].startsAt), Date.parse(expectedStart + ':00Z'));
     await b.refresh();
+    const reply = b.finder.locator('[data-meeting-group=reply]');
+    await reply.getByRole('button', {name:'Принять'}).waitFor();
+    assert.equal(await reply.getByRole('button').first().innerText(), 'Принять');
+    assert.equal(Date.parse(await reply.locator('time').getAttribute('datetime')), Date.parse(sent.invitations[0].startsAt));
+    await reply.screenshot({path:join(output,engine+'-incoming.png')});
     await b.submit('acceptInvite', () => b.action('acceptInvite').click());
     await a.refresh();
+    await b.finder.locator('[data-meeting-group=upcoming]').getByText('Встреча подтверждена').waitFor();
     for (const member of members) await member.finder.locator('[data-invitations]').getByText('Встреча подтверждена').waitFor();
+    await b.finder.locator('[data-invitations]').getByText('Друг отметился в этом зале').waitFor();
     assert.equal(await a.geoCalls(),0);
     await b.action('meeting').click();
-    await b.finder.getByRole('button',{name:'Место встречи: ' + gymName,exact:true}).waitFor();
+    const meetingPin = b.finder.getByRole('button',{name:'Место встречи: ' + gymName,exact:true});
+    await meetingPin.press('Enter');
+    assert.equal(await b.page.evaluate(() => document.activeElement?.dataset.meetingId), sent.invitations[0].id);
     await b.finder.getByRole('button',{name:'Друг на карте: Лада',exact:true}).waitFor();
     await b.finder.locator('.gym-map-city-note').waitFor();
     assert.ok(await b.finder.locator('.gym-map-graticule').count()>0);
@@ -153,18 +183,80 @@ async function verify(engine, browser) {
     await b.finder.locator('.gym-layout').screenshot({path:join(output,engine+'-meeting.png')});
     pass('A real catalog gym can be shared for one hour and a meeting confirmed by the second member without location permission.');
 
+    const draftTime = await planned.locator('[name=when]').inputValue();
+    const draftFriend = await planned.locator('select').inputValue();
+    const writesBeforeOutage = b.metrics.commands.length;
+    const socialURL = '**/api/social';
+    const unavailable = route => route.request().method() === 'GET'
+      ? route.fulfill({status:503, json:{error:{message:'Данные временно недоступны.'}}}) : route.fallback();
+    await b.page.route(socialURL, unavailable);
+    try {
+      await b.action('refresh').click();
+      await b.finder.getByRole('button', {name:'Повторить загрузку', exact:true}).waitFor();
+      await b.finder.locator('[data-friends]').getByText('Список друзей временно недоступен.').waitFor();
+      assert.equal(await b.finder.locator('.gym-map-pin.is-friend, .gym-map-pin.is-meeting').count(), 0);
+      assert.equal(await planned.isVisible(), true);
+      assert.equal(await planned.locator('[name=when]').inputValue(), draftTime);
+      assert.equal(await planned.locator('select').inputValue(), draftFriend);
+      assert.equal(await planned.getByRole('button', {name:'Пригласить на тренировку'}).isDisabled(), true);
+    } finally { await b.page.unroute(socialURL, unavailable); }
+    await b.refresh();
+    await b.finder.locator('[data-meeting-group=upcoming]').getByText('Встреча подтверждена').waitFor();
+    assert.equal(await planned.locator('select').inputValue(), draftFriend);
+    assert.equal(await planned.locator('[name=when]').inputValue(), draftTime);
+    assert.equal(await planned.getByRole('button', {name:'Пригласить на тренировку'}).isEnabled(), true);
+    assert.equal(b.metrics.commands.length, writesBeforeOutage);
+    pass('During an API outage private markers disappear; the draft remains visible and blocked. Retrying restores the verified recipient without submitting the draft.');
+
+    const uids = [];
+    for (const member of members) {
+      const expected = (await member.socialState()).invitations[0];
+      const saved = member.page.waitForEvent('download');
+      await member.finder.getByRole('button', {name:'В календарь'}).click();
+      const download = await saved;
+      assert.match(download.suggestedFilename(), /^rhythm-meeting-[0-9TZ]+\.ics$/);
+      const data = [];
+      for await (const chunk of await download.createReadStream()) data.push(chunk);
+      const file = Buffer.concat(data).toString('utf8').replaceAll('\r\n ', '');
+      assert.ok(file.includes('LOCATION:' + gymName));
+      assert.ok(file.includes('GEO:' + expected.place.lat.toFixed(6) + ';' + expected.place.lon.toFixed(6)));
+      assert.ok(file.includes('DTSTART:' + new Date(expected.startsAt).toISOString().replaceAll(/[-:]/g, '').slice(0, 15) + 'Z'));
+      assert.ok(!file.includes(expected.friendId) && !file.includes(member.account.sessionBinding));
+      uids.push(file.split('\r\n').find(line => line.startsWith('UID:')));
+    }
+    assert.ok(uids[0]); assert.equal(uids[0], uids[1]);
+    pass('Both calendar downloads include the public venue, one stable UID and the agreed start.');
+
     await a.submit('cancelInvite', () => a.action('cancelInvite').click());
     await b.refresh();
-    await b.finder.locator('[data-invitations]').getByText('Встреча отменена').waitFor();
+    const closed = b.finder.locator('[data-meeting-group=history]');
+    if (!await closed.evaluate(group => group.open)) await closed.locator('summary').click();
+    await closed.getByText('Встреча отменена').waitFor();
     assert.equal(await b.finder.locator('.gym-map-pin.is-meeting').count(),0);
+    assert.equal(await b.action('calendar').count(),0);
+    const hostHistory = a.finder.locator('[data-meeting-group=history]');
+    await hostHistory.locator('summary').click();
+    const writesBeforePlanning = a.metrics.commands.length;
+    await hostHistory.getByRole('button', {name:'Выбрать новое время'}).click();
+    assert.equal(await invite.locator('select option:checked').innerText(), 'Денис');
+    assert.equal(await a.finder.locator('[data-place]').innerText(), gymName);
+    assert.equal(await invite.locator('[name=when]').evaluate(field => field === document.activeElement), true);
+    assert.equal(a.metrics.commands.length, writesBeforePlanning);
     const later = await a.page.evaluate(() => new Date(Date.now()+2*3600*1000).toISOString().slice(0,16));
     await invite.locator('[name=when]').fill(later);
-    await a.submit('invite', () => invite.locator('button').click());
+    const replanned = await a.submit('invite', () => invite.getByRole('button', {name:'Пригласить на тренировку'}).click());
+    assert.ok(replanned.invitations.some(item => item.id === sent.invitations[0].id && item.status === 'cancelled'));
+    assert.ok(replanned.invitations.some(item => item.id !== sent.invitations[0].id && item.status === 'pending' &&
+      item.place.id === sent.invitations[0].place.id && item.friendId === sent.invitations[0].friendId &&
+      Date.parse(item.startsAt) === Date.parse(later + ':00Z')));
+    pass('A cancelled meeting opens a new draft for the same recipient and gym. Only explicit submission creates the new invitation.');
     await b.refresh();
     await b.submit('acceptInvite', () => b.action('acceptInvite').click());
     await b.submit('declineInvite', () => b.action('declineInvite').click());
     await a.refresh();
-    await a.finder.locator('[data-invitations]').getByText('Предложение отклонено').waitFor();
+    const history = a.finder.locator('[data-meeting-group=history]');
+    if (!await history.evaluate(group => group.open)) await history.locator('summary').click();
+    await history.getByText('Предложение отклонено').waitFor();
     assert.equal(await a.finder.locator('.gym-map-pin.is-meeting').count(),0);
     pass('After acceptance, the host can cancel and the guest can withdraw. Both changes remove the meeting pin from the other map.');
 
@@ -190,22 +282,69 @@ async function verify(engine, browser) {
     const before = [await a.geoCalls(),a.metrics.commands.length,a.metrics.reads];
     await a.page.clock.runFor(32000);
     assert.deepEqual([await a.geoCalls(),a.metrics.commands.length,a.metrics.reads],before);
-    await a.layer('friends').click();
-    await a.action('hide').waitFor();
-    await a.submit('stopSharing', () => a.action('hide').click());
+    await a.page.route(socialURL, unavailable);
+    try {
+      await a.layer('friends').click();
+      await a.finder.getByRole('button', {name:'Повторить загрузку', exact:true}).waitFor();
+      assert.equal((await a.socialState()).presence.kind, 'live');
+      const stopped = await a.submit('stopSharing', () => a.action('hide').click());
+      assert.equal(stopped.presence, undefined);
+      assert.equal((await a.socialState()).presence, undefined);
+    } finally { await a.page.unroute(socialURL, unavailable); }
     await b.refresh();
     await b.finder.locator('[data-friends]').getByText('Нет открытой отметки').waitFor();
     assert.equal(await b.finder.locator('.gym-map-pin.is-friend').count(),0);
-    pass('Returning to public gyms stops geolocation and social polling. Hiding removes the point from the friend map.');
+    pass('Returning to public gyms stops geolocation and social polling. Even if the next read fails, explicitly hiding revokes the live point for the other account.');
+
+    const thirdName = 'МарияИзКлубаСовместныхТренировок';
+    const c = await freshMember(browser, thirdName, engine); members.push(c);
+    await c.layer('friends').click();
+    const extraCode = await c.submit('createCode', () => c.action('code').click());
+    await accept.locator('input').fill(extraCode.code);
+    await b.submit('redeemCode', () => accept.locator('button').click());
+    assert.equal(await planned.locator('option:checked').innerText(), 'Лада');
+    const retainedTime = await planned.locator('[name=when]').inputValue();
+    const originalViewport = b.page.viewportSize();
+    await b.page.setViewportSize({width:320,height:originalViewport.height});
+    const thirdCard = b.finder.locator('[data-friend-id]').filter({hasText:thirdName});
+    assert.ok(await thirdCard.evaluate(row => row.scrollWidth <= row.clientWidth + 1));
+    assert.ok(await planned.evaluate(form => form.scrollWidth <= form.clientWidth + 1));
+    assert.ok(await b.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+    await b.page.setViewportSize(originalViewport);
+
+    const archived = closed.locator('[data-meeting-id]').first();
+    const archivedId = await archived.getAttribute('data-meeting-id');
+    await archived.getByRole('button', {name:'Место встречи'}).click();
+    await meetingPin.waitFor();
+    await c.action('choose').click();
+    await c.finder.locator('[data-venue-id]').first().click();
+    await c.page.locator('#dialog [data-action=gym-meet]').click();
+    await c.submit('shareGym', () => c.action('checkin').click());
+    await meetingPin.focus();
+    const poll = b.page.waitForResponse(response => new URL(response.url()).pathname === '/api/social' && response.request().method() === 'GET');
+    await b.page.clock.fastForward(15000);
+    assert.equal((await poll).status(), 200);
+    await b.finder.getByRole('button', {name:'Друг на карте: ' + thirdName,exact:true}).waitFor({state:'attached'});
+    assert.equal(await meetingPin.evaluate(pin => pin === document.activeElement), true);
+    await meetingPin.press('Enter');
+    assert.equal(await b.page.evaluate(() => document.activeElement?.dataset.meetingId), archivedId);
 
     a.page.once('dialog', dialog => dialog.accept());
     await a.submit('removeFriend', () => a.action('remove').click());
     await b.refresh();
-    for (const member of members) {
-      assert.deepEqual((await member.socialState()).friends,[]);
-      assert.equal(await member.finder.locator('[data-invitations] li').count(),0);
-    }
-    pass('Removing the friendship also removes its meetings from both accounts.');
+    assert.deepEqual((await a.socialState()).friends, []);
+    assert.deepEqual((await b.socialState()).friends.map(person => person.name), [thirdName]);
+    assert.equal(await b.finder.locator('[data-invitations] li').count(), 0);
+    assert.equal(await a.finder.locator('[data-invitations] li').count(), 0);
+    await meetingPin.waitFor({state:'detached'});
+    pass('The manually selected place of a closed meeting survives an unrelated check-in and disappears as soon as the friendship ends.');
+    assert.equal(await planned.locator('select').inputValue(), '');
+    assert.equal(await planned.locator('[name=when]').inputValue(), retainedTime);
+    const outgoing = b.metrics.commands.filter(type => type === 'invite').length;
+    await planned.getByRole('button', {name:'Пригласить на тренировку'}).click();
+    assert.equal(await planned.evaluate(form => form.checkValidity()), false);
+    assert.equal(b.metrics.commands.filter(type => type === 'invite').length, outgoing);
+    pass('Removing the intended recipient clears the choice in an open draft and removes shared meetings. Another friend cannot silently replace them.');
 
     // Re-link so a stale tab holds real private data at the moment another tab signs out.
     const nextCode = await a.submit('createCode', () => a.action('code').click());

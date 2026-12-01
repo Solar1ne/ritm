@@ -174,7 +174,7 @@ function render() {
     if (gymPage) {
       outlet.replaceWith(gymPage.element);
       gymFocus?.focus({ preventScroll: true });
-    } else gymPage = mountGymFinder(outlet, { openDialog, closeDialog, dialogHeader, getState: () => state, onSessionChanged: blockChangedSession });
+    } else gymPage = mountGymFinder(outlet, { openDialog, closeDialog, dialogHeader, saveFile: files.save, getState: () => state, onSessionChanged: blockChangedSession });
   }
   syncImportHistory();
   document.title = `${routes[route].title} · Ритм`;
