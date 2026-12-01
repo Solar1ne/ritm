@@ -6,13 +6,14 @@ import { consistencyView } from './consistency-ui.js';
 import { escapeHTML as esc, dayNames, shortDays, goals, isoDate, monday, addDays, dateLabel, weekLabel, samplePlan, latestWellbeing, sessionIcon, plural } from './format.js';
 
 export const routes = {
+  gyms: { title: 'Карта залов', icon: 'pin' },
   overview: { title: 'Сегодня', icon: 'home' }, week: { title: 'План недели', icon: 'calendar' }, journal: { title: 'Мой дневник', icon: 'book' },
   habits: { title: 'Привычки', icon: 'check' }, insights: { title: 'Прогресс', icon: 'chart' }, activities: { title: 'Моё движение', icon: 'run' }, exercises: { title: 'Упражнения', icon: 'run' }, wellness: { title: 'Измерения', icon: 'heart' }, nutrition: { title: 'Питание', icon: 'plate' }, assistant: { title: 'Помощник', icon: 'spark' }, about: { title: 'Как работает Ритм', icon: 'spark' }, lab: { title: 'Лаборатория PoC', icon: 'flask' },
 };
 const actionButton = (action, text, glyph = 'plus', classes = 'primary') => `<button class="button ${classes}" data-action="${action}" aria-label="${esc(text)}">${icon(glyph)}<span class="button-label">${text}</span></button>`;
 const empty = (title, text, action, label, glyph = 'leaf') => `<div class="empty-state">${icon(glyph)}<h2>${title}</h2><p>${text}</p>${actionButton(action, label)}</div>`;
 const heading = (eyebrow, title, subtitle, action = '') => `<div class="page-heading"><div><p class="eyebrow">${eyebrow}</p><h1>${title}</h1>${subtitle ? `<p class="subtitle">${subtitle}</p>` : ''}</div>${action}</div>`;
-const compactTitle = { overview: 'Сегодня', week: 'План', journal: 'Дневник', habits: 'Привычки',
+const compactTitle = { gyms: 'Залы', overview: 'Сегодня', week: 'План', journal: 'Дневник', habits: 'Привычки',
   insights: 'Прогресс', activities: 'Движение', exercises: 'Техника', wellness: 'Замеры',
   nutrition: 'Питание', assistant: 'Помощник', about: 'О Ритме', lab: 'PoC' };
 
@@ -23,7 +24,7 @@ export function shell(state, route, content, options = {}) {
   return `<div class="shell">
     <aside class="sidebar" aria-label="Навигация"><a class="brand" href="#overview" aria-label="Ритм — главная"><div><span class="wordmark">ритм<span>.</span></span><p class="brand-caption">Дневник активности</p></div></a>
       <p class="nav-caption" id="nav-diary">Мой дневник</p><nav aria-labelledby="nav-diary">${['overview', 'week', 'journal', 'habits', 'insights', 'assistant'].map(key => navLink(key, route, false, state.ai?.configured)).join('')}</nav>
-      <p class="nav-caption nav-group" id="nav-tools">Инструменты</p><nav aria-labelledby="nav-tools">${['activities', 'exercises', 'wellness', 'nutrition'].map(key => navLink(key, route)).join('')}</nav>
+      <p class="nav-caption nav-group" id="nav-tools">Инструменты</p><nav aria-labelledby="nav-tools">${['activities', 'exercises', 'gyms', 'wellness', 'nutrition'].map(key => navLink(key, route)).join('')}</nav>
       <div class="nav-divider"></div><nav aria-label="О проекте">${['about', 'lab'].map(key => navLink(key, route)).join('')}</nav>
       <div class="sidebar-bottom">
       <button class="account" data-action="settings"><span class="avatar">${esc(state.profile?.name?.[0]?.toUpperCase() || 'Р')}</span><span><p>${esc(name)}</p><small>${state.identity === 'telegram' ? 'Подключён Telegram' : state.identity === 'account' ? 'Аккаунт Ритма' : 'Гостевой дневник'}</small></span>${icon('settings')}</button></div>
@@ -34,12 +35,12 @@ export function shell(state, route, content, options = {}) {
       ${state.accountsEnabled && state.identity === 'guest' && (state.entries?.length || state.workouts?.length || state.bodyEntries?.length || state.habits?.length || state.movementGoals?.length) ? '<div class="notice guest-access"><span>Гостевой дневник доступен в этом браузере.</span><button class="button outline" data-action="account-register">Сохранить доступ</button></div>' : ''}
       ${options.preview ? '<div class="notice"><span>Предпросмотр Mini App. Для входа через Telegram откройте приложение из меню вашего бота.</span></div>' : ''}
       ${options.draft ? '<div class="notice"><span>Есть несохранённая отметка. Дневник пока не обновлён.</span><button class="button outline" data-action="draft">Открыть черновик</button></div>' : ''}
-      <main id="main" class="page" tabindex="-1">${content}</main><footer class="bottom-note"><span>Ритм · Дневник активности</span><div><a data-action="public-page" href="/privacy.html">Конфиденциальность</a><a data-action="public-page" href="/support.html">Помощь</a></div></footer></div>
+      <main id="main" class="page" data-section="${esc(route)}" tabindex="-1">${content}</main><footer class="bottom-note"><span>Ритм · Дневник активности</span><div><a data-action="public-page" href="/privacy.html">Конфиденциальность</a><a data-action="public-page" href="/support.html">Помощь</a></div></footer></div>
       <nav class="mobile-nav" aria-label="Основная навигация">${['overview', ...(options.shortcuts || defaultShortcuts)].map(key => navLink(key, route, true)).join('')}<button data-action="menu" class="${route !== 'overview' && !(options.shortcuts || defaultShortcuts).includes(route) ? 'active' : ''}" aria-label="Ещё, все разделы" aria-haspopup="dialog">${icon('plus')}<span>Ещё</span></button></nav></div>`;
 }
 
 export function sectionMenu(active, shortcuts = defaultShortcuts) {
-  const descriptions = { week: 'Расписание занятий', journal: 'Сон и самочувствие', insights: 'История и динамика', activities: 'Тренировки и импорт', exercises: 'Техника движений', wellness: 'Показатели тела', nutrition: 'Меню и покупки', habits: 'Отметки и цели', assistant: 'Вопросы по дневнику', about: 'Возможности Ритма', lab: 'Проверка адаптации' };
+  const descriptions = { gyms: 'Спортивные залы и встречи', week: 'Расписание занятий', journal: 'Сон и самочувствие', insights: 'История и динамика', activities: 'Тренировки и импорт', exercises: 'Техника движений', wellness: 'Показатели тела', nutrition: 'Меню и покупки', habits: 'Отметки и цели', assistant: 'Вопросы по дневнику', about: 'Возможности Ритма', lab: 'Проверка адаптации' };
   const remaining = Object.keys(routes).filter(key => key !== 'overview' && !shortcuts.includes(key));
   return `<nav class="section-menu" aria-label="Все разделы Ритма">${remaining.map(key => `<a href="#${key}" data-action="menu-route" data-route="${key}" ${key === active ? 'aria-current="page"' : ''}><span class="section-menu-icon">${icon(routes[key].icon)}</span><strong>${routes[key].title}</strong><span>${descriptions[key]}</span></a>`).join('')}</nav>
     <div class="menu-actions"><button class="button outline" data-action="edit-shortcuts">${icon('settings')}Настроить вкладки</button>
@@ -175,7 +176,7 @@ export function week(state, showNext = false, history = null) {
   const decision = state.decision;
   const weeks = [...(state.weeks || [])].filter(w => w.weekStart <= state.currentWeekStart).sort((a,b) => b.weekStart.localeCompare(a.weekStart));
   const navigation = `${heading('ПРОСТРАНСТВО ДЛЯ ДВИЖЕНИЯ', 'План недели', 'Достаточно делать то, что подходит именно вам.', actionButton('profile', demo ? 'Создать мой план' : 'Настроить', 'settings', 'outline'))}
-    <div class="feature-toolbar"><a class="button outline" href="#exercises">${icon('run')}Техника упражнений</a><span class="small-print">Демонстрации движений, пошаговые инструкции и частые ошибки.</span></div>
+    <div class="feature-toolbar"><a class="button outline" href="#exercises">${icon('run')}Техника упражнений</a><span class="small-print">Демонстрации движений, пошаговые инструкции и частые ошибки.</span><a class="button outline" href="#gyms">${icon('pin')}Найти зал</a></div>
     ${demo ? '<div class="notice"><span>Это пример недели. Настройте цель и дни, чтобы создать собственный план.</span><button class="button primary" data-action="profile">Начать</button></div>' : ''}
     <div class="tabs" role="group" aria-label="Неделя плана"><button class="tab ${!showNext && !isHistory ? 'active' : ''}" data-action="week-current" aria-pressed="${!showNext && !isHistory}">Эта неделя</button><button class="tab ${showNext ? 'active' : ''}" data-action="week-next" aria-pressed="${showNext}" ${demo ? 'disabled' : ''}>${accepted ? 'Следующая · принята' : 'Предложение на следующую'}</button></div>
     ${weeks.length > 1 ? `<label class="week-picker"><span>История расписаний</span><select id="week-select" aria-label="Выбрать сохранённую неделю">${weeks.map(w => `<option value="${esc(w.weekStart)}" ${(history?.weekStart || plan?.weekStart) === w.weekStart ? 'selected' : ''}>${weekLabel(w.weekStart)}${w.weekStart === state.currentWeekStart ? ' · текущая' : ''}</option>`).join('')}</select></label>` : ''}`;

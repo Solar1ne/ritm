@@ -20,6 +20,7 @@ import { todayGoals } from './today-goals.js';
 import { createCoach } from './coach.js';
 import { createVariants } from './variants.js';
 import { createWellness } from './wellness.js';
+import { mountGymFinder } from './gym-finder.js';
 import { createNutrition } from './nutrition.js';
 import { escapeHTML as esc, shortDays, goals, isoDate, monday, dateLabel, samplePlan, setTimeZone } from './format.js';
 import { shell, routes, overview, week, journal, journalPageSize, insights, about, lab, scenarios, scenarioPayload, sectionMenu, shortcutForm } from './views.js';
@@ -34,7 +35,7 @@ let pendingDraft = readDraft();
 let pendingEntry = pendingDraft?.entry || null;
 let entryID = '', activeSession = null;
 let ready = false, lastSuccess = null, staleError = ''; 
-let telegramInitialization;
+let telegramInitialization, gymPage;
 let mutationBusy = false;
 let progressDays = 7, activityDays = 30, journalFilter = 'all', journalDate = '', journalLimit = journalPageSize, historyView = null;
 let dialogReturnFocus = null, refreshPending = false, refreshing = false, lifecycleTimer, stateEpoch = 0;
@@ -100,6 +101,7 @@ const account = createAccount({
 });
 function resetDiaryViews() {
   refreshPending = false;
+  gymPage?.destroy(); gymPage = undefined;
   features.reset();
   coach.reset();
   variants.reset();
@@ -151,6 +153,7 @@ const pages = {
   wellness: wellness.view,
   nutrition: nutrition.view,
   exercises: exerciseLibrary.view,
+  gyms: () => '<div id="gym-outlet"></div>',
   assistant: () => coach.view() + `<div id="rules-helper">${features.assistant()}</div>`,
   lab: () => lab(labResult, labBusy),
   about: () => about(telegramEntry),
@@ -159,10 +162,20 @@ function syncImportHistory() {
   features.setImportVisible(ready && route === 'activities' && state.importMode === 'queued' && !!state.profile && !document.hidden);
 }
 function render() {
+  const showGyms = ready && route === 'gyms';
+  const gymFocus = gymPage?.element.contains(document.activeElement) ? document.activeElement : null;
+  if (!showGyms && gymPage) { gymPage.destroy(); gymPage = undefined; }
   const content = !ready ? `<section class="connection-state" role="status"><span class="wordmark">ритм<span>.</span></span><h1>${loadError ? 'Вернёмся к вашему ритму' : 'Загружаем ваше пространство'}</h1><p>${loadError ? 'Восстановите соединение или войдите в аккаунт, чтобы продолжить.' : 'Проверяем сохранённый план и дневник.'}</p></section>` : pages[route]();
   root.innerHTML = shell(state, route, content, { shortcuts, preview: miniPreview, error: loadError, stale: staleError, lastSuccess, draft: ready && Boolean(pendingEntry) });
   // On narrow screens the latest observations should be visible first.
   root.querySelectorAll('.history-chart.month').forEach(chart => { chart.scrollLeft = chart.scrollWidth; });
+  if (showGyms) {
+    const outlet = root.querySelector('#gym-outlet');
+    if (gymPage) {
+      outlet.replaceWith(gymPage.element);
+      gymFocus?.focus({ preventScroll: true });
+    } else gymPage = mountGymFinder(outlet, { openDialog, closeDialog, dialogHeader, getState: () => state, onSessionChanged: blockChangedSession });
+  }
   syncImportHistory();
   document.title = `${routes[route].title} · Ритм`;
   syncTelegramBack();
@@ -180,10 +193,13 @@ function telegramBack() {
 }
 function navigate(next) { if (route === next) return; location.hash = next; }
 function haptic() { if (telegram?.isVersionAtLeast('6.1')) telegram.HapticFeedback.notificationOccurred('success'); }
-function openDialog(content) {
+function openDialog(content, trigger) {
   files.close();
   exerciseLibrary.disposeDialog();
-  if (!dialog.open) dialogReturnFocus = document.activeElement;
+  if (!dialog.open) {
+    dialogReturnFocus = trigger || document.activeElement;
+    trigger?.focus({ preventScroll: true });
+  }
   dialog.innerHTML = content;
   if (!dialog.open) dialog.showModal();
   syncTelegramBack();
@@ -328,6 +344,7 @@ document.addEventListener('click', async event => {
   const button = event.target.closest('[data-action]');
   if (!button || button.disabled || mutationBusy) return;
   const action = button.dataset.action;
+  if (action === 'gym-meet') { gymPage?.meet(); return; }
   if (action === 'public-page') {
     if (event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();

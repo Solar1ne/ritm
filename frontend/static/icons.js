@@ -26,6 +26,7 @@ const paths = {
   user: '<circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/>',
   heart: '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/><path d="M4 12h4l2-4 3 8 2-4h5"/>',
   scale: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7 8a7 7 0 0 1 10 0l-2 4H9L7 8Z"/><path d="m12 10 2-3"/>',
+  pin: '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/>',
   plate: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="5"/><path d="M1 4v6m2-6v6m-2-3h2M2 10v10M23 4v16"/>',
 };
 export function icon(name, cls = '') {

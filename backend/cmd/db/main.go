@@ -111,7 +111,7 @@ func run() error {
 			return errors.New("invalid TIME_ZONE")
 		}
 		return filestore.WithSnapshot(ctx, *dir, os.Getenv("SESSION_SECRET"), func(snapshot filestore.Snapshot) error {
-			data := postgresstore.ImportData{Records: snapshot.Records, Accounts: snapshot.Accounts, Secret: snapshot.Secret, Fingerprint: snapshot.Fingerprint}
+			data := postgresstore.ImportData{Records: snapshot.Records, Accounts: snapshot.Accounts, Secret: snapshot.Secret, Fingerprint: snapshot.Fingerprint, Social: snapshot.Social}
 			now := time.Now().In(location)
 			if err := s.PreflightImport(ctx, data, now); err != nil {
 				return err

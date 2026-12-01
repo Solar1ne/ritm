@@ -11,6 +11,7 @@ import (
 	"rhythm/internal/filestore"
 	"rhythm/internal/httpapi"
 	"rhythm/internal/postgresstore"
+	"rhythm/internal/social"
 )
 
 // The two adapters implement the same account, diary and session contracts.
@@ -18,6 +19,7 @@ import (
 type webStore interface {
 	httpapi.Repository
 	accounts.Repository
+	social.Repository
 	SessionSecret(context.Context, string) ([]byte, error)
 }
 

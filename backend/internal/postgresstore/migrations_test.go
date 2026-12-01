@@ -104,7 +104,7 @@ func TestGooseFreshStatusPopulatedUpgradeAndRepeat(t *testing.T) {
 	s, _ := testDatabase(t, false)
 	ctx := context.Background()
 	initial, err := s.Status(ctx)
-	if err != nil || initial.CurrentVersion != 0 || initial.TargetVersion != schemaVersion || initial.Legacy || len(initial.Versions) != 3 || initial.Versions[0].State != "pending" || initial.Versions[1].State != "pending" {
+	if err != nil || initial.CurrentVersion != 0 || initial.TargetVersion != schemaVersion || initial.Legacy || len(initial.Versions) != len(migrationVersions()) || initial.Versions[0].State != "pending" || initial.Versions[1].State != "pending" {
 		t.Fatalf("fresh status: %+v %v", initial, err)
 	}
 	var absent bool
@@ -144,7 +144,7 @@ func TestGooseFreshStatusPopulatedUpgradeAndRepeat(t *testing.T) {
 		t.Fatal(err)
 	}
 	head, err := s.Status(ctx)
-	if err != nil || head.CurrentVersion != schemaVersion || head.Versions[2].State != "applied" || !reflect.DeepEqual(before, businessRows(t, s)) {
+	if err != nil || head.CurrentVersion != schemaVersion || head.Versions[2].State != "applied" || head.Versions[3].State != "applied" || !reflect.DeepEqual(before, businessRows(t, s)) {
 		t.Fatalf("outbox migration failed to preserve populated v2 database: %+v %v", head, err)
 	}
 	if err := s.Migrate(ctx); err != nil {
@@ -156,7 +156,7 @@ func TestGooseFreshStatusPopulatedUpgradeAndRepeat(t *testing.T) {
 	}
 	var repeatedOID uint32
 	var versions int
-	if err := s.pool.QueryRow(ctx, "SELECT 'rhythm_diaries_updated_at'::regclass::oid, (SELECT count(*) FROM goose_db_version)").Scan(&repeatedOID, &versions); err != nil || repeatedOID != indexOID || versions != 4 {
+	if err := s.pool.QueryRow(ctx, "SELECT 'rhythm_diaries_updated_at'::regclass::oid, (SELECT count(*) FROM goose_db_version)").Scan(&repeatedOID, &versions); err != nil || repeatedOID != indexOID || versions != 1+len(migrationVersions()) {
 		t.Fatalf("repeat recreated index or version rows: %v", err)
 	}
 	if err := s.MigrateTo(ctx, 1); err == nil {
@@ -164,6 +164,57 @@ func TestGooseFreshStatusPopulatedUpgradeAndRepeat(t *testing.T) {
 	}
 	if !reflect.DeepEqual(before, businessRows(t, s)) {
 		t.Fatal("repeat or denied down changed data")
+	}
+}
+
+func TestSocialMapMigrationPreservesQueuedImportsAndRejectsChangedPresencePersistence(t *testing.T) {
+	s, _ := testDatabase(t, false)
+	ctx := context.Background()
+	if err := s.MigrateTo(ctx, outboxVersion); err != nil {
+		t.Fatal(err)
+	}
+	owner := guest("a")
+	if err := writeProfile(s, owner, 0); err != nil {
+		t.Fatal(err)
+	}
+	mustExec(t, s, `WITH job AS (
+		INSERT INTO rhythm_workout_import_jobs (diary_key, request_id, request_digest, format, content, complete_planned)
+		VALUES ($1, 'before-social-map', decode(repeat('00', 32), 'hex'), 'csv', decode('61', 'hex'), false)
+		RETURNING job_id
+	) INSERT INTO rhythm_import_outbox (event_id, job_id) SELECT job_id, job_id FROM job`, owner)
+	data := businessRows(t, s)
+	before := migrationLedger(t, s)
+	if err := s.Migrate(ctx); err != nil {
+		t.Fatal(err)
+	}
+	after := migrationLedger(t, s)
+	if len(after) != len(before)+1 || after[len(before)].Version != schemaVersion || !reflect.DeepEqual(before, after[:len(before)]) {
+		t.Fatalf("unexpected migration ledger after upgrade: %+v", after)
+	}
+	var jobAndEventPreserved, transientPresence bool
+	if err := s.pool.QueryRow(ctx, `SELECT EXISTS (
+		SELECT 1 FROM rhythm_workout_import_jobs j JOIN rhythm_import_outbox e USING (job_id)
+		WHERE j.diary_key=$1 AND j.request_id='before-social-map' AND j.content=decode('61','hex')
+		  AND j.status='pending' AND e.published_at IS NULL
+	), (SELECT relpersistence='u' FROM pg_class WHERE oid='rhythm_social_presence'::regclass)`, owner).Scan(&jobAndEventPreserved, &transientPresence); err != nil {
+		t.Fatal(err)
+	}
+	if !jobAndEventPreserved || !transientPresence || !reflect.DeepEqual(data, businessRows(t, s)) {
+		t.Fatal("upgrade changed diary/import state or created persistent location storage")
+	}
+	if err := s.Migrate(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(migrationLedger(t, s), after) {
+		t.Fatal("second migrate changed applied version IDs or timestamps")
+	}
+
+	mustExec(t, s, "ALTER TABLE rhythm_social_presence SET LOGGED")
+	if err := s.Check(ctx); !errors.Is(err, ErrSchema) {
+		t.Fatalf("readiness accepted changed presence persistence: %v", err)
+	}
+	if err := s.Migrate(ctx); !errors.Is(err, ErrSchema) {
+		t.Fatalf("migrator accepted changed presence persistence: %v", err)
 	}
 }
 
@@ -336,7 +387,7 @@ func TestGooseConcurrentMigratorsDoNotExhaustApplicationPool(t *testing.T) {
 		}
 	}
 	var count int
-	if err := s.pool.QueryRow(context.Background(), "SELECT count(*) FROM goose_db_version").Scan(&count); err != nil || count != 4 {
+	if err := s.pool.QueryRow(context.Background(), "SELECT count(*) FROM goose_db_version").Scan(&count); err != nil || count != 1+len(migrationVersions()) {
 		t.Fatalf("concurrent migration history=%d err=%v", count, err)
 	}
 }

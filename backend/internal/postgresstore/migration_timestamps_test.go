@@ -111,7 +111,7 @@ func TestPreviousNumericGooseHistoryNormalizesWithoutReplayingDDL(t *testing.T) 
 				t.Fatal(err)
 			}
 			latest := migrationLedger(t, s)
-			if len(latest) != 4 || latest[3].Version != schemaVersion || !reflect.DeepEqual(after, latest[:len(after)]) || !reflect.DeepEqual(data, businessRows(t, s)) {
+			if len(latest) != 1+len(migrationVersions()) || latest[len(latest)-1].Version != schemaVersion || !reflect.DeepEqual(after, latest[:len(after)]) || !reflect.DeepEqual(data, businessRows(t, s)) {
 				t.Fatal("upgrade replayed initial migration or lost data")
 			}
 		})
@@ -227,7 +227,7 @@ func TestConcurrentNumericVersionNormalizationIsIdempotent(t *testing.T) {
 		}
 	}
 	after := migrationLedger(t, s)
-	if len(after) != len(before)+1 || after[len(before)].Version != schemaVersion {
+	if len(after) != 1+len(migrationVersions()) || after[len(after)-1].Version != schemaVersion {
 		t.Fatal("concurrent normalization appended duplicate migrations")
 	}
 	for i := range before {

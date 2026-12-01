@@ -21,7 +21,7 @@ BROWSER_SUITES = (
     'wellness-nutrition-check.mjs', 'accounts-check.mjs', 'first-run-check.mjs',
     'server-day-check.mjs', 'consistency-check.mjs', 'v1-product-check.mjs',
     'exercises-check.mjs', 'telegram-mini-check.mjs', 'habits-check.mjs', 'movement-goal-check.mjs',
-    'trends-check.mjs', 'weekly-report-check.mjs',
+    'trends-check.mjs', 'weekly-report-check.mjs', 'gym-map-check.mjs', 'social-map-check.mjs',
 )
 
 
@@ -244,7 +244,8 @@ def run_gate(args, evidence, fixture):
                 suite_env = dict(env, RHYTHM_EVIDENCE_DIR=str(evidence / label))
                 if suite == 'telegram-mini-check.mjs':
                     suite_env['RHYTHM_QA_TELEGRAM_SIGNING_KEY'] = qa_signing_key
-                runner.run(label, ['node', 'scripts/' + suite], timeout=300, env=suite_env)
+                engine = ['chromium'] if suite in ('gym-map-check.mjs', 'social-map-check.mjs') else []
+                runner.run(label, ['node', 'scripts/' + suite, *engine], timeout=300, env=suite_env)
                 if server.poll() is not None or worker.poll() is not None:
                     raise RuntimeError('QA server or import worker exited during browser checks')
         finally:

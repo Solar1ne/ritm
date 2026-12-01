@@ -65,6 +65,7 @@ func manageHTTP(startup context.Context, lc fx.Lifecycle, cfg config.Config, set
 				return err
 			}
 			settings.Repository, settings.Accounts, settings.ImportJobs = db.store, accountService, db.imports
+			settings.Social = db.store
 			settings.Storage, settings.Secret = db.kind, db.secret
 			handler, err := httpapi.New(settings)
 			if err != nil {

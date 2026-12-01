@@ -224,7 +224,8 @@ def create(archive, env, deadline, offsite_command=None, require_offsite=False):
             try:
                 fd = os.open(temporary, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
                 with os.fdopen(fd, 'wb') as output:
-                    run([pg_tool('pg_dump'), '--format=custom', '--no-owner', '--no-acl', '--no-password'], env, deadline, output)
+                    run([pg_tool('pg_dump'), '--format=custom', '--no-owner', '--no-acl', '--no-password',
+                         '--exclude-table-data=*.rhythm_social_presence'], env, deadline, output)
                     output.flush()
                     os.fsync(output.fileno())
                 info = decode_archive(temporary, deadline)

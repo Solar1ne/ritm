@@ -2,6 +2,7 @@ import js from '@eslint/js';
 import globals from 'globals';
 
 export default [
+  { ignores: ['frontend/static/map-assets/leaflet-1.9.4/leaflet.esm.js'] },
   js.configs.recommended,
   {
     files: ['frontend/static/**/*.{js,mjs}'],

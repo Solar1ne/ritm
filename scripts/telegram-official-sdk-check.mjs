@@ -124,6 +124,16 @@ async function verify(browser, engine) {
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
     await page.screenshot({path:resolve(output, engine + '-overview.png')});
     pass('A Telegram identity saves a real profile and diary entry at 390px');
+    await page.getByRole('button', {name:'Ещё, все разделы'}).click();
+    await page.locator('#dialog a[href="#gyms"]').click();
+    await page.locator('#gym-query').waitFor();
+    const socialRead = page.waitForResponse(r => new URL(r.url()).pathname === '/api/social' && r.request().method() === 'GET');
+    await page.getByRole('button', {name:'Друзья', exact:true}).click();
+    assert.equal((await socialRead).status(), 200);
+    await page.getByText('Вы скрыты с карты', {exact:true}).waitFor();
+    await nativeEvent(page, 'back_button_pressed');
+    await page.locator('#main[data-section=overview]').waitFor();
+    pass('Signed Telegram opens the private friends map, starts hidden and returns to Today with native Back');
   } finally { await first.close(); }
 
   const next = await client(browser);

@@ -1,0 +1,1867 @@
+[
+  {
+    "id": "node/7966361477",
+    "name": "X-Fit Ленком",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7679081,
+    "lon": 37.6065846,
+    "source": "https://www.openstreetmap.org/node/7966361477",
+    "address": "улица Малая Дмитровка, 6"
+  },
+  {
+    "id": "node/4332637893",
+    "name": "X-Fit Чистые пруды",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7623253,
+    "lon": 37.6469231,
+    "source": "https://www.openstreetmap.org/node/4332637893",
+    "address": "улица Жуковского, 14 с1"
+  },
+  {
+    "id": "node/5518182497",
+    "name": "World Class",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7541611,
+    "lon": 37.6093434,
+    "source": "https://www.openstreetmap.org/node/5518182497"
+  },
+  {
+    "id": "node/14367089602",
+    "name": "DDX Fitness",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.766123,
+    "lon": 37.611404,
+    "source": "https://www.openstreetmap.org/node/14367089602"
+  },
+  {
+    "id": "node/7042443395",
+    "name": "Fit-n-Go",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7502984,
+    "lon": 37.5848682,
+    "source": "https://www.openstreetmap.org/node/7042443395"
+  },
+  {
+    "id": "node/5967509282",
+    "name": "Спортклуб \"На Арбате\"",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7471765,
+    "lon": 37.5870435,
+    "source": "https://www.openstreetmap.org/node/5967509282"
+  },
+  {
+    "id": "node/5230086722",
+    "name": "Fit x Body Zoologicheskaya",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7653262,
+    "lon": 37.5807791,
+    "source": "https://www.openstreetmap.org/node/5230086722"
+  },
+  {
+    "id": "node/14388706302",
+    "name": "Xfit Point",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.74627,
+    "lon": 37.58039,
+    "source": "https://www.openstreetmap.org/node/14388706302"
+  },
+  {
+    "id": "node/7914317420",
+    "name": "X-Fit Столешников",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7621842,
+    "lon": 37.6134378,
+    "source": "https://www.openstreetmap.org/node/7914317420",
+    "address": "улица Большая Дмитровка, 13"
+  },
+  {
+    "id": "node/5375508321",
+    "name": "EMS Fit X Body",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7588559,
+    "lon": 37.6394472,
+    "source": "https://www.openstreetmap.org/node/5375508321"
+  },
+  {
+    "id": "node/9696959117",
+    "name": "Party fitness",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.740588,
+    "lon": 37.6356738,
+    "source": "https://www.openstreetmap.org/node/9696959117"
+  },
+  {
+    "id": "node/13785159513",
+    "name": "Reboot Fitness",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7578379,
+    "lon": 37.5821189,
+    "source": "https://www.openstreetmap.org/node/13785159513"
+  },
+  {
+    "id": "node/13036393318",
+    "name": "A-Fitness",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9302199,
+    "lon": 30.3539211,
+    "source": "https://www.openstreetmap.org/node/13036393318"
+  },
+  {
+    "id": "node/913748052",
+    "name": "World Class",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9249625,
+    "lon": 30.32248,
+    "source": "https://www.openstreetmap.org/node/913748052"
+  },
+  {
+    "id": "node/14374339801",
+    "name": "DDX Fitness",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.92573,
+    "lon": 30.31896,
+    "source": "https://www.openstreetmap.org/node/14374339801"
+  },
+  {
+    "id": "node/3175490431",
+    "name": "Spirit Fitness",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9325802,
+    "lon": 30.3593533,
+    "source": "https://www.openstreetmap.org/node/3175490431"
+  },
+  {
+    "id": "node/5369203694",
+    "name": "Alex Fitness",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9206319,
+    "lon": 30.356684,
+    "source": "https://www.openstreetmap.org/node/5369203694"
+  },
+  {
+    "id": "node/11773635101",
+    "name": "Fit Well Station",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9329087,
+    "lon": 30.3724256,
+    "source": "https://www.openstreetmap.org/node/11773635101"
+  },
+  {
+    "id": "node/12147394547",
+    "name": "Gymweb",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9242289,
+    "lon": 30.3681571,
+    "source": "https://www.openstreetmap.org/node/12147394547"
+  },
+  {
+    "id": "node/5632815959",
+    "name": "TriFit",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9229895,
+    "lon": 30.3712939,
+    "source": "https://www.openstreetmap.org/node/5632815959"
+  },
+  {
+    "id": "node/9918427549",
+    "name": "Crocus Fitness Рубинштейна",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.928694,
+    "lon": 30.3462905,
+    "source": "https://www.openstreetmap.org/node/9918427549",
+    "address": "Владимирский проспект, 19"
+  },
+  {
+    "id": "node/14090034756",
+    "name": "Fitness House",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9309681,
+    "lon": 30.3683772,
+    "source": "https://www.openstreetmap.org/node/14090034756"
+  },
+  {
+    "id": "node/4569655331",
+    "name": "JustFit",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9226128,
+    "lon": 30.3072566,
+    "source": "https://www.openstreetmap.org/node/4569655331"
+  },
+  {
+    "id": "node/1442071390",
+    "name": "SportMix",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9223649,
+    "lon": 30.3282813,
+    "source": "https://www.openstreetmap.org/node/1442071390"
+  },
+  {
+    "id": "node/14389349001",
+    "name": "Spirit Fitness",
+    "city": "Екатеринбург",
+    "country": "Россия",
+    "lat": 56.82993,
+    "lon": 60.59626,
+    "source": "https://www.openstreetmap.org/node/14389349001"
+  },
+  {
+    "id": "node/6511779811",
+    "name": "Gold's gym",
+    "city": "Екатеринбург",
+    "country": "Россия",
+    "lat": 56.8486181,
+    "lon": 60.5916814,
+    "source": "https://www.openstreetmap.org/node/6511779811"
+  },
+  {
+    "id": "node/14388514501",
+    "name": "Mfitness",
+    "city": "Екатеринбург",
+    "country": "Россия",
+    "lat": 56.826615,
+    "lon": 60.5880815,
+    "source": "https://www.openstreetmap.org/node/14388514501"
+  },
+  {
+    "id": "node/8635410401",
+    "name": "Я-фитнес",
+    "city": "Екатеринбург",
+    "country": "Россия",
+    "lat": 56.8276686,
+    "lon": 60.5814028,
+    "source": "https://www.openstreetmap.org/node/8635410401"
+  },
+  {
+    "id": "node/14389220701",
+    "name": "Xfit",
+    "city": "Екатеринбург",
+    "country": "Россия",
+    "lat": 56.8195,
+    "lon": 60.59176,
+    "source": "https://www.openstreetmap.org/node/14389220701"
+  },
+  {
+    "id": "node/9786812749",
+    "name": "Alfa gym",
+    "city": "Казань",
+    "country": "Россия",
+    "lat": 55.7868349,
+    "lon": 49.1099596,
+    "source": "https://www.openstreetmap.org/node/9786812749",
+    "address": "Московская улица, 48"
+  },
+  {
+    "id": "node/7966582646",
+    "name": "X-Fit Ак Барс",
+    "city": "Казань",
+    "country": "Россия",
+    "lat": 55.8119202,
+    "lon": 49.1358948,
+    "source": "https://www.openstreetmap.org/node/7966582646",
+    "address": "улица Фатыха Амирхана, 1Г"
+  },
+  {
+    "id": "node/14366076801",
+    "name": "Alex Fitness",
+    "city": "Казань",
+    "country": "Россия",
+    "lat": 55.78793,
+    "lon": 49.1216,
+    "source": "https://www.openstreetmap.org/node/14366076801"
+  },
+  {
+    "id": "node/13391230409",
+    "name": "Spirit.fitness",
+    "city": "Казань",
+    "country": "Россия",
+    "lat": 55.786933,
+    "lon": 49.1240366,
+    "source": "https://www.openstreetmap.org/node/13391230409"
+  },
+  {
+    "id": "node/10138229809",
+    "name": "Grand Fitness",
+    "city": "Казань",
+    "country": "Россия",
+    "lat": 55.7859153,
+    "lon": 49.1252757,
+    "source": "https://www.openstreetmap.org/node/10138229809"
+  },
+  {
+    "id": "node/7951162676",
+    "name": "X-Fit Плаза",
+    "city": "Новосибирск",
+    "country": "Россия",
+    "lat": 55.0193978,
+    "lon": 82.9393863,
+    "source": "https://www.openstreetmap.org/node/7951162676",
+    "address": "улица Кирова, 23"
+  },
+  {
+    "id": "node/14368425601",
+    "name": "DDX Fitness",
+    "city": "Новосибирск",
+    "country": "Россия",
+    "lat": 55.02955,
+    "lon": 82.93635,
+    "source": "https://www.openstreetmap.org/node/14368425601"
+  },
+  {
+    "id": "node/14389350901",
+    "name": "Spirit Fitness",
+    "city": "Новосибирск",
+    "country": "Россия",
+    "lat": 55.04386,
+    "lon": 82.92242,
+    "source": "https://www.openstreetmap.org/node/14389350901"
+  },
+  {
+    "id": "node/7942484139",
+    "name": "Премьер фитнес",
+    "city": "Новосибирск",
+    "country": "Россия",
+    "lat": 55.0392903,
+    "lon": 82.9545464,
+    "source": "https://www.openstreetmap.org/node/7942484139"
+  },
+  {
+    "id": "node/11958269286",
+    "name": "Экстрим фитнес",
+    "city": "Новосибирск",
+    "country": "Россия",
+    "lat": 55.0486976,
+    "lon": 82.9117369,
+    "source": "https://www.openstreetmap.org/node/11958269286"
+  },
+  {
+    "id": "node/4458685389",
+    "name": "World Class",
+    "city": "Владивосток",
+    "country": "Россия",
+    "lat": 43.120661,
+    "lon": 131.8786817,
+    "source": "https://www.openstreetmap.org/node/4458685389"
+  },
+  {
+    "id": "node/14367151202",
+    "name": "DDX Fitness",
+    "city": "Владивосток",
+    "country": "Россия",
+    "lat": 43.12736,
+    "lon": 131.90901,
+    "source": "https://www.openstreetmap.org/node/14367151202"
+  },
+  {
+    "id": "node/14389255701",
+    "name": "Мастер Джим",
+    "city": "Владивосток",
+    "country": "Россия",
+    "lat": 43.1282,
+    "lon": 131.9075,
+    "source": "https://www.openstreetmap.org/node/14389255701"
+  },
+  {
+    "id": "node/4687898716",
+    "name": "Athletic Hall",
+    "city": "Владивосток",
+    "country": "Россия",
+    "lat": 43.1160726,
+    "lon": 131.9042077,
+    "source": "https://www.openstreetmap.org/node/4687898716"
+  },
+  {
+    "id": "node/6391515948",
+    "name": "GYM24",
+    "city": "Минск",
+    "country": "Беларусь",
+    "lat": 53.907673,
+    "lon": 27.5499094,
+    "source": "https://www.openstreetmap.org/node/6391515948",
+    "address": "праспект Пераможцаў, 7А"
+  },
+  {
+    "id": "node/5586954022",
+    "name": "F1 Fitness",
+    "city": "Минск",
+    "country": "Беларусь",
+    "lat": 53.9107246,
+    "lon": 27.5493861,
+    "source": "https://www.openstreetmap.org/node/5586954022",
+    "address": "праспект Пераможцаў, 4"
+  },
+  {
+    "id": "node/5305407191",
+    "name": "Фітнес-клуб T-REX STUDIO",
+    "city": "Минск",
+    "country": "Беларусь",
+    "lat": 53.9050407,
+    "lon": 27.5397183,
+    "source": "https://www.openstreetmap.org/node/5305407191",
+    "address": "Кальварыйская вуліца, 1"
+  },
+  {
+    "id": "node/3943794240",
+    "name": "Журавіны Gym",
+    "city": "Минск",
+    "country": "Беларусь",
+    "lat": 53.8804549,
+    "lon": 27.5574982,
+    "source": "https://www.openstreetmap.org/node/3943794240",
+    "address": "вуліца Ляўкова, 9"
+  },
+  {
+    "id": "node/6420498153",
+    "name": "Krossfit Kaban",
+    "city": "Минск",
+    "country": "Беларусь",
+    "lat": 53.9023616,
+    "lon": 27.5219222,
+    "source": "https://www.openstreetmap.org/node/6420498153",
+    "address": "Харкаўская вуліца, 15"
+  },
+  {
+    "id": "node/11345957656",
+    "name": "Technofit",
+    "city": "Алматы",
+    "country": "Казахстан",
+    "lat": 43.2380089,
+    "lon": 76.8962067,
+    "source": "https://www.openstreetmap.org/node/11345957656"
+  },
+  {
+    "id": "node/4357598493",
+    "name": "KRIDA",
+    "city": "Алматы",
+    "country": "Казахстан",
+    "lat": 43.2481485,
+    "lon": 76.9365339,
+    "source": "https://www.openstreetmap.org/node/4357598493"
+  },
+  {
+    "id": "node/11925929569",
+    "name": "Alafit",
+    "city": "Алматы",
+    "country": "Казахстан",
+    "lat": 43.2353743,
+    "lon": 76.8926507,
+    "source": "https://www.openstreetmap.org/node/11925929569"
+  },
+  {
+    "id": "node/12534806901",
+    "name": "GYM13",
+    "city": "Тбилиси",
+    "country": "Грузия",
+    "lat": 41.6922076,
+    "lon": 44.8211795,
+    "source": "https://www.openstreetmap.org/node/12534806901"
+  },
+  {
+    "id": "node/13170542803",
+    "name": "World Class Georgia",
+    "city": "Тбилиси",
+    "country": "Грузия",
+    "lat": 41.7073589,
+    "lon": 44.78585,
+    "source": "https://www.openstreetmap.org/node/13170542803"
+  },
+  {
+    "id": "node/11260341967",
+    "name": "პაუერ მაქსი",
+    "city": "Тбилиси",
+    "country": "Грузия",
+    "lat": 41.7000845,
+    "lon": 44.7946671,
+    "source": "https://www.openstreetmap.org/node/11260341967"
+  },
+  {
+    "id": "node/4957570222",
+    "name": "Davis' gym",
+    "city": "Ереван",
+    "country": "Армения",
+    "lat": 40.1774053,
+    "lon": 44.5070996,
+    "source": "https://www.openstreetmap.org/node/4957570222",
+    "address": "Զաքյան փողոց, 6"
+  },
+  {
+    "id": "node/5519411726",
+    "name": "Grig fitness club",
+    "city": "Ереван",
+    "country": "Армения",
+    "lat": 40.1855582,
+    "lon": 44.5238202,
+    "source": "https://www.openstreetmap.org/node/5519411726",
+    "address": "Ավետիք Իսահակյան փողոց, 14"
+  },
+  {
+    "id": "node/5287192822",
+    "name": "Սթար Ջիմ Պրեմիեր",
+    "city": "Ереван",
+    "country": "Армения",
+    "lat": 40.1766436,
+    "lon": 44.5245259,
+    "source": "https://www.openstreetmap.org/node/5287192822",
+    "address": "Ալեք Մանուկյանի փողոց, 9"
+  },
+  {
+    "id": "node/11081070113",
+    "name": "Olympia",
+    "city": "Ереван",
+    "country": "Армения",
+    "lat": 40.1711462,
+    "lon": 44.5098523,
+    "source": "https://www.openstreetmap.org/node/11081070113"
+  },
+  {
+    "id": "node/10248303347",
+    "name": "Vlad fitness",
+    "city": "Ереван",
+    "country": "Армения",
+    "lat": 40.1706321,
+    "lon": 44.5166884,
+    "source": "https://www.openstreetmap.org/node/10248303347"
+  },
+  {
+    "id": "node/12387679929",
+    "name": "The Gym Group",
+    "city": "Лондон",
+    "country": "Великобритания",
+    "lat": 51.5162629,
+    "lon": -0.1369482,
+    "source": "https://www.openstreetmap.org/node/12387679929",
+    "address": "Oxford Street, 120"
+  },
+  {
+    "id": "node/8864517625",
+    "name": "PureGym",
+    "city": "Лондон",
+    "country": "Великобритания",
+    "lat": 51.5038647,
+    "lon": -0.1095356,
+    "source": "https://www.openstreetmap.org/node/8864517625",
+    "address": "Brad Street, 11-15"
+  },
+  {
+    "id": "node/6175947592",
+    "name": "Ten Health & Fitness",
+    "city": "Лондон",
+    "country": "Великобритания",
+    "lat": 51.5195758,
+    "lon": -0.141201,
+    "source": "https://www.openstreetmap.org/node/6175947592",
+    "address": "Great Titchfield Street, 83"
+  },
+  {
+    "id": "node/6347782775",
+    "name": "Fitness First",
+    "city": "Лондон",
+    "country": "Великобритания",
+    "lat": 51.5186275,
+    "lon": -0.1561308,
+    "source": "https://www.openstreetmap.org/node/6347782775",
+    "address": "Baker Street, 55"
+  },
+  {
+    "id": "node/8008319569",
+    "name": "Core Collective",
+    "city": "Лондон",
+    "country": "Великобритания",
+    "lat": 51.5001974,
+    "lon": -0.1605511,
+    "source": "https://www.openstreetmap.org/node/8008319569",
+    "address": "Pavilion Road, 23"
+  },
+  {
+    "id": "node/11861571969",
+    "name": "Basic-Fit",
+    "city": "Париж",
+    "country": "Франция",
+    "lat": 48.8569417,
+    "lon": 2.3731612,
+    "source": "https://www.openstreetmap.org/node/11861571969",
+    "address": "Rue Froment, 6"
+  },
+  {
+    "id": "node/1790036423",
+    "name": "Fitness Park",
+    "city": "Париж",
+    "country": "Франция",
+    "lat": 48.8667969,
+    "lon": 2.3674379,
+    "source": "https://www.openstreetmap.org/node/1790036423",
+    "address": "Avenue de la République, 5"
+  },
+  {
+    "id": "node/11207324517",
+    "name": "CrossFit Original Addicts",
+    "city": "Париж",
+    "country": "Франция",
+    "lat": 48.8583687,
+    "lon": 2.3757169,
+    "source": "https://www.openstreetmap.org/node/11207324517",
+    "address": "Rue Bréguet, 37"
+  },
+  {
+    "id": "node/530272869",
+    "name": "Les Cercles de la Forme Bastille",
+    "city": "Париж",
+    "country": "Франция",
+    "lat": 48.8510187,
+    "lon": 2.3762208,
+    "source": "https://www.openstreetmap.org/node/530272869",
+    "address": "Rue Traversière, 80"
+  },
+  {
+    "id": "node/3940340862",
+    "name": "Elancia",
+    "city": "Париж",
+    "country": "Франция",
+    "lat": 48.8719306,
+    "lon": 2.3280816,
+    "source": "https://www.openstreetmap.org/node/3940340862",
+    "address": "Rue de Caumartin, 33"
+  },
+  {
+    "id": "node/9728794514",
+    "name": "Ladycompany - Fitness für Frauen",
+    "city": "Берлин",
+    "country": "Германия",
+    "lat": 52.5209499,
+    "lon": 13.4041015,
+    "source": "https://www.openstreetmap.org/node/9728794514",
+    "address": "Spandauer Straße, 4"
+  },
+  {
+    "id": "node/5656522305",
+    "name": "Evo Fitness",
+    "city": "Берлин",
+    "country": "Германия",
+    "lat": 52.5245352,
+    "lon": 13.4102247,
+    "source": "https://www.openstreetmap.org/node/5656522305",
+    "address": "Rosa-Luxemburg-Straße, 14"
+  },
+  {
+    "id": "node/4420021957",
+    "name": "FitX",
+    "city": "Берлин",
+    "country": "Германия",
+    "lat": 52.5230415,
+    "lon": 13.4161276,
+    "source": "https://www.openstreetmap.org/node/4420021957",
+    "address": "Alexanderstraße, 7"
+  },
+  {
+    "id": "node/11201598334",
+    "name": "JOHN REED Fitness",
+    "city": "Берлин",
+    "country": "Германия",
+    "lat": 52.5296568,
+    "lon": 13.4159391,
+    "source": "https://www.openstreetmap.org/node/11201598334",
+    "address": "Saarbrücker Straße, 4"
+  },
+  {
+    "id": "node/12799947701",
+    "name": "Campusfit - HU GYM",
+    "city": "Берлин",
+    "country": "Германия",
+    "lat": 52.5262331,
+    "lon": 13.384476,
+    "source": "https://www.openstreetmap.org/node/12799947701",
+    "address": "Hannoversche Straße, 25"
+  },
+  {
+    "id": "node/3946850023",
+    "name": "Basic-Fit",
+    "city": "Мадрид",
+    "country": "Испания",
+    "lat": 40.4191861,
+    "lon": -3.7021351,
+    "source": "https://www.openstreetmap.org/node/3946850023",
+    "address": "Calle de la Montera, 41"
+  },
+  {
+    "id": "node/7208234788",
+    "name": "VivaGym Plaza Mayor",
+    "city": "Мадрид",
+    "country": "Испания",
+    "lat": 40.4149431,
+    "lon": -3.7091922,
+    "source": "https://www.openstreetmap.org/node/7208234788",
+    "address": "Calle Conde de Miranda, 1"
+  },
+  {
+    "id": "node/4703521772",
+    "name": "Fit Club Madrid",
+    "city": "Мадрид",
+    "country": "Испания",
+    "lat": 40.4213033,
+    "lon": -3.6977601,
+    "source": "https://www.openstreetmap.org/node/4703521772",
+    "address": "Calle de San Marcos, 31"
+  },
+  {
+    "id": "node/3112587022",
+    "name": "Gimnasio Basic-fit",
+    "city": "Мадрид",
+    "country": "Испания",
+    "lat": 40.4212193,
+    "lon": -3.7214587,
+    "source": "https://www.openstreetmap.org/node/3112587022",
+    "address": "Paseo de la Florida, 11"
+  },
+  {
+    "id": "node/13647668841",
+    "name": "JG Fitness",
+    "city": "Мадрид",
+    "country": "Испания",
+    "lat": 40.3977932,
+    "lon": -3.6964115,
+    "source": "https://www.openstreetmap.org/node/13647668841",
+    "address": "Calle de la Batalla del Salado, 53"
+  },
+  {
+    "id": "node/5884051160",
+    "name": "Health Club & Spa Soul",
+    "city": "Стамбул",
+    "country": "Турция",
+    "lat": 41.0469941,
+    "lon": 29.009313,
+    "source": "https://www.openstreetmap.org/node/5884051160",
+    "address": "Saray Caddesi, 5"
+  },
+  {
+    "id": "node/7103717885",
+    "name": "Flash Gym",
+    "city": "Стамбул",
+    "country": "Турция",
+    "lat": 41.0333031,
+    "lon": 28.9766848,
+    "source": "https://www.openstreetmap.org/node/7103717885"
+  },
+  {
+    "id": "node/6848335485",
+    "name": "NOA Gym",
+    "city": "Стамбул",
+    "country": "Турция",
+    "lat": 41.0261338,
+    "lon": 28.9761697,
+    "source": "https://www.openstreetmap.org/node/6848335485"
+  },
+  {
+    "id": "node/14257186255",
+    "name": "Work in Progress Fitness Studios Rome",
+    "city": "Рим",
+    "country": "Италия",
+    "lat": 41.8889916,
+    "lon": 12.5005532,
+    "source": "https://www.openstreetmap.org/node/14257186255",
+    "address": "Via Labicana, 29"
+  },
+  {
+    "id": "node/10285997509",
+    "name": "Palestre Italiane Termini",
+    "city": "Рим",
+    "country": "Италия",
+    "lat": 41.8983138,
+    "lon": 12.5045442,
+    "source": "https://www.openstreetmap.org/node/10285997509"
+  },
+  {
+    "id": "node/13397455222",
+    "name": "SculptClub",
+    "city": "Амстердам",
+    "country": "Нидерланды",
+    "lat": 52.3759659,
+    "lon": 4.8806807,
+    "source": "https://www.openstreetmap.org/node/13397455222",
+    "address": "Egelantiersgracht, 424"
+  },
+  {
+    "id": "node/13243044042",
+    "name": "SportCity",
+    "city": "Амстердам",
+    "country": "Нидерланды",
+    "lat": 52.3811546,
+    "lon": 4.8912387,
+    "source": "https://www.openstreetmap.org/node/13243044042",
+    "address": "Haarlemmer Houttuinen, 37-43"
+  },
+  {
+    "id": "node/2736376617",
+    "name": "BEYOND Personal Trainer Amsterdam",
+    "city": "Амстердам",
+    "country": "Нидерланды",
+    "lat": 52.3626148,
+    "lon": 4.8950798,
+    "source": "https://www.openstreetmap.org/node/2736376617",
+    "address": "Kerkstraat, 303A"
+  },
+  {
+    "id": "node/2809441348",
+    "name": "Basic-Fit",
+    "city": "Амстердам",
+    "country": "Нидерланды",
+    "lat": 52.3630645,
+    "lon": 4.877177,
+    "source": "https://www.openstreetmap.org/node/2809441348",
+    "address": "Overtoom, 43"
+  },
+  {
+    "id": "node/2817514794",
+    "name": "TrainMore",
+    "city": "Амстердам",
+    "country": "Нидерланды",
+    "lat": 52.3573925,
+    "lon": 4.8992569,
+    "source": "https://www.openstreetmap.org/node/2817514794",
+    "address": "Van Woustraat, 4-H"
+  },
+  {
+    "id": "node/3632905505",
+    "name": "Fitness24Seven",
+    "city": "Хельсинки",
+    "country": "Финляндия",
+    "lat": 60.1647632,
+    "lon": 24.9329307,
+    "source": "https://www.openstreetmap.org/node/3632905505",
+    "address": "Albertinkatu, 29"
+  },
+  {
+    "id": "node/8831931929",
+    "name": "Ole.Fit Kallio",
+    "city": "Хельсинки",
+    "country": "Финляндия",
+    "lat": 60.1844734,
+    "lon": 24.9607846,
+    "source": "https://www.openstreetmap.org/node/8831931929",
+    "address": "Hämeentie, 15"
+  },
+  {
+    "id": "node/9508284217",
+    "name": "Fitness Village",
+    "city": "Хельсинки",
+    "country": "Финляндия",
+    "lat": 60.1717526,
+    "lon": 24.947891,
+    "source": "https://www.openstreetmap.org/node/9508284217",
+    "address": "Kaisaniemenkatu, 7"
+  },
+  {
+    "id": "node/603811820",
+    "name": "Imperial health club",
+    "city": "Хельсинки",
+    "country": "Финляндия",
+    "lat": 60.1791743,
+    "lon": 24.9263083,
+    "source": "https://www.openstreetmap.org/node/603811820",
+    "address": "Töölönkatu, 21"
+  },
+  {
+    "id": "node/6636633095",
+    "name": "Töölö Gym",
+    "city": "Хельсинки",
+    "country": "Финляндия",
+    "lat": 60.1775003,
+    "lon": 24.9246933,
+    "source": "https://www.openstreetmap.org/node/6636633095"
+  },
+  {
+    "id": "node/13958820932",
+    "name": "Planet Fitness",
+    "city": "Нью-Йорк",
+    "country": "США",
+    "lat": 40.7518533,
+    "lon": -73.9910829,
+    "source": "https://www.openstreetmap.org/node/13958820932",
+    "address": "West 35th Street, 220"
+  },
+  {
+    "id": "node/2714777513",
+    "name": "Puregym",
+    "city": "Нью-Йорк",
+    "country": "США",
+    "lat": 40.7494009,
+    "lon": -73.9756955,
+    "source": "https://www.openstreetmap.org/node/2714777513",
+    "address": "3rd Avenue, 600"
+  },
+  {
+    "id": "node/2623873427",
+    "name": "Gym U",
+    "city": "Нью-Йорк",
+    "country": "США",
+    "lat": 40.7445345,
+    "lon": -73.9961958,
+    "source": "https://www.openstreetmap.org/node/2623873427",
+    "address": "West 23rd Street, 215"
+  },
+  {
+    "id": "node/11242273442",
+    "name": "Orangetheory Fitness",
+    "city": "Нью-Йорк",
+    "country": "США",
+    "lat": 40.7571733,
+    "lon": -73.9814382,
+    "source": "https://www.openstreetmap.org/node/11242273442",
+    "address": "6th Avenue, 1180"
+  },
+  {
+    "id": "node/10879790521",
+    "name": "Mid City Gym",
+    "city": "Нью-Йорк",
+    "country": "США",
+    "lat": 40.7582186,
+    "lon": -73.9917081,
+    "source": "https://www.openstreetmap.org/node/10879790521",
+    "address": "West 42nd Street, 345"
+  },
+  {
+    "id": "node/4995551548",
+    "name": "Planet Fitness",
+    "city": "Лос-Анджелес",
+    "country": "США",
+    "lat": 34.0492348,
+    "lon": -118.2511349,
+    "source": "https://www.openstreetmap.org/node/4995551548",
+    "address": "South Broadway, 437"
+  },
+  {
+    "id": "node/13003903721",
+    "name": "EOS Fitness",
+    "city": "Лос-Анджелес",
+    "country": "США",
+    "lat": 34.061439,
+    "lon": -118.243994,
+    "source": "https://www.openstreetmap.org/node/13003903721",
+    "address": "West Cesar East Chavez Avenue, 701"
+  },
+  {
+    "id": "node/13606495387",
+    "name": "Fit Body Boot Camp",
+    "city": "Лос-Анджелес",
+    "country": "США",
+    "lat": 34.0669562,
+    "lon": -118.2371709,
+    "source": "https://www.openstreetmap.org/node/13606495387",
+    "address": "North Hill Street, 990"
+  },
+  {
+    "id": "node/6488832431",
+    "name": "LA Fitness",
+    "city": "Лос-Анджелес",
+    "country": "США",
+    "lat": 34.0482756,
+    "lon": -118.258881,
+    "source": "https://www.openstreetmap.org/node/6488832431",
+    "address": "South Flower Street, 700"
+  },
+  {
+    "id": "node/6488836233",
+    "name": "Orangetheory Fitness",
+    "city": "Лос-Анджелес",
+    "country": "США",
+    "lat": 34.0520016,
+    "lon": -118.2578992,
+    "source": "https://www.openstreetmap.org/node/6488836233",
+    "address": "Figueroa Street, 515"
+  },
+  {
+    "id": "node/4424945989",
+    "name": "Roma Gym",
+    "city": "Мехико",
+    "country": "Мексика",
+    "lat": 19.4211677,
+    "lon": -99.1698369,
+    "source": "https://www.openstreetmap.org/node/4424945989",
+    "address": "Calle Puebla, 289"
+  },
+  {
+    "id": "node/13514879102",
+    "name": "El Gym by CUBIC",
+    "city": "Мехико",
+    "country": "Мексика",
+    "lat": 19.4186146,
+    "lon": -99.1611484,
+    "source": "https://www.openstreetmap.org/node/13514879102",
+    "address": "Calle Jalapa, 100"
+  },
+  {
+    "id": "node/14341761301",
+    "name": "HD sports fitness",
+    "city": "Мехико",
+    "country": "Мексика",
+    "lat": 19.4250164,
+    "lon": -99.1535416,
+    "source": "https://www.openstreetmap.org/node/14341761301"
+  },
+  {
+    "id": "node/13530564312",
+    "name": "Anytime Fitness",
+    "city": "Мехико",
+    "country": "Мексика",
+    "lat": 19.4340773,
+    "lon": -99.166237,
+    "source": "https://www.openstreetmap.org/node/13530564312"
+  },
+  {
+    "id": "node/7393066124",
+    "name": "Fitness time",
+    "city": "Мехико",
+    "country": "Мексика",
+    "lat": 19.4423602,
+    "lon": -99.1554686,
+    "source": "https://www.openstreetmap.org/node/7393066124"
+  },
+  {
+    "id": "node/4691663364",
+    "name": "CrossFit",
+    "city": "Торонто",
+    "country": "Канада",
+    "lat": 43.6526916,
+    "lon": -79.3738333,
+    "source": "https://www.openstreetmap.org/node/4691663364",
+    "address": "Richmond Street East, B1-103"
+  },
+  {
+    "id": "node/14294597601",
+    "name": "Goodlife Fitness Toronto Richmond and John",
+    "city": "Торонто",
+    "country": "Канада",
+    "lat": 43.6487238,
+    "lon": -79.3917773,
+    "source": "https://www.openstreetmap.org/node/14294597601",
+    "address": "Richmond Street West, 267"
+  },
+  {
+    "id": "node/3778077742",
+    "name": "Telomere Fitness",
+    "city": "Торонто",
+    "country": "Канада",
+    "lat": 43.6636031,
+    "lon": -79.3842132,
+    "source": "https://www.openstreetmap.org/node/3778077742",
+    "address": "Yonge Street, 518"
+  },
+  {
+    "id": "node/13046701781",
+    "name": "Studio Fitness",
+    "city": "Торонто",
+    "country": "Канада",
+    "lat": 43.6474858,
+    "lon": -79.3980643,
+    "source": "https://www.openstreetmap.org/node/13046701781",
+    "address": "Richmond Street West, 477"
+  },
+  {
+    "id": "node/12326896495",
+    "name": "Common Ground",
+    "city": "Торонто",
+    "country": "Канада",
+    "lat": 43.6370941,
+    "lon": -79.3965277,
+    "source": "https://www.openstreetmap.org/node/12326896495",
+    "address": "Queens Quay West, 550"
+  },
+  {
+    "id": "node/7850807428",
+    "name": "Blue Fit",
+    "city": "Сан-Паулу",
+    "country": "Бразилия",
+    "lat": -23.5590082,
+    "lon": -46.637662,
+    "source": "https://www.openstreetmap.org/node/7850807428",
+    "address": "Avenida da Liberdade, 720"
+  },
+  {
+    "id": "node/7017272739",
+    "name": "Smart Fit",
+    "city": "Сан-Паулу",
+    "country": "Бразилия",
+    "lat": -23.54164,
+    "lon": -46.6391668,
+    "source": "https://www.openstreetmap.org/node/7017272739",
+    "address": "Avenida Ipiranga, 972"
+  },
+  {
+    "id": "node/4690390952",
+    "name": "Target Fit Club",
+    "city": "Сан-Паулу",
+    "country": "Бразилия",
+    "lat": -23.5401145,
+    "lon": -46.6368944,
+    "source": "https://www.openstreetmap.org/node/4690390952",
+    "address": "Avenida Ipiranga, 1258"
+  },
+  {
+    "id": "node/4697644928",
+    "name": "Bluefit",
+    "city": "Сан-Паулу",
+    "country": "Бразилия",
+    "lat": -23.5414579,
+    "lon": -46.6421256,
+    "source": "https://www.openstreetmap.org/node/4697644928",
+    "address": "Avenida São João, 869"
+  },
+  {
+    "id": "node/10909904291",
+    "name": "Target Fit - Mansão Maromba",
+    "city": "Сан-Паулу",
+    "country": "Бразилия",
+    "lat": -23.5514515,
+    "lon": -46.6503282,
+    "source": "https://www.openstreetmap.org/node/10909904291",
+    "address": "Rua Augusta, 453"
+  },
+  {
+    "id": "node/9534521473",
+    "name": "Bayres Center Gym",
+    "city": "Буэнос-Айрес",
+    "country": "Аргентина",
+    "lat": -34.620079,
+    "lon": -58.3757477,
+    "source": "https://www.openstreetmap.org/node/9534521473",
+    "address": "Chacabuco, 1034"
+  },
+  {
+    "id": "node/6375692118",
+    "name": "The gym",
+    "city": "Буэнос-Айрес",
+    "country": "Аргентина",
+    "lat": -34.6140731,
+    "lon": -58.391885,
+    "source": "https://www.openstreetmap.org/node/6375692118",
+    "address": "Avenida Entre Ríos, 419"
+  },
+  {
+    "id": "node/4708401351",
+    "name": "Figurella",
+    "city": "Буэнос-Айрес",
+    "country": "Аргентина",
+    "lat": -34.5959413,
+    "lon": -58.3952272,
+    "source": "https://www.openstreetmap.org/node/4708401351",
+    "address": "Avenida Santa Fe, 1924"
+  },
+  {
+    "id": "node/3054525648",
+    "name": "Caribbean",
+    "city": "Буэнос-Айрес",
+    "country": "Аргентина",
+    "lat": -34.5968087,
+    "lon": -58.3989097,
+    "source": "https://www.openstreetmap.org/node/3054525648",
+    "address": "Presidente José Evaristo Uriburu, 1012"
+  },
+  {
+    "id": "node/4621460989",
+    "name": "Bayres Gym",
+    "city": "Буэнос-Айрес",
+    "country": "Аргентина",
+    "lat": -34.6230941,
+    "lon": -58.372129,
+    "source": "https://www.openstreetmap.org/node/4621460989",
+    "address": "Cochabamba, 458"
+  },
+  {
+    "id": "node/13484695001",
+    "name": "Smart Fit - Chapinero Lourdes",
+    "city": "Богота",
+    "country": "Колумбия",
+    "lat": 4.6505721,
+    "lon": -74.0634684,
+    "source": "https://www.openstreetmap.org/node/13484695001",
+    "address": "Avenida Carrera 13, #63A-61"
+  },
+  {
+    "id": "node/5133615334",
+    "name": "Stark Smart Gym 43",
+    "city": "Богота",
+    "country": "Колумбия",
+    "lat": 4.630877,
+    "lon": -74.0645956,
+    "source": "https://www.openstreetmap.org/node/5133615334",
+    "address": "Avenida Carrera 7, 43-53"
+  },
+  {
+    "id": "node/6040409503",
+    "name": "Fitness24Seven",
+    "city": "Богота",
+    "country": "Колумбия",
+    "lat": 4.6528198,
+    "lon": -74.0637643,
+    "source": "https://www.openstreetmap.org/node/6040409503"
+  },
+  {
+    "id": "node/12591351048",
+    "name": "Stark Smart Gym",
+    "city": "Богота",
+    "country": "Колумбия",
+    "lat": 4.6500456,
+    "lon": -74.0589088,
+    "source": "https://www.openstreetmap.org/node/12591351048"
+  },
+  {
+    "id": "node/5173759083",
+    "name": "Manager Gym",
+    "city": "Богота",
+    "country": "Колумбия",
+    "lat": 4.6442754,
+    "lon": -74.0645029,
+    "source": "https://www.openstreetmap.org/node/5173759083"
+  },
+  {
+    "id": "node/4335667345",
+    "name": "Tamara Di Tella",
+    "city": "Лима",
+    "country": "Перу",
+    "lat": -12.1086541,
+    "lon": -77.0353541,
+    "source": "https://www.openstreetmap.org/node/4335667345",
+    "address": "Avenida Santa Cruz, 585"
+  },
+  {
+    "id": "node/3795523179",
+    "name": "Bodytech",
+    "city": "Лима",
+    "country": "Перу",
+    "lat": -12.1294765,
+    "lon": -77.0220782,
+    "source": "https://www.openstreetmap.org/node/3795523179"
+  },
+  {
+    "id": "node/4335834575",
+    "name": "Aarmygym",
+    "city": "Лима",
+    "country": "Перу",
+    "lat": -12.1193243,
+    "lon": -77.0349447,
+    "source": "https://www.openstreetmap.org/node/4335834575"
+  },
+  {
+    "id": "node/7668121042",
+    "name": "Body Style, Electrofitness Perú",
+    "city": "Лима",
+    "country": "Перу",
+    "lat": -12.1208161,
+    "lon": -77.0108291,
+    "source": "https://www.openstreetmap.org/node/7668121042"
+  },
+  {
+    "id": "node/5980467186",
+    "name": "Smart Fit",
+    "city": "Лима",
+    "country": "Перу",
+    "lat": -12.1184982,
+    "lon": -77.0350561,
+    "source": "https://www.openstreetmap.org/node/5980467186",
+    "address": "Calle Elias Aguirre, 151"
+  },
+  {
+    "id": "node/6114184767",
+    "name": "El Don Gym",
+    "city": "Сантьяго",
+    "country": "Чили",
+    "lat": -33.4468728,
+    "lon": -70.6472606,
+    "source": "https://www.openstreetmap.org/node/6114184767"
+  },
+  {
+    "id": "node/6097016294",
+    "name": "StarGym",
+    "city": "Сантьяго",
+    "country": "Чили",
+    "lat": -33.4499333,
+    "lon": -70.6432509,
+    "source": "https://www.openstreetmap.org/node/6097016294"
+  },
+  {
+    "id": "node/13089489603",
+    "name": "Mindfit",
+    "city": "Сантьяго",
+    "country": "Чили",
+    "lat": -33.4425033,
+    "lon": -70.6520633,
+    "source": "https://www.openstreetmap.org/node/13089489603",
+    "address": "Bandera, 76"
+  },
+  {
+    "id": "node/12824921798",
+    "name": "Smart Fit",
+    "city": "Сантьяго",
+    "country": "Чили",
+    "lat": -33.4351776,
+    "lon": -70.6503305,
+    "source": "https://www.openstreetmap.org/node/12824921798",
+    "address": "Puente, 689"
+  },
+  {
+    "id": "node/9617081753",
+    "name": "Virgin Active",
+    "city": "Кейптаун",
+    "country": "ЮАР",
+    "lat": -33.9177256,
+    "lon": 18.4305273,
+    "source": "https://www.openstreetmap.org/node/9617081753",
+    "address": "Rua Bartholomeu Dias Street, 17"
+  },
+  {
+    "id": "node/1954472739",
+    "name": "Bodytec",
+    "city": "Кейптаун",
+    "country": "ЮАР",
+    "lat": -33.916309,
+    "lon": 18.42336,
+    "source": "https://www.openstreetmap.org/node/1954472739"
+  },
+  {
+    "id": "node/12157124485",
+    "name": "Fahari Gym and Sports",
+    "city": "Найроби",
+    "country": "Кения",
+    "lat": -1.2807203,
+    "lon": 36.8211597,
+    "source": "https://www.openstreetmap.org/node/12157124485"
+  },
+  {
+    "id": "node/12163759213",
+    "name": "Veteran Fitness Center",
+    "city": "Найроби",
+    "country": "Кения",
+    "lat": -1.2740835,
+    "lon": 36.8217987,
+    "source": "https://www.openstreetmap.org/node/12163759213"
+  },
+  {
+    "id": "node/12311919501",
+    "name": "Pump Club",
+    "city": "Каир",
+    "country": "Египет",
+    "lat": 30.0323987,
+    "lon": 31.2337928,
+    "source": "https://www.openstreetmap.org/node/12311919501"
+  },
+  {
+    "id": "node/7200197658",
+    "name": "Ufc gym",
+    "city": "Дубай",
+    "country": "ОАЭ",
+    "lat": 25.185024,
+    "lon": 55.278818,
+    "source": "https://www.openstreetmap.org/node/7200197658"
+  },
+  {
+    "id": "node/4912923803",
+    "name": "Valla Fitness",
+    "city": "Дубай",
+    "country": "ОАЭ",
+    "lat": 25.1854117,
+    "lon": 55.2622364,
+    "source": "https://www.openstreetmap.org/node/4912923803"
+  },
+  {
+    "id": "node/13442682946",
+    "name": "Anytime Fitness",
+    "city": "Дели",
+    "country": "Индия",
+    "lat": 28.6343344,
+    "lon": 77.2194332,
+    "source": "https://www.openstreetmap.org/node/13442682946"
+  },
+  {
+    "id": "node/12896559017",
+    "name": "Shark's Gym",
+    "city": "Дели",
+    "country": "Индия",
+    "lat": 28.6329669,
+    "lon": 77.2086546,
+    "source": "https://www.openstreetmap.org/node/12896559017"
+  },
+  {
+    "id": "node/12661931501",
+    "name": "Gold's Gym",
+    "city": "Сингапур",
+    "country": "Сингапур",
+    "lat": 1.2938662,
+    "lon": 103.8425351,
+    "source": "https://www.openstreetmap.org/node/12661931501",
+    "address": "River Valley Road, 222"
+  },
+  {
+    "id": "node/7728421662",
+    "name": "Anytime Fitness",
+    "city": "Сингапур",
+    "country": "Сингапур",
+    "lat": 1.3071178,
+    "lon": 103.8587359,
+    "source": "https://www.openstreetmap.org/node/7728421662",
+    "address": "King George's Avenue, 1"
+  },
+  {
+    "id": "node/3756914165",
+    "name": "UFIT CBD Hub",
+    "city": "Сингапур",
+    "country": "Сингапур",
+    "lat": 1.2825202,
+    "lon": 103.8466344,
+    "source": "https://www.openstreetmap.org/node/3756914165",
+    "address": "Club Street, 21"
+  },
+  {
+    "id": "node/13482042120",
+    "name": "Pure Fitness",
+    "city": "Сингапур",
+    "country": "Сингапур",
+    "lat": 1.3025687,
+    "lon": 103.8345629,
+    "source": "https://www.openstreetmap.org/node/13482042120",
+    "address": "Orchard Road, 391"
+  },
+  {
+    "id": "node/11017124122",
+    "name": "Homeground Gym",
+    "city": "Сингапур",
+    "country": "Сингапур",
+    "lat": 1.3145357,
+    "lon": 103.8525318,
+    "source": "https://www.openstreetmap.org/node/11017124122",
+    "address": "Owen Road, 146"
+  },
+  {
+    "id": "node/14418310763",
+    "name": "Natur Gym",
+    "city": "Токио",
+    "country": "Япония",
+    "lat": 35.6699544,
+    "lon": 139.7091512,
+    "source": "https://www.openstreetmap.org/node/14418310763"
+  },
+  {
+    "id": "node/14291869504",
+    "name": "Central Fitness Club",
+    "city": "Токио",
+    "country": "Япония",
+    "lat": 35.662552,
+    "lon": 139.7160386,
+    "source": "https://www.openstreetmap.org/node/14291869504"
+  },
+  {
+    "id": "node/7005482946",
+    "name": "gym field",
+    "city": "Токио",
+    "country": "Япония",
+    "lat": 35.6499315,
+    "lon": 139.7200755,
+    "source": "https://www.openstreetmap.org/node/7005482946"
+  },
+  {
+    "id": "node/12452359656",
+    "name": "エニタイムフィットネス",
+    "city": "Токио",
+    "country": "Япония",
+    "lat": 35.6567925,
+    "lon": 139.7019901,
+    "source": "https://www.openstreetmap.org/node/12452359656"
+  },
+  {
+    "id": "node/10699284201",
+    "name": "コナミスポーツクラブ",
+    "city": "Токио",
+    "country": "Япония",
+    "lat": 35.6578138,
+    "lon": 139.6911876,
+    "source": "https://www.openstreetmap.org/node/10699284201"
+  },
+  {
+    "id": "node/13995106864",
+    "name": "피트니스클럽",
+    "city": "Сеул",
+    "country": "Южная Корея",
+    "lat": 37.5652332,
+    "lon": 126.9803224,
+    "source": "https://www.openstreetmap.org/node/13995106864"
+  },
+  {
+    "id": "node/13955681834",
+    "name": "아크로짐안국역점",
+    "city": "Сеул",
+    "country": "Южная Корея",
+    "lat": 37.5763866,
+    "lon": 126.9860054,
+    "source": "https://www.openstreetmap.org/node/13955681834"
+  },
+  {
+    "id": "node/13959957407",
+    "name": "빌드업피트니스PT&골프",
+    "city": "Сеул",
+    "country": "Южная Корея",
+    "lat": 37.5631645,
+    "lon": 126.969425,
+    "source": "https://www.openstreetmap.org/node/13959957407"
+  },
+  {
+    "id": "node/13959926692",
+    "name": "골든크라운크로스핏",
+    "city": "Сеул",
+    "country": "Южная Корея",
+    "lat": 37.5675572,
+    "lon": 126.9696263,
+    "source": "https://www.openstreetmap.org/node/13959926692"
+  },
+  {
+    "id": "node/13960117656",
+    "name": "스페이스본휘트니스센터",
+    "city": "Сеул",
+    "country": "Южная Корея",
+    "lat": 37.5746526,
+    "lon": 126.9698218,
+    "source": "https://www.openstreetmap.org/node/13960117656"
+  },
+  {
+    "id": "node/3923480026",
+    "name": "Anytime Fitness",
+    "city": "Бангкок",
+    "country": "Таиланд",
+    "lat": 13.7356931,
+    "lon": 100.5615697,
+    "source": "https://www.openstreetmap.org/node/3923480026",
+    "address": "ถนนสุขุมวิท, 388"
+  },
+  {
+    "id": "node/12176456294",
+    "name": "CrossFit Naga",
+    "city": "Бангкок",
+    "country": "Таиланд",
+    "lat": 13.7359464,
+    "lon": 100.5784039,
+    "source": "https://www.openstreetmap.org/node/12176456294",
+    "address": "Torsak 1 Alley, 19"
+  },
+  {
+    "id": "node/3860265982",
+    "name": "Fitness First",
+    "city": "Бангкок",
+    "country": "Таиланд",
+    "lat": 13.7375756,
+    "lon": 100.5604886,
+    "source": "https://www.openstreetmap.org/node/3860265982"
+  },
+  {
+    "id": "node/4460800311",
+    "name": "Dirty B Fitness",
+    "city": "Бангкок",
+    "country": "Таиланд",
+    "lat": 13.7366258,
+    "lon": 100.5619728,
+    "source": "https://www.openstreetmap.org/node/4460800311"
+  },
+  {
+    "id": "node/12842608849",
+    "name": "Flex Your Abilities",
+    "city": "Бангкок",
+    "country": "Таиланд",
+    "lat": 13.7290717,
+    "lon": 100.5640468,
+    "source": "https://www.openstreetmap.org/node/12842608849"
+  },
+  {
+    "id": "node/6953845785",
+    "name": "Fitness First",
+    "city": "Джакарта",
+    "country": "Индонезия",
+    "lat": -6.2201052,
+    "lon": 106.8142087,
+    "source": "https://www.openstreetmap.org/node/6953845785"
+  },
+  {
+    "id": "node/6936079987",
+    "name": "Celebrity Fitness",
+    "city": "Джакарта",
+    "country": "Индонезия",
+    "lat": -6.2277599,
+    "lon": 106.8255291,
+    "source": "https://www.openstreetmap.org/node/6936079987"
+  },
+  {
+    "id": "node/13764011403",
+    "name": "Fit Hub",
+    "city": "Джакарта",
+    "country": "Индонезия",
+    "lat": -6.2093205,
+    "lon": 106.8120339,
+    "source": "https://www.openstreetmap.org/node/13764011403"
+  },
+  {
+    "id": "node/6953818986",
+    "name": "Columbus Circle Gymnasium",
+    "city": "Джакарта",
+    "country": "Индонезия",
+    "lat": -6.2252062,
+    "lon": 106.8312524,
+    "source": "https://www.openstreetmap.org/node/6953818986"
+  },
+  {
+    "id": "node/13764011801",
+    "name": "FTL Gym",
+    "city": "Джакарта",
+    "country": "Индонезия",
+    "lat": -6.2087008,
+    "lon": 106.8121551,
+    "source": "https://www.openstreetmap.org/node/13764011801"
+  },
+  {
+    "id": "node/12875058201",
+    "name": "JOV FIT 健身流",
+    "city": "Тайбэй",
+    "country": "Тайвань",
+    "lat": 25.0318734,
+    "lon": 121.5438126,
+    "source": "https://www.openstreetmap.org/node/12875058201",
+    "address": "復興南路二段, 25"
+  },
+  {
+    "id": "node/9115547046",
+    "name": "Anytime Fitness",
+    "city": "Тайбэй",
+    "country": "Тайвань",
+    "lat": 25.0333727,
+    "lon": 121.5548216,
+    "source": "https://www.openstreetmap.org/node/9115547046",
+    "address": "信義路四段, 279"
+  },
+  {
+    "id": "node/2326615551",
+    "name": "World Gym健身俱樂部",
+    "city": "Тайбэй",
+    "country": "Тайвань",
+    "lat": 25.0573689,
+    "lon": 121.5479054,
+    "source": "https://www.openstreetmap.org/node/2326615551",
+    "address": "民生東路三段, 156"
+  },
+  {
+    "id": "node/12822459055",
+    "name": "MORE FIT - Taipei City Hall",
+    "city": "Тайбэй",
+    "country": "Тайвань",
+    "lat": 25.0432103,
+    "lon": 121.5660727,
+    "source": "https://www.openstreetmap.org/node/12822459055"
+  },
+  {
+    "id": "node/4524863853",
+    "name": "World Gym",
+    "city": "Тайбэй",
+    "country": "Тайвань",
+    "lat": 25.032951,
+    "lon": 121.5441535,
+    "source": "https://www.openstreetmap.org/node/4524863853",
+    "address": "信義路四段, 6"
+  },
+  {
+    "id": "node/5670524223",
+    "name": "Wills gym",
+    "city": "Шанхай",
+    "country": "Китай",
+    "lat": 31.2217708,
+    "lon": 121.4694576,
+    "source": "https://www.openstreetmap.org/node/5670524223"
+  },
+  {
+    "id": "node/13819912986",
+    "name": "L·STAR FITNESS市民健身驿站",
+    "city": "Шанхай",
+    "country": "Китай",
+    "lat": 31.2145239,
+    "lon": 121.479208,
+    "source": "https://www.openstreetmap.org/node/13819912986"
+  },
+  {
+    "id": "node/13826596454",
+    "name": "FIX FITNESS",
+    "city": "Шанхай",
+    "country": "Китай",
+    "lat": 31.209169,
+    "lon": 121.4820069,
+    "source": "https://www.openstreetmap.org/node/13826596454"
+  },
+  {
+    "id": "node/13816442728",
+    "name": "瑞竑健身",
+    "city": "Шанхай",
+    "country": "Китай",
+    "lat": 31.2110211,
+    "lon": 121.4822642,
+    "source": "https://www.openstreetmap.org/node/13816442728"
+  },
+  {
+    "id": "node/13020534861",
+    "name": "Foxfit",
+    "city": "Сидней",
+    "country": "Австралия",
+    "lat": -33.8895797,
+    "lon": 151.200059,
+    "source": "https://www.openstreetmap.org/node/13020534861",
+    "address": "Eveleigh Street, 17"
+  },
+  {
+    "id": "node/3981230958",
+    "name": "Fitness First",
+    "city": "Сидней",
+    "country": "Австралия",
+    "lat": -33.8729194,
+    "lon": 151.2079407,
+    "source": "https://www.openstreetmap.org/node/3981230958"
+  },
+  {
+    "id": "node/11172890190",
+    "name": "Juanita Nielsen Community Centre Gym",
+    "city": "Сидней",
+    "country": "Австралия",
+    "lat": -33.8702876,
+    "lon": 151.2212279,
+    "source": "https://www.openstreetmap.org/node/11172890190"
+  },
+  {
+    "id": "node/11865362053",
+    "name": "Steed Fitness",
+    "city": "Сидней",
+    "country": "Австралия",
+    "lat": -33.8881403,
+    "lon": 151.2006245,
+    "source": "https://www.openstreetmap.org/node/11865362053"
+  },
+  {
+    "id": "node/12251641090",
+    "name": "Forge Gym",
+    "city": "Сидней",
+    "country": "Австралия",
+    "lat": -33.8885047,
+    "lon": 151.1990049,
+    "source": "https://www.openstreetmap.org/node/12251641090"
+  },
+  {
+    "id": "node/4733654588",
+    "name": "Equilibrium Fitness",
+    "city": "Мельбурн",
+    "country": "Австралия",
+    "lat": -37.804461,
+    "lon": 144.9491602,
+    "source": "https://www.openstreetmap.org/node/4733654588",
+    "address": "Errol Street, 23"
+  },
+  {
+    "id": "node/12956407101",
+    "name": "Anytime Fitness",
+    "city": "Мельбурн",
+    "country": "Австралия",
+    "lat": -37.8312477,
+    "lon": 144.9589174,
+    "source": "https://www.openstreetmap.org/node/12956407101",
+    "address": "York Street, 105"
+  },
+  {
+    "id": "node/585589573",
+    "name": "Next Level Fitness",
+    "city": "Мельбурн",
+    "country": "Австралия",
+    "lat": -37.8336401,
+    "lon": 144.9703926,
+    "source": "https://www.openstreetmap.org/node/585589573",
+    "address": "Palmerston Crescent, 13-21"
+  },
+  {
+    "id": "node/3697983776",
+    "name": "Kieser",
+    "city": "Мельбурн",
+    "country": "Австралия",
+    "lat": -37.8293988,
+    "lon": 144.9563708,
+    "source": "https://www.openstreetmap.org/node/3697983776"
+  },
+  {
+    "id": "node/2296803766",
+    "name": "Corporate Fitness Club",
+    "city": "Мельбурн",
+    "country": "Австралия",
+    "lat": -37.817559,
+    "lon": 144.963588,
+    "source": "https://www.openstreetmap.org/node/2296803766",
+    "address": "Flinders Lane, 321"
+  },
+  {
+    "id": "node/9598395090",
+    "name": "One Five One Health Club",
+    "city": "Окленд",
+    "country": "Новая Зеландия",
+    "lat": -36.8470327,
+    "lon": 174.765501,
+    "source": "https://www.openstreetmap.org/node/9598395090",
+    "address": "Queen Street, 151"
+  },
+  {
+    "id": "node/9598395091",
+    "name": "Lifestyle Fitness",
+    "city": "Окленд",
+    "country": "Новая Зеландия",
+    "lat": -36.8450798,
+    "lon": 174.7719224,
+    "source": "https://www.openstreetmap.org/node/9598395091",
+    "address": "Beach Road, 2"
+  },
+  {
+    "id": "node/8558823545",
+    "name": "The Right Fit Personal Training Ponsonby",
+    "city": "Окленд",
+    "country": "Новая Зеландия",
+    "lat": -36.8600664,
+    "lon": 174.7534018,
+    "source": "https://www.openstreetmap.org/node/8558823545",
+    "address": "Newton Road, LG1/4"
+  },
+  {
+    "id": "node/9604498123",
+    "name": "Playground Fitness",
+    "city": "Окленд",
+    "country": "Новая Зеландия",
+    "lat": -36.8636754,
+    "lon": 174.7595216,
+    "source": "https://www.openstreetmap.org/node/9604498123",
+    "address": "Newton Road, 143"
+  },
+  {
+    "id": "node/8336121642",
+    "name": "Flex Fitness",
+    "city": "Окленд",
+    "country": "Новая Зеландия",
+    "lat": -36.8648004,
+    "lon": 174.7751251,
+    "source": "https://www.openstreetmap.org/node/8336121642",
+    "address": "Carlton Gore Road, 96B"
+  }
+]

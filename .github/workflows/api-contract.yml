@@ -101,6 +101,8 @@ jobs:
             ${{ runner.temp }}/ritm-qa/exercises-check/result.json
             ${{ runner.temp }}/ritm-qa/telegram-mini-check/surface-parity/results.json
             ${{ runner.temp }}/ritm-qa/telegram-mini-check/surface-parity/*.png
+            ${{ runner.temp }}/ritm-qa/gym-map-check/gym-map.json
+            ${{ runner.temp }}/ritm-qa/social-map-check/social-map.json
             ${{ runner.temp }}/ritm-qa/server-day-check.log
           if-no-files-found: ignore
           retention-days: 7

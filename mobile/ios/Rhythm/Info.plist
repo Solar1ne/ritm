@@ -22,6 +22,8 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>По вашему выбору Ритм показывает друзьям приблизительную точку на время встречи.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<!--

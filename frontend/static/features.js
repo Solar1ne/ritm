@@ -39,14 +39,14 @@ export function createFeatures(ctx) {
       ${assistantReply ? `<section class="panel assistant-answer" aria-live="polite"><p class="eyebrow">ПО ВАШИМ СОХРАНЁННЫМ ДАННЫМ</p><h2>${esc(assistantQuestion)}</h2><p class="answer-text">${esc(assistantReply.text)}</p>${assistantReply.evidence?.length ? `<ul class="evidence-list">${assistantReply.evidence.map(item => `<li>${esc(typeof item === 'string' ? item : item.label || item.text || JSON.stringify(item))}</li>`).join('')}</ul>` : ''}<a class="button ghost" href="#week">Открыть мой план ${icon('arrow')}</a></section>` : ''}`;
   }
 
-  function workoutDialog(previousID) {
+  function workoutDialog(previousID, gymSession = false) {
     const current = state();
-    if (!current.profile) { ctx.profileDialog(() => workoutDialog(previousID)); return; }
+    if (!current.profile) { ctx.profileDialog(() => workoutDialog(previousID, gymSession)); return; }
     const previous = previousID ? current.workouts.find(item => item.id === previousID) : null;
     if (previousID && !previous) return;
     const id = Array.from(crypto.getRandomValues(new Uint8Array(32)), byte => byte.toString(16).padStart(2, '0')).join('');
     workoutCommand = { id, binding: current.sessionBinding, revision: current.revision };
-    open(header(previous ? 'Повторить тренировку' : 'Записать тренировку', previous ? 'Проверьте длительность и дистанцию нового занятия.' : 'Добавьте занятие в историю движения.') + workoutForm(current, previous));
+    open(header(previous ? 'Повторить тренировку' : 'Записать тренировку', previous ? 'Проверьте длительность и дистанцию нового занятия.' : 'Добавьте занятие в историю движения.') + workoutForm(current, previous ?? (gymSession ? { kind: 'strength' } : undefined)));
   }
 
   function importDialog() {
@@ -128,6 +128,7 @@ export function createFeatures(ctx) {
       case 'import-status-retry': await importHistory.reload(); return true;
       case 'import-open': importDialog(); return true;
       case 'workout-new': workoutDialog(); return true;
+      case 'gym-workout': workoutDialog(undefined, true); return true;
       case 'workout-repeat': workoutDialog(button.dataset.id); return true;
       case 'import-template': ctx.saveFile(new Blob([`id,date,kind,minutes,distance\nmy-walk-1,${isoDate()},walking,30,2000\n`], { type: 'text/csv;charset=utf-8' }), 'rhythm-template.csv'); return true;
       case 'reminders': reminderDialog(); return true;

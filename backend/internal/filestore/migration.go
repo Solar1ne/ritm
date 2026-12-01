@@ -16,6 +16,7 @@ import (
 
 	"rhythm/internal/accounts"
 	"rhythm/internal/rhythm"
+	"rhythm/internal/social"
 )
 
 const cutoverName = ".postgres-cutover.json"
@@ -73,6 +74,7 @@ type Snapshot struct {
 	Accounts    accounts.Ledger
 	Secret      []byte
 	Fingerprint string
+	Social      *social.Archive `json:",omitempty"`
 }
 
 // WithSnapshot excludes new file-store I/O for the entire import callback.
@@ -137,6 +139,29 @@ func WithSnapshot(ctx context.Context, dir, configuredSecret string, apply func(
 	for principal := range ledger.Accounts {
 		if _, exists := snapshot.Records[principal]; !exists {
 			snapshot.Records[principal] = rhythm.Blank()
+		}
+	}
+	graph := social.NewGraph()
+	if err := s.readSocialFile(socialGraphFile, &graph); err != nil {
+		return err
+	}
+	if len(graph.Links) != 0 || len(graph.Meetings) != 0 {
+		snapshot.Social = &social.Archive{Links: graph.Links, Meetings: graph.Meetings}
+		if err := snapshot.Social.Validate(func(key string) bool {
+			if !accounts.ValidPrincipal(key) || strings.HasPrefix(key, "u_") {
+				return false
+			}
+			owner := key
+			if _, claimed := ledger.Accounts["u_"+key[2:]]; strings.HasPrefix(key, "g_") && claimed {
+				owner = "u_" + key[2:]
+			}
+			if _, exists := snapshot.Records[owner]; !exists {
+				// A friend can join before creating their first diary entry.
+				snapshot.Records[owner] = rhythm.Blank()
+			}
+			return len(snapshot.Records) <= 10000
+		}); err != nil {
+			return err
 		}
 	}
 	// encoding/json sorts map keys; the fingerprint covers credentials and the

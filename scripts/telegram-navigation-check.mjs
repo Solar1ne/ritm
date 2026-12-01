@@ -57,7 +57,7 @@ export async function visit(page, route) {
 export const landmarks = {
   overview:'[data-action=checkin]', week:'[data-action=week-next]', journal:'.journal-entry',
   habits:'[data-action=habit-add]', insights:'.history-toolbar', activities:'[data-action=import-open]',
-  exercises:'[data-action=exercise-open]', wellness:'[data-action=measurement-add]',
+  gyms:'.gym-finder:has(.gym-map-pin) [data-venue-id]', exercises:'[data-action=exercise-open]', wellness:'[data-action=measurement-add]',
   nutrition:'#nutrition-filter-form', assistant:'[data-action=rules-helper], #coach-form',
   about:'a[href="#lab"]', lab:'[data-action=lab-all]',
 };

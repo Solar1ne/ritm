@@ -34,6 +34,7 @@ func run(ctx context.Context, logger *slog.Logger) error {
 		fx.NopLogger,
 		fx.Supply(logger),
 		fx.Provide(func() context.Context { return startup }, config.Load, apiSettings, manageStorage, manageHTTP),
+		fx.Invoke(manageSocialCleanup),
 		fx.Populate(&server),
 	)
 	err := app.Start(context.Background())

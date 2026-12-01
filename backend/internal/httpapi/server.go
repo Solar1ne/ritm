@@ -22,6 +22,7 @@ import (
 	"rhythm/internal/accounts"
 	"rhythm/internal/diary"
 	"rhythm/internal/rhythm"
+	"rhythm/internal/social"
 	"rhythm/internal/workoutimport"
 )
 
@@ -32,6 +33,7 @@ type Repository interface {
 }
 
 type Config struct {
+	Social        social.Repository
 	ImportJobs    ImportJobs
 	Repository    Repository
 	Storage       string
@@ -54,6 +56,7 @@ type Config struct {
 }
 
 type Server struct {
+	social         social.Repository
 	diaryCommands  diary.Commands
 	importCommands *workoutimport.Commands
 	importQueries  *workoutimport.Queries
@@ -102,6 +105,7 @@ func New(c Config) (*Server, error) {
 	}
 	s := &Server{repo: c.Repository, secret: append([]byte(nil), c.Secret...), botToken: c.BotToken, location: c.Location, logger: c.Logger, clock: c.Now, ai: c.AI, aiModel: c.AIModel, aiQuota: aiLimiter{hourly: c.AIHourlyLimit}, accounts: c.Accounts}
 	s.importCommands = workoutimport.NewCommands(c.Repository, c.ImportJobs, c.Location, s.now)
+	s.social = c.Social
 	s.importQueries = workoutimport.NewQueries(c.Repository, c.ImportJobs, c.Location, s.now)
 	var err error
 	s.trustedProxies, err = parseTrustedProxies(c.TrustedProxyCIDRs)
@@ -227,8 +231,8 @@ func (s *Server) stateAt(r rhythm.Record, principal string, now time.Time) state
 func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("X-Content-Type-Options", "nosniff")
 	w.Header().Set("Referrer-Policy", "no-referrer")
-	w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data:; font-src 'self' https://fonts.gstatic.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self' https://web.telegram.org https://*.telegram.org")
-	w.Header().Set("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+	w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self' https://telegram.org; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' data: https://tile.openstreetmap.org; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://maps.vk.com/osm/tools/overpass/api/interpreter; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self' https://web.telegram.org https://*.telegram.org")
+	w.Header().Set("Permissions-Policy", "camera=(), microphone=(), geolocation=(self)")
 	if s.secure {
 		w.Header().Set("Strict-Transport-Security", "max-age=31536000")
 	}
@@ -264,6 +268,8 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		s.health(w, r)
 	case "GET /api/state":
 		s.getState(w, r, false)
+	case "GET /api/social", "POST /api/social":
+		s.friendMap(w, r)
 	case "GET /api/export":
 		s.getState(w, r, true)
 	case "POST /api/profile":

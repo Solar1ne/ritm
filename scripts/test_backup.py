@@ -62,6 +62,7 @@ class BackupTest(unittest.TestCase):
         self.assertEqual(metadata['archive'], archive.name)
         self.assertEqual(metadata['sizeBytes'], len(b'PGDMPsynthetic-unit-fixture'))
         self.assertEqual([Path(command[0]).name for command, _ in self.commands[:3]], ['pg_dump', 'pg_restore', 'pg_restore'])
+        self.assertIn('--exclude-table-data=*.rhythm_social_presence', self.commands[0][0])
         self.assertIn('--list', self.commands[1][0])
         self.assertIn('--file=' + os.devnull, self.commands[2][0])
         self.assertEqual(self.commands[0][1]['PGPASSWORD'], 'synthetic-secret')
