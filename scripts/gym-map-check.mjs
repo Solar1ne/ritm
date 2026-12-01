@@ -18,7 +18,7 @@ const fixtureID = 'node/1987654321';
 const fixtureName = 'Зал проверки области';
 
 async function verify(browser, engine, {width, height}) {
-  const mobile = width === 390;
+  const mobile = width <= 390;
   const ctx = await browser.newContext({ viewport: {width, height}, locale:'ru-RU', reducedMotion:'reduce', serviceWorkers:'block' });
   const errors = [], requests = [], transportErrors = [];
   let tiles = 0;
@@ -163,7 +163,7 @@ for (const engine of engines.length ? engines : ['chromium', 'webkit']) {
   const launcher = engine === 'chromium' ? chromium : webkit;
   const browser = await launcher.launch(engine === 'chromium' ? {channel:'chrome'} : {});
   try {
-    for (const viewport of [{width:1440, height:1000}, {width:390, height:844}]) await verify(browser, engine, viewport);
+    for (const viewport of [{width:1440, height:1000}, {width:390, height:844}, {width:320, height:568}]) await verify(browser, engine, viewport);
   } finally { await browser.close(); }
 }
 await writeFile(join(output, 'gym-map.json'), JSON.stringify({origin, checks}, null, 2));

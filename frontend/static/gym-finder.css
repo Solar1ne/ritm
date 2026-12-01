@@ -2,7 +2,7 @@
 
 .gym-finder { --gym-pad:clamp(14px,1.8vw,25px); }
 .gym-finder .page-heading { margin-bottom:20px; }
-.gym-searchbar { display:grid; gap:7px; margin-bottom:15px; }
+.gym-searchbar { display:grid; grid-template-columns:minmax(0,1fr); gap:7px; margin-bottom:15px; }
 .gym-searchbar label { font-size:13px; font-weight:600; }
 .gym-searchline { display:flex; gap:8px; }
 .gym-searchline input { flex:1; min-width:0; max-width:620px; border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:12px; padding:10px 14px; min-height:46px; }
