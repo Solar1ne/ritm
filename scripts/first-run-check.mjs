@@ -13,6 +13,49 @@ const ctx=await browser.newContext({viewport:{width:1440,height:1000},reducedMot
 const page=await ctx.newPage(),errors=[],checks=[];page.on('pageerror',e=>errors.push(e.message));
 const check=name=>{checks.push({name,passed:true});console.log(`PASS ${name}`);};
 const noOverflow=async()=>assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+
+// Sample text drawn on the opaque reading surfaces of the catalog, dialog and welcome page.
+async function checkType(page, selector, minimumSize) {
+ const metrics=await page.locator(selector).first().evaluate(element=>{
+   const style=getComputedStyle(element);
+   let ancestor=element, background;
+   while (ancestor) {
+     background=getComputedStyle(ancestor).backgroundColor;
+     if (background!=='rgba(0, 0, 0, 0)' && background!=='transparent') break;
+     ancestor=ancestor.parentElement;
+   }
+   const luminance=color=>{
+     const [r,g,b]=color.match(/[\d.]+/g).slice(0,3).map(Number).map(n=>n/255)
+       .map(n=>n<=.04045?n/12.92:((n+.055)/1.055)**2.4);
+     return .2126*r+.7152*g+.0722*b;
+   };
+   const [low,high]=[luminance(style.color),luminance(background)].sort((a,b)=>a-b);
+   return {font:style.fontFamily,size:parseFloat(style.fontSize),contrast:(high+.05)/(low+.05)};
+ });
+ assert.match(metrics.font,/Golos Text/,selector);
+ assert.ok(metrics.size>=minimumSize,`${selector}: font ${metrics.size}px vs ${minimumSize}px`);
+ assert.ok(metrics.contrast>=4.5,`${selector}: contrast ${metrics.contrast.toFixed(2)}:1`);
+}
+
+async function checkMobileReading(page) {
+ await page.evaluate(()=>{location.hash='exercises';});
+ const catalog=page.locator('.exercise-library');
+ await catalog.waitFor();
+ await page.locator('[data-action=exercise-scope][data-scope=gym]').click();
+ await checkType(page,'.exercise-card h2',17);
+ await checkType(page,'.exercise-card .exercise-tags li',13);
+ await checkType(page,'.exercise-card .button',14);
+ await checkType(page,'[data-scope=gym]',14);
+ const technique=page.locator('.exercise-card .button').first();
+ await technique.focus();
+ await page.keyboard.press('Enter');
+ await page.locator('.exercise-detail').waitFor();
+ await checkType(page,'.exercise-steps li',16);
+ await checkType(page,'.exercise-detail-summary',16);
+ await page.keyboard.press('Escape');
+ assert.equal(await technique.evaluate(button=>button===document.activeElement),true);
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
+}
 try {
  await page.goto(base,{waitUntil:'networkidle'});
  const health=await (await ctx.request.get(`${base}/api/health`)).json();assert.equal(health.storage,'postgresql');
@@ -70,15 +113,21 @@ try {
  const createBox = await createPlan.boundingBox(), navBox = await page.locator('.mobile-nav').boundingBox();
  assert.ok(createBox.y >= 0 && createBox.y + createBox.height <= navBox.y);
  await page.screenshot({path:resolve(output,'welcome-mobile.png'),fullPage:true});
+ await checkType(page,'.welcome-description',16);
+ await checkMobileReading(page);
  const themeFixture={...await (await ctx.request.get(`${base}/api/state`)).json(),identity:'telegram'};
  const dark=await browser.newContext({viewport:{width:390,height:900},reducedMotion:'reduce'});
  await dark.addInitScript(()=>{window.Telegram={WebApp:{initData:'synthetic-theme-only',colorScheme:'dark',ready(){},expand(){},isVersionAtLeast(){return false;},onEvent(){},BackButton:{onClick(){},show(){},hide(){}}}};});
  const darkPage=await dark.newPage();await darkPage.route('**/api/auth/telegram',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(themeFixture)}));
  await darkPage.goto(`${base}/mini`,{waitUntil:'networkidle'});await darkPage.locator('.welcome').waitFor();assert.equal(await darkPage.locator('html').getAttribute('data-theme'),'dark');
  await darkPage.getByRole('button',{name:'Ещё, все разделы',exact:true}).click();
- assert.equal(await darkPage.locator('.section-menu a').first().evaluate(e=>getComputedStyle(e).color),'rgb(241, 236, 223)');
+ assert.equal(await darkPage.locator('.section-menu a').first().evaluate(e=>getComputedStyle(e).color),'rgb(237, 242, 247)');
  assert.equal(await darkPage.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
- await darkPage.screenshot({path:resolve(output,'mobile-menu-dark-fixture.png'),fullPage:true});await dark.close();check('Dark Telegram SDK fixture keeps the new welcome and section menu readable');
+ await darkPage.screenshot({path:resolve(output,'mobile-menu-dark-fixture.png'),fullPage:true});
+ await darkPage.keyboard.press('Escape');
+ await checkType(darkPage,'.welcome-description',16);
+ await checkMobileReading(darkPage);
+ await dark.close();check('Web and dark Telegram fixture keep essential reading text at 4.5:1 or above; exercise details open and close by keyboard');
  assert.deepEqual(errors,[]);check('No browser runtime errors; synthetic diary cleaned up');
  await writeFile(resolve(output,'browser.json'),JSON.stringify({scope:'Isolated local PostgreSQL + real browser, synthetic account',checks,errors},null,2));
 } catch(error) {await page.screenshot({path:resolve(output,'failure.png'),fullPage:true});throw error;} finally {await browser.close();}

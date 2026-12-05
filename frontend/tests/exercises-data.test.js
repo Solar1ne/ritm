@@ -9,6 +9,8 @@ test('catalogue covers every demonstration exactly once with usable filter tags'
     'bird-dog', 'dead-bug', 'calf-raise', 'dumbbell-row', 'biceps-curl', 'hip-hinge',
     'sit-to-stand', 'step-up', 'goblet-squat', 'single-leg-bridge', 'knee-push-up', 'mountain-climber',
     'standing-march', 'seated-knee-extension', 'shoulder-press', 'triceps-kickback', 'cat-cow', 'wall-sit',
+    'barbell-overhead-press', 'barbell-bench-press', 'barbell-back-squat', 'barbell-romanian-deadlift',
+    'lat-pulldown', 'seated-cable-row', 'cable-triceps-pushdown',
   ];
   assert.deepEqual(EXERCISES.map(exercise => exercise.id).sort(), ids.sort());
   for (const exercise of EXERCISES) {

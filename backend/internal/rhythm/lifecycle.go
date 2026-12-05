@@ -271,6 +271,16 @@ func AcceptedNextPlan(r Record, now time.Time) *Plan {
 	return &p
 }
 
+// MatchesAcceptedProposal checks both the original schedule and its explanation.
+// Later edits to individual sessions are separate from the accepted proposal.
+func MatchesAcceptedProposal(r Record, p Projection) bool {
+	if p.NextPlan == nil || p.Decision == nil {
+		return false
+	}
+	w := snapshot(r, p.NextPlan.WeekStart)
+	return w != nil && w.Source == "accepted" && w.AcceptedToken != "" && w.AcceptedToken == ProposalToken(p)
+}
+
 func AcceptNextPlan(r Record, revision uint64, weekStart, token string, now time.Time) (Record, error) {
 	if saved := snapshot(r, weekStart); saved != nil && saved.Source == "accepted" && token != "" && saved.AcceptedToken == token {
 		return Clone(r), nil

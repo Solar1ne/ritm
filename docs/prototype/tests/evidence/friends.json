@@ -1,0 +1,149 @@
+{
+  "origin": "http://127.0.0.1:18439",
+  "checks": [
+    {
+      "engine": "chromium",
+      "label": "Today and the public map make no social requests. Each Meetings link focuses the private list and shows an empty state only after the server replies, without sharing location."
+    },
+    {
+      "engine": "chromium",
+      "label": "One-use code creates mutual friendship. Names appear in both diaries, positions stay private."
+    },
+    {
+      "engine": "chromium",
+      "label": "A recipient opens the club guide and route from the invitation without a tile, external request or social command."
+    },
+    {
+      "engine": "chromium",
+      "label": "An invitation sent while the recipient is on Today appears on entry and after reloading the URL. Public gyms clear the private view and stop polling. Reopening Meetings finds the accepted invitation."
+    },
+    {
+      "engine": "chromium",
+      "label": "A friend marker opens the right card. Their gym check-in preselects the public venue and the person without sending a message."
+    },
+    {
+      "engine": "chromium",
+      "label": "A real catalog gym can be shared for one hour and a meeting confirmed by the second member without location permission."
+    },
+    {
+      "engine": "chromium",
+      "label": "During an API outage private markers disappear; the draft remains visible and blocked. Retrying restores the verified recipient without submitting the draft."
+    },
+    {
+      "engine": "chromium",
+      "label": "Both calendar downloads include the public venue, one stable UID and the agreed start."
+    },
+    {
+      "engine": "chromium",
+      "label": "A cancelled meeting opens a new draft for the same recipient and gym. Only explicit submission creates the new invitation."
+    },
+    {
+      "engine": "chromium",
+      "label": "After acceptance, the host can cancel and the guest can withdraw. Both changes remove the meeting pin from the other map."
+    },
+    {
+      "engine": "chromium",
+      "label": "Explicit 15-minute sharing uses browser geolocation, rounds coordinates and renews the point without exposing the private share ID or requesting third-party tiles."
+    },
+    {
+      "engine": "chromium",
+      "label": "Returning to public gyms stops geolocation and social polling. Even if the next read fails, explicitly hiding revokes the live point for the other account."
+    },
+    {
+      "engine": "chromium",
+      "label": "The manually selected place of a closed meeting survives an unrelated check-in and disappears as soon as the friendship ends."
+    },
+    {
+      "engine": "chromium",
+      "label": "Removing the intended recipient clears the choice in an open draft and removes shared meetings. Another friend cannot silently replace them."
+    },
+    {
+      "engine": "chromium",
+      "label": "A shared gym opens both named friends by pointer or keyboard. Escape restores marker focus. The invite shortcut and the friend card each open the intended draft with its original time and no POST."
+    },
+    {
+      "engine": "chromium",
+      "label": "Hiding a check-in and revoking friendship each close the open list on the next poll and leave only the other friend’s marker."
+    },
+    {
+      "engine": "chromium",
+      "label": "A stale WebView clears its private social view after another tab logs out; no external location or diary traffic."
+    },
+    {
+      "engine": "chromium",
+      "label": "A guest who loads the Meetings URL can open the sign-in form without a private request, marker or invitation."
+    },
+    {
+      "engine": "webkit",
+      "label": "Today and the public map make no social requests. Each Meetings link focuses the private list and shows an empty state only after the server replies, without sharing location."
+    },
+    {
+      "engine": "webkit",
+      "label": "One-use code creates mutual friendship. Names appear in both diaries, positions stay private."
+    },
+    {
+      "engine": "webkit",
+      "label": "A recipient opens the club guide and route from the invitation without a tile, external request or social command."
+    },
+    {
+      "engine": "webkit",
+      "label": "An invitation sent while the recipient is on Today appears on entry and after reloading the URL. Public gyms clear the private view and stop polling. Reopening Meetings finds the accepted invitation."
+    },
+    {
+      "engine": "webkit",
+      "label": "A friend marker opens the right card. Their gym check-in preselects the public venue and the person without sending a message."
+    },
+    {
+      "engine": "webkit",
+      "label": "A real catalog gym can be shared for one hour and a meeting confirmed by the second member without location permission."
+    },
+    {
+      "engine": "webkit",
+      "label": "During an API outage private markers disappear; the draft remains visible and blocked. Retrying restores the verified recipient without submitting the draft."
+    },
+    {
+      "engine": "webkit",
+      "label": "Both calendar downloads include the public venue, one stable UID and the agreed start."
+    },
+    {
+      "engine": "webkit",
+      "label": "A cancelled meeting opens a new draft for the same recipient and gym. Only explicit submission creates the new invitation."
+    },
+    {
+      "engine": "webkit",
+      "label": "After acceptance, the host can cancel and the guest can withdraw. Both changes remove the meeting pin from the other map."
+    },
+    {
+      "engine": "webkit",
+      "label": "Explicit 15-minute sharing uses browser geolocation, rounds coordinates and renews the point without exposing the private share ID or requesting third-party tiles."
+    },
+    {
+      "engine": "webkit",
+      "label": "Returning to public gyms stops geolocation and social polling. Even if the next read fails, explicitly hiding revokes the live point for the other account."
+    },
+    {
+      "engine": "webkit",
+      "label": "The manually selected place of a closed meeting survives an unrelated check-in and disappears as soon as the friendship ends."
+    },
+    {
+      "engine": "webkit",
+      "label": "Removing the intended recipient clears the choice in an open draft and removes shared meetings. Another friend cannot silently replace them."
+    },
+    {
+      "engine": "webkit",
+      "label": "A shared gym opens both named friends by pointer or keyboard. Escape restores marker focus. The invite shortcut and the friend card each open the intended draft with its original time and no POST."
+    },
+    {
+      "engine": "webkit",
+      "label": "Hiding a check-in and revoking friendship each close the open list on the next poll and leave only the other friend’s marker."
+    },
+    {
+      "engine": "webkit",
+      "label": "A stale WebView clears its private social view after another tab logs out; no external location or diary traffic."
+    },
+    {
+      "engine": "webkit",
+      "label": "A guest who loads the Meetings URL can open the sign-in form without a private request, marker or invitation."
+    }
+  ]
+}

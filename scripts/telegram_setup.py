@@ -3,11 +3,21 @@
 import argparse
 import json
 import os
+from pathlib import Path
+import secrets
 import sys
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
+
+
+DISPLAY_NAME = 'Ритм — тренировки с друзьями'
+DESCRIPTION = ('Соберите план тренировок, ведите дневник и обсуждайте нагрузку с AI-помощником. '
+               'На карте можно выбрать зал, пригласить друга и договориться о встрече. '
+               'Для входа нажмите «Мой ритм».')
+SHORT_DESCRIPTION = 'Тренировки, дневник и AI-помощник. Выберите зал на карте и пригласите друга на тренировку.'
+AVATAR = Path(__file__).resolve().parents[1] / 'deploy' / 'telegram' / 'avatar.jpg'
 
 
 def mini_url(origin):
@@ -31,10 +41,25 @@ class BotAPI:
         self._opener = urllib.request.build_opener(NoRedirect)
 
     def call(self, method, payload=None):
+        return self._send(method, json.dumps(payload or {}).encode(), 'application/json')
+
+    def set_profile_photo(self, jpeg):
+        boundary = 'ritm-' + secrets.token_hex(18)
+        parts = [
+            ('--' + boundary).encode(),
+            b'Content-Disposition: form-data; name="photo"', b'',
+            b'{"type":"static","photo":"attach://avatar"}',
+            ('--' + boundary).encode(),
+            b'Content-Disposition: form-data; name="avatar"; filename="ritm.jpg"',
+            b'Content-Type: image/jpeg', b'', jpeg, ('--' + boundary + '--').encode(), b'',
+        ]
+        return self._send('setMyProfilePhoto', b'\r\n'.join(parts),
+                          'multipart/form-data; boundary=' + boundary)
+
+    def _send(self, method, body, content_type):
         request = urllib.request.Request(
             'https://api.telegram.org/bot' + self._token + '/' + method,
-            data=json.dumps(payload or {}).encode(),
-            headers={'Content-Type': 'application/json'}, method='POST')
+            data=body, headers={'Content-Type': content_type}, method='POST')
         try:
             with self._opener.open(request, timeout=15) as response:
                 raw = response.read(1024 * 1024 + 1)
@@ -49,8 +74,11 @@ class BotAPI:
             raise RuntimeError('Telegram API request failed') from None
 
 
-def configure(api, origin, apply=False):
+def configure(api, origin, apply=False, avatar=False):
     mini = mini_url(origin)
+    if avatar and not apply:
+        raise ValueError('--avatar requires --apply')
+    jpeg = AVATAR.read_bytes() if avatar else None
     me = api.call('getMe')
     if not me.get('is_bot') or not me.get('username'):
         raise ValueError('Telegram bot identity is invalid')
@@ -62,10 +90,12 @@ def configure(api, origin, apply=False):
             {'command': 'privacy', 'description': 'О данных и приватности'}]})
         api.call('setChatMenuButton', {'menu_button': {
             'type': 'web_app', 'text': 'Мой ритм', 'web_app': {'url': mini}}})
-        api.call('setMyDescription', {'description':
-            'Ритм — план тренировок и дневник самочувствия. Откройте приложение кнопкой «Мой ритм».'})
-        api.call('setMyShortDescription', {'short_description':
-            'План тренировок и дневник самочувствия.'})
+        for language in ('', 'ru'):
+            api.call('setMyName', {'language_code': language, 'name': DISPLAY_NAME})
+            api.call('setMyDescription', {'language_code': language, 'description': DESCRIPTION})
+            api.call('setMyShortDescription', {'language_code': language, 'short_description': SHORT_DESCRIPTION})
+        if jpeg is not None:
+            api.set_profile_photo(jpeg)
     # Public metadata can become visible slightly after the successful write.
     # Recheck reads only: never repeat the mutations or consume bot updates.
     verified = False
@@ -87,15 +117,16 @@ def main():
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument('--check', action='store_true')
     mode.add_argument('--apply', action='store_true')
+    parser.add_argument('--avatar', action='store_true', help='upload the project avatar with --apply')
     args = parser.parse_args()
     try:
         # Validate the public origin before any network call.
         origin = os.environ.get('PUBLIC_URL', '')
         mini_url(origin)
-        result = configure(BotAPI(os.environ.get('TELEGRAM_BOT_TOKEN', '')), origin, args.apply)
+        result = configure(BotAPI(os.environ.get('TELEGRAM_BOT_TOKEN', '')), origin, args.apply, args.avatar)
         print(json.dumps(result, ensure_ascii=False))
         return 0 if result['configured'] else 1
-    except (ValueError, RuntimeError) as error:
+    except (ValueError, RuntimeError, OSError) as error:
         print(str(error), file=sys.stderr)
         return 1
 

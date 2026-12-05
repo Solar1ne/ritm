@@ -1,0 +1,87 @@
+@font-face {
+  font-family: 'Golos Text';
+  src: url('/fonts/GolosText-variable.ttf') format('truetype');
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+  --display: 'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --bg: #f5f6f8;
+  --surface: #ffffff;
+  --sidebar: #edf0f4;
+  --ink: #172333;
+  --muted: #4b5c6e;
+  --line: #d3dae2;
+  --control-line: #8391a1;
+  --accent: #244db4;
+  --accent-hover: #173c95;
+  --accent-soft: #e8efff;
+  --on-accent: #ffffff;
+  --success: #176444;
+  --success-soft: #e3f2ea;
+  --warning: #824515;
+  --warning-soft: #fff1df;
+  --error: #9d2937;
+  --error-soft: #fff0ef;
+  --rail: #182332;
+  --rail-ink: #f0f4fb;
+  --rail-muted: #b6c3d4;
+  --rail-active: #304466;
+  --rail-accent: #bed0ff;
+  --green: var(--accent);
+  --green-soft: var(--accent-soft);
+  --on-green: var(--on-accent);
+  --forest: var(--rail);
+  --forest-deep: var(--rail);
+  --cream: var(--rail-ink);
+  --copper: var(--rail-accent);
+  --yellow: #9c6a18;
+  --radius: 12px;
+  --lift: none;
+  --type-caption: .8125rem;
+  --type-label: .875rem;
+  --type-body: 1rem;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #131920;
+  --surface: #1c2530;
+  --sidebar: #26313e;
+  --ink: #edf2f7;
+  --muted: #b5c3d2;
+  --line: #3b4959;
+  --control-line: #77889e;
+  --accent: #abc2ff;
+  --accent-hover: #c3d3ff;
+  --accent-soft: #293853;
+  --on-accent: #172639;
+  --success: #92dbb5;
+  --success-soft: #213e34;
+  --warning: #f4c38d;
+  --warning-soft: #3c3028;
+  --error: #ffb1b2;
+  --error-soft: #40272d;
+  --rail: #101822;
+  --rail-active: #283a56;
+  --yellow: #edbe72;
+}
+
+::selection { color: var(--on-accent); background: var(--accent); }
+
+@media (prefers-color-scheme: dark) {
+  :root.system-theme {
+    color-scheme: dark;
+    --bg: #131920;
+    --surface: #1c2530;
+    --ink: #edf2f7;
+    --muted: #b5c3d2;
+    --line: #3b4959;
+    --accent: #abc2ff;
+    --accent-hover: #c3d3ff;
+    --on-accent: #172639;
+  }
+}

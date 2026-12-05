@@ -199,6 +199,15 @@ func (s *Server) aiRespond(w http.ResponseWriter, r *http.Request) {
 	}{"ai", s.aiProvider, s.aiModel, record.Revision, result, value.Facts})
 }
 
+// Give each planning reason its own citation so the longest recovery decisions
+// also fit the per-fact limit in the consent preview and provider request.
+func addAdaptationFacts(label string, d *rhythm.Decision, add func(string)) {
+	add(fmt.Sprintf("%s: %s. Исходная сумма известных плановых минут — %d (%d занятий с известной длительностью). Предложенный объём — %d плановых минут на %d занятий.", label, d.Title, d.BeforeMinutes, d.BeforeSessions, d.AfterMinutes, d.AfterSessions))
+	for _, reason := range d.Reasons {
+		add("Основание этого расчёта Ритма: " + reason)
+	}
+}
+
 func buildAIContext(record rhythm.Record, task aicoach.Task, now time.Time) aicoach.Context {
 	out := aicoach.Context{Today: now.Format(time.DateOnly), TimeZone: now.Location().String(), Facts: []aicoach.Fact{}, Days: []aicoach.Day{}}
 	add := func(text string) {
@@ -254,11 +263,16 @@ func buildAIContext(record rhythm.Record, task aicoach.Task, now time.Time) aico
 	planFact("Текущий план", projection.Plan)
 	if saved := rhythm.AcceptedNextPlan(record, now); saved != nil {
 		planFact("Принятый план на следующую неделю", saved)
+		if rhythm.MatchesAcceptedProposal(record, projection) {
+			addAdaptationFacts("Исходное предложение, принятое пользователем", projection.Decision, add)
+		} else {
+			add("Причины исходного предложения для принятой недели по текущим данным подтвердить невозможно. Сохранённое расписание указано выше.")
+		}
 		add("Для принятия другого предложения на эту неделю требуется отмена сохранённого плана.")
 	} else {
 		planFact("Предложение, ещё не принятое", projection.NextPlan)
 		if d := projection.Decision; d != nil {
-			add(fmt.Sprintf("Правила адаптации: %s. %s Новый недельный объём %d минут, исходная сумма известных плановых минут %d. Модель не меняет этот расчёт.", d.Title, strings.Join(d.Reasons, " "), d.AfterMinutes, d.BeforeMinutes))
+			addAdaptationFacts("Правила адаптации", d, add)
 		}
 	}
 	// Latest non-null values per date match diary graph semantics. Do not double

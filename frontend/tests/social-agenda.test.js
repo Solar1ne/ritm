@@ -31,8 +31,9 @@ test('the friends panel orders actionable invitations, moves them at their start
       return nodes.get(selector);
     },
   };
-  let pins;
-  const map = mountSocialMap(panel, { getState: () => ({ identity: 'account' }), pinsChanged(next) { pins = next; } });
+  let pins, venue;
+  const map = mountSocialMap(panel, { getState: () => ({ identity: 'account' }),
+    pinsChanged(next) { pins = next; }, getVenue: id => venue?.id === id ? venue : undefined });
   t.after(() => { map.destroy(); globalThis.document = previousDocument; });
   const click = (social, id) => handlers.get('click')({ target: { closest: () => ({ dataset: { social, id } }) } });
   const list = group => panel.querySelector(`[data-meeting-group=${group}] ul`);
@@ -46,6 +47,17 @@ test('the friends panel orders actionable invitations, moves them at their start
   assert.match(list('upcoming').innerHTML, /Друг отметился в этом зале/);
   assert.match(list('history').innerHTML, /Срок ответа истёк/);
   assert.match(list('history').innerHTML, /Время встречи наступило/);
+  const readsBeforeVenue = fetch.mock.callCount();
+  await click('venue', 'reply-first');
+  assert.match(list('reply').innerHTML, /destination=55.75%2C37.61/);
+  assert.doesNotMatch(list('reply').innerHTML, /Улица Парка/);
+  venue = {...place, address:'Улица Парка, 5'};
+  map.venueDetailsReady();
+  assert.match(list('reply').innerHTML, /Улица Парка, 5/);
+  await click('venue', 'accepted');
+  assert.doesNotMatch(list('reply').innerHTML, /data-venue-link="directions"/);
+  assert.match(list('upcoming').innerHTML, /Улица Парка, 5/);
+  assert.equal(fetch.mock.callCount(), readsBeforeVenue, 'looking at the venue only reads local data');
   assert.deepEqual([...list('history').innerHTML.matchAll(/data-social="plan-again" data-id="([^"]+)"/g)].map(match => match[1]),
     ['cancelled', 'declined']);
   const field = panel.querySelector('[name=when]');
@@ -74,6 +86,7 @@ test('the friends panel orders actionable invitations, moves them at their start
   assert.deepEqual(ids('reply'), ['reply-later', 'reply-z']);
   assert.deepEqual(ids('upcoming'), ['outgoing']);
   assert.ok(ids('history').includes('accepted') && ids('history').includes('reply-first'));
+  assert.match(list('history').innerHTML, /Улица Парка, 5/, 'the opened venue follows its meeting into history');
   assert.doesNotMatch(list('history').innerHTML, /Друг отметился|data-social="(?:calendar|acceptInvite|declineInvite|cancelInvite)"/);
   assert.equal(history.open, true);
   const requests = fetch.mock.callCount();
@@ -84,5 +97,8 @@ test('the friends panel orders actionable invitations, moves them at their start
   await click('refresh');
   assert.equal(panel.querySelector('[data-invitations]').hidden, true);
   assert.deepEqual(ids('history'), []);
+  invitations = [invite('accepted', 'accepted', 25)];
+  await click('refresh');
+  assert.doesNotMatch(list('history').innerHTML, /data-venue-link="directions"/, 'a removed meeting clears its disclosure');
   assert.ok(pins.every(pin => pin.kind !== 'meeting'));
 });

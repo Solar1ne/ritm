@@ -1,4 +1,5 @@
 import { additionalPoses } from './exercise-poses-extended.js';
+import { gymApparatus, gymPoses } from './exercise-gym.js';
 
 // Original local vector demonstrations. Coordinates are a schematic side view,
 // not a model for prescribing an individual's range of motion.
@@ -26,7 +27,7 @@ const basics = {
   'biceps-curl': { name: 'Сгибание руки с гантелью', weight: true, note: 'Показана одна сторона; затем смените сторону.', phases: ['Рука опущена', 'Сгибание локтя'], poses: [pose({ elbow: [199, 115], wrist: [203, 152] }), pose({ elbow: [199, 115], wrist: [225, 88] })] },
   'hip-hinge': { name: 'Наклон от тазобедренных суставов', phases: ['Стойка', 'Таз назад, спина нейтральна'], poses: [pose({}), pose({ shoulder: [235, 116], hip: [180, 146], head: [258, 103], elbow: [245, 151], wrist: [243, 187], elbowFar: [234, 155], wristFar: [232, 191], knee: [202, 188], ankle: [193, 233], kneeFar: [178, 188], ankleFar: [169, 233] })] },
 };
-const definitions = { ...basics, ...additionalPoses(basics) };
+const definitions = { ...basics, ...additionalPoses(basics), ...gymPoses(standing) };
 const escapeHTML = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 function definition(id) { return Object.hasOwn(definitions, id) ? definitions[id] : null; }
 
@@ -100,6 +101,17 @@ export function exercisePose(id, progress = 0) {
   if (id === 'shoulder-press') {
     result.elbow = bendJoint(result.shoulder, result.wrist, 35, 35, -1);
   }
+  if (demo.armBend) {
+    result.elbow = bendJoint(result.shoulder, result.wrist, 35, 35, demo.armBend);
+    result.elbowFar = [result.elbow[0] - 10, result.elbow[1] - 2];
+  }
+  if (id === 'cable-triceps-pushdown') {
+    const [ex, ey] = first.elbow;
+    const from = Math.atan2(first.wrist[1] - ey, first.wrist[0] - ex);
+    const to = Math.atan2(last.wrist[1] - ey, last.wrist[0] - ex);
+    result.wrist = rotateAround(first.elbow, first.wrist, (to - from) * t);
+    result.wristFar = [result.wrist[0] - 13, result.wrist[1] - 3];
+  }
   if (id === 'standing-march') {
     const start = first.knee, hip = result.hip;
     const angle = Math.atan2(last.knee[1] - hip[1], last.knee[0] - hip[0]) -
@@ -145,6 +157,7 @@ function figure(p) {
 function svg(id, progress = 0, preview = false) {
   const demo = definition(id), p = exercisePose(id, progress);
   if (!demo) return '';
+  const apparatus = gymApparatus(id, p);
   const equipment = (demo.floor ? '<rect class="demo-mat" x="32" y="238" width="322" height="7" rx="3"/>' : '') + (demo.wall ? '<path class="demo-wall" d="M296 43V241"/><path class="demo-wall-hatch" d="M302 49l9 -9m-9 35l9 -9m-9 35l9 -9m-9 35l9 -9m-9 35l9 -9m-9 35l9 -9m-9 35l9 -9m-9 35l9 -9"/>' : '');
   const supports = {
     chair: '<path class="demo-wall" fill="none" d="M113 140V237M113 190H185V237"/>',
@@ -152,7 +165,7 @@ function svg(id, progress = 0, preview = false) {
     'back-wall': '<path class="demo-wall" d="M148 44V240"/>',
   };
   const weight = demo.weight ? `<g class="demo-weight" transform="translate(${point(p.wrist).replace(',', ' ')}) rotate(${demo.prop === 'goblet' ? 90 : -12})"><path d="M-14 0h28"/><path d="M-11 -8v16M11 -8v16"/></g>` : '';
-  return `<svg class="exercise-demo-svg" viewBox="0 0 400 280" role="img" aria-label="${escapeHTML(demo.name)}: схематичный вид сбоку" xmlns="http://www.w3.org/2000/svg"><title>${escapeHTML(demo.name)}</title><desc>Схематичный вид сбоку. ${escapeHTML(demo.note || 'Положение показано условно; двигайтесь в комфортной амплитуде.')}</desc><path class="demo-ground" d="M28 245H372"/>${equipment}${supports[demo.prop] || ''}${figure(p)}${weight}${preview ? '' : '<text class="demo-view-label" x="28" y="266">Схема · вид сбоку</text>'}</svg>`;
+  return `<svg class="exercise-demo-svg" viewBox="0 0 400 280" role="img" aria-label="${escapeHTML(demo.name)}: схематичный вид сбоку" xmlns="http://www.w3.org/2000/svg"><title>${escapeHTML(demo.name)}</title><desc>Схематичный вид сбоку. ${escapeHTML(demo.note || 'Положение показано условно; двигайтесь в комфортной амплитуде.')}</desc><path class="demo-ground" d="M28 245H372"/>${equipment}${supports[demo.prop] || ''}${apparatus.back}${figure(p)}${weight}${apparatus.front}${preview ? '' : '<text class="demo-view-label" x="28" y="266">Схема · вид сбоку</text>'}</svg>`;
 }
 export function exerciseIllustration(id) { return svg(id, 0.75, true); }
 

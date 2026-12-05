@@ -1,0 +1,8 @@
+{
+  "startedAt": "2026-12-05T08:40:16.481Z",
+  "finishedAt": "2026-12-05T08:40:37.899Z",
+  "failingAction": "reload after plan acceptance",
+  "error": "page.reload: Timeout 9000ms exceeded",
+  "navigation": "navigated to https://83.141.100.252/#week; waiting for navigation until load",
+  "completedCases": 0
+}

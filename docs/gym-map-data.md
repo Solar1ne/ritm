@@ -1,68 +1,43 @@
-# Данные карты спортивных залов
+# Карта спортивных залов
 
-Стартовый каталог содержит **196 залов в 42 городах**, охватывающих 35 стран и территорий на шести континентах. Для Москвы и Санкт-Петербурга сохранено по 12 залов. В России также представлены Екатеринбург, Казань, Новосибирск и Владивосток. Приложение загружает этот файл со своего сервера. Для просмотра стартовых отметок запрос к Overpass не требуется. [Каталог в JSON](../frontend/static/gyms-world.json)
+В стартовом каталоге 377 залов в 64 городах, 35 странах и территориях. В Москве 67 залов, в Санкт-Петербурге 54, в Алматы 20, в Калининграде 14, в Астане 10. Каталог поставляется вместе с приложением. Для поиска по названию, адресу или спортивному направлению достаточно соединения с «Ритмом». [Каталог залов](../frontend/static/gyms-world.json)
 
-**© OpenStreetMap contributors.** Каталог залов доступен по лицензии [Open Data Commons Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/). При повторном использовании сохраняйте видимую атрибуцию и ссылку на лицензию. [Условия OpenStreetMap](https://www.openstreetmap.org/copyright)
+## Источники и условия использования
 
-## Откуда берутся отметки
+Данные залов © участники OpenStreetMap. При распространении каталога сохраняйте атрибуцию и условия Open Database License 1.0. Каждая карточка содержит ссылку на исходный объект. [Условия OpenStreetMap](https://www.openstreetmap.org/copyright) · [Лицензия ODbL](https://opendatacommons.org/licenses/odbl/1-0/)
 
-1 декабря 2026 года команда взяла из OpenStreetMap именованные узлы с тегом `leisure=fitness_centre` в окрестностях выбранных городских центров. Время снимка Overpass — `2026-12-01T19:23:19Z`. Все 196 названий, координат, тегов назначения и доступных адресов дополнительно сверены по ID с основным API OpenStreetMap. [Что означает тег фитнес-центра](https://wiki.openstreetmap.org/wiki/Tag:leisure%3Dfitness_centre)
+Первую подборку собрали 1 декабря 2026 года. Для обновления 5 декабря взяли именованные узлы `leisure=fitness_centre` из региональных выгрузок, отобрали публичные залы в разных районах и сверили все 377 объектов с основным API OpenStreetMap. Залы с тегами `access=private` и `access=no` исключены. Отбор по координатам охватывает окрестности городов. Для отдельных филиалов одной сети сохраняется собственный идентификатор. [Geofabrik, Казахстан](https://download.geofabrik.de/asia/kazakhstan.html) · [Geofabrik, Калининградская область](https://download.geofabrik.de/russia/kaliningrad.html) · [BBBike, Москва](https://download.bbbike.org/osm/bbbike/Moscow/) · [BBBike, Санкт-Петербург](https://download.bbbike.org/osm/bbbike/SanktPetersburg/)
 
-- `id` сохраняет тип и номер объекта OSM, например `node/913748052`. `source` открывает карточку именно этого объекта, включая историю правок. [Пример в Санкт-Петербурге](https://www.openstreetmap.org/node/913748052)
-- `lat`, `lon` — широта и долгота узла в градусах. Точка указывает место, отмеченное картографом. Вход в здание может находиться с другой стороны.
-- `name` — название на языке исходной записи. Команда добавила русские `city` и `country` для поиска. Для 101 зала заполнен `address` из двух тегов OSM — `addr:street` и `addr:housenumber`.
-- Выборка охватывает несколько объектов на город. Команда отбирала залы по названию и спортивным тегам, убрала явно закрытые и частные объекты, а также площадки другого назначения. Полнота карты различается по городам. Посещение, часы работы, цены и условия входа уточняйте у клуба.
+| Сведения в карточке | Заполнено | Источник в OpenStreetMap |
+| --- | ---: | --- |
+| Адрес | 197 | `addr:full`, улица или населённый пункт и номер дома |
+| Часы работы | 231 | `opening_hours` |
+| Сайт или страница клуба | 238 | `contact:website`, `website` |
+| Телефон | 216 | `contact:phone`, `phone` |
+| Спортивные направления | 97 | Распознанные значения `sport` |
+| Доступность на коляске | 24 | `wheelchair=yes/limited/no` |
 
-## Как обновить существующие отметки
+В карточке появляются сведения, указанные для конкретного объекта. Часы показаны по местному времени клуба. В дни праздников или перед первой поездкой расписание можно уточнить по ссылке или телефону. Кнопка маршрута передаёт выбранную точку картографическому сервису после нажатия.
 
-Выполните из корня проекта с Python 3 и curl. Первая команда собирает публичные идентификаторы. Один запрос к основному API возвращает актуальные объекты. [Документация API OpenStreetMap](https://wiki.openstreetmap.org/wiki/API_v0.6)
+## Как обновить каталог
+
+Из корня проекта выполните команды ниже. Скрипт запрашивает узлы пакетами по 100, сверяет тип места и записывает отдельный файл. При отсутствующем или закрытом объекте команда завершается ошибкой с прямой ссылкой для проверки. Предыдущий каталог остаётся доступен, пока вы проверяете изменения. [Скрипт обновления](../scripts/update-gym-catalog.mjs) · [API OpenStreetMap](https://wiki.openstreetmap.org/wiki/API_v0.6)
 
 ```sh
 gym_tmp=$(mktemp -d)
 catalog=frontend/static/gyms-world.json
-python3 - "$catalog" > "$gym_tmp/ids" <<'PY'
-import json, sys
-from pathlib import Path
-gyms = json.loads(Path(sys.argv[1]).read_text())
-print(",".join(gym["id"].split("/")[1] for gym in gyms), end="")
-PY
-curl --fail --show-error --silent --compressed --max-time 60 --get \
-  --user-agent 'RitmGymMap/1.0 (+https://github.com/Solar1ne/ritm)' \
-  --data-urlencode "nodes@$gym_tmp/ids" \
-  https://api.openstreetmap.org/api/0.6/nodes.json -o "$gym_tmp/nodes.json"
-```
-
-Соберите кандидат на обновление. Отдельно проверьте различающиеся названия по одному адресу. Например, для Владимирского проспекта, 19 в Санкт-Петербурге действующее название подтверждает [сайт Crocus Fitness](https://crocusfitness.com/kontakty). При исчезновении точки, смене назначения или ограничении доступа команда укажет ID для ручной проверки. Исходный файл сохраняется до просмотра изменений.
-
-```sh
-python3 - "$catalog" "$gym_tmp/nodes.json" "$gym_tmp/gyms-world.json" <<'PY'
-import json, sys
-from pathlib import Path
-catalog, response, candidate = map(Path, sys.argv[1:])
-gyms = json.loads(catalog.read_text())
-nodes = {f"node/{n['id']}": n for n in json.loads(response.read_text())["elements"]}
-for gym in gyms:
-    node = nodes.get(gym["id"])
-    tags = node["tags"] if node else {}
-    if (tags.get("leisure") != "fitness_centre" or not tags.get("name")
-            or tags.get("access") in {"no", "private", "residents"}
-            or any(tags.get(k) == "yes" for k in ("disused", "abandoned", "construction"))):
-        raise SystemExit(f"Проверьте карточку {gym['source']}")
-    gym.update(name=tags["name"], lat=node["lat"], lon=node["lon"])
-    if tags.get("addr:street") and tags.get("addr:housenumber"):
-        gym["address"] = tags["addr:street"] + ", " + tags["addr:housenumber"]
-    else:
-        gym.pop("address", None)
-candidate.write_text(json.dumps(gyms, ensure_ascii=False, indent=2) + "\n")
-PY
+node scripts/update-gym-catalog.mjs "$catalog" "$gym_tmp/gyms-world.json"
 diff -u "$catalog" "$gym_tmp/gyms-world.json"
 ```
 
-Просмотрите изменившиеся карточки через `source`. Проверьте город, если координаты заметно сдвинулись. После проверки перенесите изменения из файла-кандидата в каталог и обновите дату и размер выборки в этом документе.
+После просмотра разницы скопируйте проверенный файл и запустите тесты.
 
-## Как добавить город
+```sh
+cp "$gym_tmp/gyms-world.json" "$catalog"
+npm test
+```
 
-В [Overpass Turbo](https://overpass-turbo.eu/) покажите на карте нужный квартал и выполните запрос ниже. Проверьте карточки объектов, отметки о доступе и статусе, а также положение точек в городе. Добавьте выбранные записи в JSON по существующему формату. У разных филиалов сети могут совпадать имена, уникальность проверьте по `id`.
+Чтобы добавить зал, внесите в рабочую копию каталога его публичный OSM ID (например, `node/7966361477`), город и страну. Передайте этот файл первым аргументом скрипта. Название, координаты, контакты и расписание будут получены из OSM. Для отбора новых мест в Overpass Turbo выберите район на карте и выполните запрос. [Overpass Turbo](https://overpass-turbo.eu/)
 
 ```overpass
 [out:json][timeout:20];
@@ -72,7 +47,7 @@ out body;
 
 ## Справочник городов
 
-Локальный поиск использует 7 342 точки из Natural Earth 1:10m Populated Places версии 5.1.2. В индексе лежат русское и латинское названия, код страны и координаты центра. Несколько совпадений показываются с указанием страны. Данные Natural Earth находятся в общественном достоянии. [Описание набора](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/) · [Условия использования](https://www.naturalearthdata.com/about/terms-of-use/)
+Локальный поиск использует 7 342 точки из Natural Earth 1:10m Populated Places версии 5.1.2. Для Астаны и Алматы сохранены современные названия и прежние варианты для поиска. В индексе лежат русское и латинское названия, код страны и координаты центра. Несколько совпадений показываются с указанием страны. Данные Natural Earth находятся в общественном достоянии. [Описание набора](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/) · [Условия использования](https://www.naturalearthdata.com/about/terms-of-use/)
 
 Сборка индекса из той же версии:
 

@@ -1,0 +1,70 @@
+{
+  "inspectedAt": "2026-12-05T09:19:18Z",
+  "healthCheckedAt": "2026-12-05T09:19:18Z",
+  "origin": "https://83.141.100.252",
+  "release": "/opt/rhythm/releases/v0.0.4",
+  "previousRelease": "v0.0.3",
+  "machine": "Linux x86_64",
+  "health": {
+    "status": "ok",
+    "storage": "postgresql",
+    "telegramConfigured": true
+  },
+  "archive": "ritm-v0.0.4-linux-amd64.tar.gz",
+  "archiveSHA256": "f634d0507646b8076939893d969091f1c33c9e67f24b98d4cded3b46636bc898",
+  "verifiedManifestFiles": [
+    "deploy/backup.py",
+    "deploy/backup.sh",
+    "deploy/nginx-bootstrap.conf.template",
+    "deploy/nginx.conf.template",
+    "deploy/rhythm-backup.service",
+    "deploy/rhythm-backup.timer",
+    "deploy/rhythm-bot.service",
+    "deploy/rhythm-certbot.service",
+    "deploy/rhythm-certbot.timer",
+    "deploy/rhythm-migrate.service",
+    "deploy/rhythm-workout-worker.service",
+    "deploy/rhythm.service",
+    "rhythm",
+    "rhythm-bot",
+    "rhythm-db",
+    "rhythm-workout-worker"
+  ],
+  "binariesSHA256": {
+    "rhythm": "c639bc85c199b079a9bcad4b993f49cd723abf3c11f99c1dd9fee6fb664b2558",
+    "rhythm-db": "ae7437ada52338239c6b0132cf5e5126c40ca9e8423ac384a4293e8b62a61dcb",
+    "rhythm-bot": "a62b43f6b9e5152f1476d8d66afce70309c91a0d7a612356e737ee9d4b6373e8",
+    "rhythm-workout-worker": "c1cb3a405b3821d23b48f63cd3a0389ab7ca65d8bcf103c0342909ccd84c0d84"
+  },
+  "services": {
+    "rhythm": "active",
+    "rhythm-bot": "active",
+    "rhythm-workout-worker": "active",
+    "nginx": "active",
+    "rhythm-backup.timer": "active",
+    "rhythm-update.timer": "active"
+  },
+  "gooseLatest": 20261201223500,
+  "backupBeforeDeployment": "rhythm-20261205T091627Z.dump",
+  "aiConfiguration": {
+    "configured": true,
+    "provider": "DeepSeek",
+    "model": "deepseek-flash"
+  },
+  "telegramEvidence": "telegram-macos.json",
+  "previousInspection": "release.json",
+  "structurizr": {
+    "version": "2026.09.19",
+    "views": {
+      "Context": "cb93621327e4c2faa58c79233aab6dfcb4a845c56b357cc572ca75fca0cd9535",
+      "Container": "eef9af570c6a99a026d41d801d3cdbc30a99678616decae5b1d636ba012852d1"
+    }
+  },
+  "sourceCommit": "7a2c065d704ce8a8ba6e31dd792f5b166c167354",
+  "cleanRebuild": {
+    "finishedAt": "2026-12-05T09:27:15+00:00",
+    "go": "1.25.2",
+    "archiveSHA256": "f634d0507646b8076939893d969091f1c33c9e67f24b98d4cded3b46636bc898",
+    "comparedByteForByte": true
+  }
+}

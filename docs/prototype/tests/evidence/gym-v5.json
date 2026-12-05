@@ -1,0 +1,397 @@
+{
+  "build": "v0.0.5",
+  "date": "2026-12-05T09:56:56+00:00",
+  "caseId": "GYM-CATALOG",
+  "scenarioId": "S6",
+  "storyIds": [
+    "US12"
+  ],
+  "featureIds": [
+    "F12"
+  ],
+  "result": "pass",
+  "environment": "Локально собранный Go API, PostgreSQL 16.9, отдельные тестовые дневники. Для проверки Mini App использован подписанный тестовый запуск и имитация нативного транспорта Telegram.",
+  "archive": "ritm-v0.0.5-linux-amd64.tar.gz",
+  "archiveSHA256": "7761c5b0dee7f5143b1b39dcff9f6e030f97b172bb3c18ff3d7c4e671fe18854",
+  "verifiedManifestEntries": 16,
+  "portableInputsSHA256": "5fdd5f6bc867ef60512a4a4b6691830e7bcfe0d1f54ae44269c320c8881df93b",
+  "gooseVersion": 20261201223500,
+  "localProductSuites": [
+    "browser-check",
+    "full-product-check",
+    "ai-product-check",
+    "wellness-nutrition-check",
+    "accounts-check",
+    "first-run-check",
+    "server-day-check",
+    "consistency-check",
+    "v1-product-check",
+    "exercises-check",
+    "telegram-mini-check",
+    "habits-check",
+    "movement-goal-check",
+    "trends-check",
+    "weekly-report-check",
+    "gym-map-check",
+    "social-map-check"
+  ],
+  "catalog": {
+    "all": 31,
+    "gym": 7,
+    "barbell": 4,
+    "cable": 3,
+    "techniqueCheckpoints": 68,
+    "newCheckpoints": 15,
+    "newMediaFiles": 51,
+    "exerciseChecks": [
+      "Week opens the complete exercise catalog with local previews",
+      "Gym scope exposes seven movements; OHP opens the barbell press and returns to the same selection",
+      "Search preserves focus/caret, normalizes aliases and ё, combines filters and clears an empty result",
+      "Catalog fits 320–1440px with 44px controls and a scrollable desktop sidebar",
+      "Motion is on demand; the local clip plays, freezes and seeks; GIF, phase selection and dismissal release prior playback",
+      "Each exercise opens its own GIF, annotated keyframes, matching coaching cues and manual positions",
+      "Switching wall, knee and floor push-ups returns focus to the original catalog entry",
+      "GIF and manual positions remain usable after a video load failure",
+      "A failed close-up restores the same annotated overview and keeps the selected cue",
+      "Technique labels and controls retain readable text in light and dark themes",
+      "Mobile More and settings both open the catalog and close their dialogs",
+      "Explicit play/pause works; Escape, modal replacement and reduced-motion changes cancel animation frames",
+      "Browsing never mutates the diary, requests external media or raises browser errors"
+    ],
+    "diaryWrites": [],
+    "runtimeErrors": [],
+    "externalMedia": []
+  },
+  "newMedia": [
+    {
+      "id": "barbell-overhead-press",
+      "files": 9,
+      "bytes": 248291,
+      "mp4": {
+        "codec_name": "h264",
+        "width": 640,
+        "height": 384,
+        "duration": "5.000000",
+        "nb_frames": "120"
+      },
+      "gif": {
+        "codec_name": "gif",
+        "width": 640,
+        "height": 384,
+        "duration": "5.000000",
+        "nb_frames": "60"
+      }
+    },
+    {
+      "id": "barbell-bench-press",
+      "files": 7,
+      "bytes": 295102,
+      "mp4": {
+        "codec_name": "h264",
+        "width": 640,
+        "height": 384,
+        "duration": "5.000000",
+        "nb_frames": "120"
+      },
+      "gif": {
+        "codec_name": "gif",
+        "width": 640,
+        "height": 384,
+        "duration": "5.000000",
+        "nb_frames": "60"
+      }
+    },
+    {
+      "id": "barbell-back-squat",
+      "files": 7,
+      "bytes": 355125,
+      "mp4": {
+        "codec_name": "h264",
+        "width": 640,
+        "height": 384,
+        "duration": "5.000000",
+        "nb_frames": "120"
+      },
+      "gif": {
+        "codec_name": "gif",
+        "width": 640,
+        "height": 384,
+        "duration": "5.000000",
+        "nb_frames": "60"
+      }
+    },
+    {
+      "id": "barbell-romanian-deadlift",
+      "files": 7,
+      "bytes": 365785,
+      "mp4": {
+        "codec_name": "h264",
+        "width": 640,
+        "height": 384,
+        "duration": "5.000000",
+        "nb_frames": "120"
+      },
+      "gif": {
+        "codec_name": "gif",
+        "width": 640,
+        "height": 384,
+        "duration": "5.000000",
+        "nb_frames": "60"
+      }
+    },
+    {
+      "id": "lat-pulldown",
+      "files": 7,
+      "bytes": 204321,
+      "mp4": {
+        "codec_name": "h264",
+        "width": 640,
+        "height": 384,
+        "duration": "5.000000",
+        "nb_frames": "120"
+      },
+      "gif": {
+        "codec_name": "gif",
+        "width": 640,
+        "height": 384,
+        "duration": "5.000000",
+        "nb_frames": "60"
+      }
+    },
+    {
+      "id": "seated-cable-row",
+      "files": 7,
+      "bytes": 210799,
+      "mp4": {
+        "codec_name": "h264",
+        "width": 640,
+        "height": 384,
+        "duration": "5.000000",
+        "nb_frames": "120"
+      },
+      "gif": {
+        "codec_name": "gif",
+        "width": 640,
+        "height": 384,
+        "duration": "5.000000",
+        "nb_frames": "60"
+      }
+    },
+    {
+      "id": "cable-triceps-pushdown",
+      "files": 7,
+      "bytes": 191083,
+      "mp4": {
+        "codec_name": "h264",
+        "width": 640,
+        "height": 384,
+        "duration": "5.000000",
+        "nb_frames": "120"
+      },
+      "gif": {
+        "codec_name": "gif",
+        "width": 640,
+        "height": 384,
+        "duration": "5.000000",
+        "nb_frames": "60"
+      }
+    }
+  ],
+  "readability": {
+    "checkedAt": "2026-12-05T09:54:56.349Z",
+    "measurement": "Отношение яркостей вычислено из цветов текста и его фона. Измерены название упражнения, инвентарь, кнопка и пошаговая инструкция.",
+    "cases": [
+      {
+        "engine": "Chromium",
+        "version": "158.0.8127.108",
+        "width": 320,
+        "height": 800,
+        "theme": "light",
+        "lowestTextContrast": 6.36,
+        "instructionSizePx": 16,
+        "horizontalOverflow": false
+      },
+      {
+        "engine": "Chromium",
+        "version": "158.0.8127.108",
+        "width": 320,
+        "height": 800,
+        "theme": "dark",
+        "lowestTextContrast": 9.85,
+        "instructionSizePx": 16,
+        "horizontalOverflow": false
+      },
+      {
+        "engine": "Chromium",
+        "version": "158.0.8127.108",
+        "width": 390,
+        "height": 844,
+        "theme": "light",
+        "lowestTextContrast": 6.36,
+        "instructionSizePx": 16,
+        "horizontalOverflow": false
+      },
+      {
+        "engine": "Chromium",
+        "version": "158.0.8127.108",
+        "width": 390,
+        "height": 844,
+        "theme": "dark",
+        "lowestTextContrast": 9.85,
+        "instructionSizePx": 16,
+        "horizontalOverflow": false
+      },
+      {
+        "engine": "Chromium",
+        "version": "158.0.8127.108",
+        "width": 1440,
+        "height": 940,
+        "theme": "light",
+        "lowestTextContrast": 6.87,
+        "instructionSizePx": 16,
+        "horizontalOverflow": false
+      },
+      {
+        "engine": "Chromium",
+        "version": "158.0.8127.108",
+        "width": 1440,
+        "height": 940,
+        "theme": "dark",
+        "lowestTextContrast": 8.63,
+        "instructionSizePx": 16,
+        "horizontalOverflow": false
+      },
+      {
+        "engine": "WebKit",
+        "version": "26.5",
+        "width": 320,
+        "height": 800,
+        "theme": "light",
+        "lowestTextContrast": 6.36,
+        "instructionSizePx": 16,
+        "horizontalOverflow": false
+      },
+      {
+        "engine": "WebKit",
+        "version": "26.5",
+        "width": 320,
+        "height": 800,
+        "theme": "dark",
+        "lowestTextContrast": 9.85,
+        "instructionSizePx": 16,
+        "horizontalOverflow": false
+      },
+      {
+        "engine": "WebKit",
+        "version": "26.5",
+        "width": 390,
+        "height": 844,
+        "theme": "light",
+        "lowestTextContrast": 6.36,
+        "instructionSizePx": 16,
+        "horizontalOverflow": false
+      },
+      {
+        "engine": "WebKit",
+        "version": "26.5",
+        "width": 390,
+        "height": 844,
+        "theme": "dark",
+        "lowestTextContrast": 9.85,
+        "instructionSizePx": 16,
+        "horizontalOverflow": false
+      },
+      {
+        "engine": "WebKit",
+        "version": "26.5",
+        "width": 1440,
+        "height": 940,
+        "theme": "light",
+        "lowestTextContrast": 6.87,
+        "instructionSizePx": 16,
+        "horizontalOverflow": false
+      },
+      {
+        "engine": "WebKit",
+        "version": "26.5",
+        "width": 1440,
+        "height": 940,
+        "theme": "dark",
+        "lowestTextContrast": 8.63,
+        "instructionSizePx": 16,
+        "horizontalOverflow": false
+      }
+    ]
+  },
+  "telegram": "В подписанном запуске выбраны «В зале» и армейский жим. Проверены три кадра и их увеличения. Нативное событие «Назад» вернуло к тому же поиску и выбранной подборке.",
+  "mainScenario": {
+    "checkedAt": "2026-12-05T09:55:00.021Z",
+    "browser": "158.0.8127.108",
+    "runs": [
+      {
+        "id": "NORMAL-A",
+        "sleep": 5,
+        "fatigue": 9,
+        "mode": "recover",
+        "currentMinutes": 135,
+        "nextMinutes": 72,
+        "sourceAfterReload": "accepted"
+      },
+      {
+        "id": "NORMAL-B",
+        "sleep": 5,
+        "fatigue": 9,
+        "mode": "recover",
+        "currentMinutes": 60,
+        "nextMinutes": 24,
+        "sourceAfterReload": "accepted"
+      },
+      {
+        "id": "EDGE-6",
+        "sleep": 6,
+        "fatigue": 7,
+        "mode": "maintain",
+        "nextMinutes": 135
+      },
+      {
+        "id": "EDGE-5.5",
+        "sleep": 5.5,
+        "fatigue": 7,
+        "mode": "recover",
+        "nextMinutes": 72
+      },
+      {
+        "id": "RISK-T1",
+        "sleep": 8,
+        "fatigue": 9,
+        "mode": "recover",
+        "nextMinutes": 72
+      }
+    ]
+  },
+  "rules": {
+    "passedCases": 16,
+    "totalCases": 16,
+    "criticalPassed": 5,
+    "criticalTotal": 5,
+    "iterations": 5000,
+    "errorCalls": 0
+  },
+  "screenshots": [
+    "gym-catalog-v5.png",
+    "gym-press-v5.png"
+  ],
+  "inlinePlayback": {
+    "checkedAt": "2026-12-05T09:58:27.116Z",
+    "engine": "158.0.8127.108",
+    "playedPausedAndSeeked": [
+      "barbell-overhead-press",
+      "barbell-bench-press",
+      "barbell-back-squat",
+      "barbell-romanian-deadlift",
+      "lat-pulldown",
+      "seated-cable-row",
+      "cable-triceps-pushdown"
+    ]
+  }
+}

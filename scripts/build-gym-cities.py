@@ -5,6 +5,10 @@ import sys
 from pathlib import Path
 
 
+KZ_CITY_NAMES = {"Astana": ("Астана", ["Нур-Султан", "Nur-Sultan"]),
+                 "Almaty": ("Алматы", ["Алма-Ата", "Alma-Ata"])}
+
+
 def build(features):
     rows = []
     for feature in sorted(features, key=lambda item: -item["properties"]["POP_MAX"]):
@@ -12,12 +16,15 @@ def build(features):
         name = props["NAME_RU"] or props["NAME"]
         alternate = props["NAMEASCII"] or props["NAME_EN"] or ""
         country = props["ISO_A2"]
+        aliases = []
+        if country == "KZ" and alternate in KZ_CITY_NAMES:
+            name, aliases = KZ_CITY_NAMES[alternate]
         lon, lat = feature["geometry"]["coordinates"]
         if not name or not (-180 <= lon <= 180 and -90 <= lat <= 90):
             continue
         rows.append([name, alternate if alternate != name else "",
                      country if re.fullmatch(r"[A-Z]{2}", country or "") else "",
-                     round(lat, 3), round(lon, 3)])
+                     round(lat, 3), round(lon, 3)] + ([aliases] if aliases else []))
     return rows
 
 

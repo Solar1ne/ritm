@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { EXERCISES } from '../frontend/static/exercises-data.js';
 import { exercisePose } from '../frontend/static/exercise-demo.js';
+import { apparatusBounds, gymApparatus } from '../frontend/static/exercise-gym.js';
 
 const output = fileURLToPath(new URL('../frontend/static/exercise-media/', import.meta.url));
 const width = 640, height = 384, fps = 24, frames = 5 * fps;
@@ -145,6 +146,7 @@ function arm(p, id, far) {
 // Fit the entire movement, including its endpoints, into one stable camera.
 function camera(id) {
   const points = Array.from({ length: 31 }, (_, i) => Object.values(exercisePose(id, i / 30))).flat();
+  points.push(...apparatusBounds(id));
   if (['sit-to-stand', 'seated-knee-extension'].includes(id)) points.push([106, 188], [190, 188]);
   if (id === 'step-up') points.push([202, 213], [299, 213]);
   const left = Math.min(...points.map(p => p[0])) - 18;
@@ -228,6 +230,7 @@ function detailViewport(targets) {
 
 function frame(id, progress, breathe, shot, joints = [], detail = false) {
   const p = exercisePose(id, progress);
+  const apparatus = gymApparatus(id, p);
   const { scale, x, y } = shot;
   const floor = round(y + 238 * scale);
   const bg = path(`M0 0H640V384H0Z`, 'url(#room)') +
@@ -253,7 +256,7 @@ function frame(id, progress, breathe, shot, joints = [], detail = false) {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="384" viewBox="${detail ? detailViewport(targets) : '0 0 640 384'}"><defs>
     <linearGradient id="room" x2=".85" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#f4f1e7"/><stop offset="1" stop-color="#e6e4d6"/></linearGradient>
     <linearGradient id="floor" x2="0" y2="1"><stop stop-color="#e1ddca"/><stop offset="1" stop-color="#ece8d9"/></linearGradient>
-    </defs>${bg}<g transform="translate(${point([x, y])}) scale(${round(scale)})">${groundProps}${groundShadow(p, id)}${wall}${equipment(id)}${character}</g>${connector}${markers}</svg>`;
+    </defs>${bg}<g transform="translate(${point([x, y])}) scale(${round(scale)})">${groundProps}${groundShadow(p, id)}${wall}${equipment(id)}${apparatus.back}${character}${apparatus.front}</g>${connector}${markers}</svg>`;
 }
 
 function render(exercise, focusOnly) {

@@ -1,0 +1,526 @@
+build:
+  release: v0.0.5
+  evidence: evidence/gym-v5.json
+  report_time_zone: UTC
+  previous_release:
+    release: v0.0.4
+    archive_sha256: f634d0507646b8076939893d969091f1c33c9e67f24b98d4cded3b46636bc898
+    evidence: evidence/release-v4.json
+cases:
+  - id: NORMAL-A
+    kind: normal
+    scenario_id: S1
+    story_ids: [US01, US02, US03, US04, US05, US06]
+    feature_ids: [F01, F02, F03, F04, F05, F06]
+    preconditions: Новый гостевой дневник, серверная дата 2026-12-05, в плане есть суббота.
+    data: Мария, тонус, начинаю, Пн/Ср/Сб по 45 минут.
+    steps:
+      - action: Создать профиль с этими параметрами.
+        expected: Три занятия по 45 минут, на неделе 135 минут.
+      - action: Открыть «План недели» и нажать занятие за субботу 5 декабря.
+        expected: Дата, тип и длительность 45 минут совпадают с текущей неделей.
+      - action: Выбрать «Выполнил», указать сон 5 часов и усталость 9/10, сохранить.
+        expected: На занятии сохранён статус done, оба показателя видны в дневнике.
+      - action: Открыть «Предложение на следующую» и прочитать основание.
+        expected: Причина содержит наблюдение об усталости или сне. Выбран режим восстановления, 2 × 36 = 72 минуты. Текущая неделя по-прежнему 135.
+      - action: Принять неделю, подтвердить, перезагрузить страницу и открыть следующую неделю.
+        expected: В интерфейсе доступна замена принятого плана. Снимок недели 7 декабря имеет источник accepted и 72 минуты.
+  - id: NORMAL-B
+    kind: normal
+    scenario_id: S1
+    story_ids: [US01, US02, US03, US04, US05, US06]
+    feature_ids: [F01, F02, F03, F04, F05, F06]
+    preconditions: Отдельный чистый дневник на той же сборке и дате.
+    data: Даниил, сила, регулярно, Вт/Сб по 30 минут.
+    steps:
+      - action: Создать профиль, открыть план и субботнее занятие.
+        expected: Виден тип занятия. На текущей неделе 2 × 30 = 60 минут.
+      - action: Выбрать «Пропустил», сон 5, усталость 9, сохранить.
+        expected: Сервер возвращает missed и оба значения. Текущая неделя остаётся 60 минут.
+      - action: Прочитать причину, принять предложение, подтвердить и повторно открыть неделю.
+        expected: После перезагрузки видна одна сессия на 24 минуты, источник снимка accepted.
+  - id: CHART
+    kind: normal
+    scenario_id: S2
+    story_ids: [US08]
+    feature_ids: [F08]
+    preconditions: Сохранена отметка NORMAL-A или NORMAL-B.
+    data: Диапазон 30 дней. Выбранная дата 2026-12-05.
+    steps:
+      - action: Открыть «Прогресс», в истории выбрать «30 дней».
+        expected: В двух графиках по 30 точек.
+      - action: Открыть значение сна за день отметки.
+        expected: Карточка показывает 5 ч и 9/10, чтение не изменяет ревизию.
+  - id: EDGE-SLEEP
+    kind: edge
+    scenario_id: S1
+    story_ids: [US05, US06]
+    feature_ids: [F05, F06]
+    rule_ref: R1
+    preconditions: Предпросмотр на неделю 30 ноября, профиль по 45 минут в Пн/Ср/Пт, отмеченных занятий нет.
+    data: Два независимых запроса, одинаковая усталость 7/10, сон сначала ровно 6 часов, затем 5.5.
+    steps:
+      - action: Вызвать POST /api/preview с 6 часами сна.
+        expected: maintain, 135 минут. Порог сна строгий.
+      - action: Повторить с 5.5 часами, прочитать исходный дневник.
+        expected: recover, 72 минуты. Ревизия исходного дневника не меняется.
+  - id: RISK-T1
+    kind: risk
+    scenario_id: S1
+    story_ids: [US04, US05, US06]
+    feature_ids: [F04, F05, F06]
+    risk_ref: T1
+    preconditions: Три занятия на текущей неделе по 45 минут.
+    data: Все три занятия выполнены, сон 8 часов, последняя усталость 9/10.
+    success_before_run: Результат recover и 72 минуты. Повышение нагрузки при полном выполнении проваливает кейс.
+    steps:
+      - action: Передать три выполнения и последнее самочувствие в предварительный расчёт. На экране лаборатории доступен тот же конфликт.
+        expected: Решение содержит причину про усталость и приоритет восстановления.
+      - action: Сверить число минут и режим с критерием.
+        expected: 135 → 72, две сессии по 36 минут. Текущий дневник не изменён.
+  - id: RETEST-01
+    kind: retest
+    scenario_id: S1
+    story_ids: [US06]
+    feature_ids: [F06]
+    risk_ref: T1
+    preconditions: Одинаковая архивная программа и фиксированные часы 12 октября 2026 в обоих прогонах.
+    data: Первый дневник — одна текущая сессия 15 минут, будущий профиль увеличен до 5 × 90. Второй — три текущих занятия вручную сокращены до 15 минут. Усталость 9 в обоих.
+    unchanged_input: ../../evidence/rat-poc-audit-2026-10-17/domain-repro.go.txt
+    steps:
+      - action: Рассчитать восстановление обоих сохранённых расписаний архивной программой. Сравнить предложение с текущей суммой минут.
+        expected: Восстановление не повышает фактическую нагрузку и сохраняет минимум одной сессии в 15 минут.
+      - action: Повторить ту же программу на версии защиты с тем же фиксированным временем.
+        expected: Первая пара 15 → 15, вторая 45 → 30.
+  - id: FRIENDS
+    kind: normal
+    scenario_id: S3
+    story_ids: [US11]
+    feature_ids: [F11]
+    preconditions: Разные тестовые владельцы дневников. Геопозиция изначально скрыта.
+    data: Публичный зал из каталога, одноразовый код связи, встреча в будущем.
+    steps:
+      - action: Первый участник создаёт код, второй принимает его. Открыть список друзей в обоих дневниках.
+        expected: Дружба взаимна, координаты по умолчанию скрыты.
+      - action: Первый выбирает зал и приглашает второго. Второй открывает карточку и принимает.
+        expected: Оба видят одинаковое место и время, при повторном входе в «Мои встречи» виден принятый статус.
+      - action: Скачать календари обеих сторон и отменить встречу из дневника организатора.
+        expected: Файлы имеют один UID и начало. После отмены точка встречи исчезает у второй стороны.
+  - id: AI-CONTEXT
+    kind: normal
+    scenario_id: S5
+    story_ids:
+    - US10
+    feature_ids:
+    - F10
+    preconditions: Два синтетических дневника с одинаковым исходным экспортом. Внешний провайдер заменён изолированным тестовым
+      ответом.
+    data: Вопрос о сохранённой неделе, страница согласия и одинаковые факты на сайте и в Mini App.
+    steps:
+    - action: Открыть помощника и задать вопрос по правилам дневника.
+      expected: Участник получает ответ и видит его источник.
+    - action: Открыть режим AI, просмотреть контекст, дать тестовое согласие и выполнить запрос на обоих клиентах.
+      expected: Оба клиента показывают одинаковый контекст, согласие и ответ контролируемого провайдера.
+  - id: AI-ACCEPTED
+    kind: retest
+    scenario_id: S5
+    story_ids: [US06, US10]
+    feature_ids: [F06, F10]
+    preconditions: В установленном Telegram принят план на 7 декабря. Дневник и вопрос одинаковы до и после обновления VPS.
+    data: Три занятия по 45 минут, одна отметка done, 5 ч сна и усталость 9/10. Принято два занятия по 36 минут.
+    steps:
+      - action: Открыть помощника, выбрать «Разобраться в плане», ввести «Почему план стал легче?».
+        expected: На экране предварительного просмотра видны проверенные основания принятого предложения.
+      - action: Развернуть контекст, проверить состав, дать согласие на один запрос и открыть источник в ответе.
+        expected: DeepSeek связывает сокращение со сном и усталостью по правилу Ритма. По ссылке доступен факт.
+  - id: DATE-RANGE
+    kind: edge
+    scenario_id: S1
+    story_ids: [US02]
+    feature_ids: [F02]
+    preconditions: Открыто расписание на неделе, которая начинается в ноябре и заканчивается в декабре.
+    data: Начало 2026-11-30, конец 2026-12-06.
+    steps:
+      - action: Перезагрузить Mini App и открыть «План» → «Эта неделя».
+        expected: Заголовок «30 ноября — 6 декабря», в неделе сохранены 135 минут.
+  - id: GYM-CATALOG
+    kind: normal
+    scenario_id: S6
+    story_ids: [US12]
+    feature_ids: [F12]
+    preconditions: В сборке есть переключатель «В зале». Новый гостевой дневник, пустой поиск, фильтры сброшены.
+    data: Армейский жим стоя, жим штанги лёжа, приседание со штангой на спине, румынская тяга со штангой. На блоке — тяга к груди, горизонтальная тяга сидя и разгибание рук.
+    steps:
+      - action: Открыть «Упражнения» и выбрать «В зале».
+        expected: В полном каталоге 31 карточка. После выбора остаются семь упражнений из тестовых данных.
+      - action: Открыть фильтры. В поле «Инвентарь» выбрать «Штанга», затем «Блочный тренажёр».
+        expected: При первом выборе видны четыре упражнения со штангой, при втором — три упражнения на блоке.
+      - action: Выбрать «Любой инвентарь», оставив «В зале». На карточке «Армейский жим стоя» нажать «Смотреть технику». Запустить и приостановить ролик, переключиться на GIF, открыть «Разобрать по положениям» и «Ключевые кадры».
+        expected: Ролик запускается и останавливается, GIF показывает тот же жим. Схема разбирает движение по фазам. У кадров есть подписи «Гриф у плеч», «Проход у лица» и «Финиш над плечами».
+      - action: Закрыть карточку и проверить те же режимы в остальных шести упражнениях. Сбросить ограничения каталога.
+        expected: В каждой из шести карточек воспроизводятся видео и GIF, открываются схема и два подписанных кадра. После сброса снова доступен каталог из 31 упражнения.
+runs:
+- id: local-NORMAL-A
+  case_id: NORMAL-A
+  date: '2026-12-05T08:41:25.456Z'
+  build: v0.0.3
+  environment: macOS, Chrome и отдельная PostgreSQL 16.9; loopback
+  runner: Playwright / check.mjs
+  status: pass
+  actual: 135 → 72 минут, done, 5 ч, 9/10. recover. После обновления неделя 2026-12-07, источник accepted.
+  evidence:
+  - evidence/browser-local.json
+- id: local-NORMAL-B
+  case_id: NORMAL-B
+  date: '2026-12-05T08:41:25.456Z'
+  build: v0.0.3
+  environment: macOS, Chrome и отдельная PostgreSQL 16.9; loopback
+  runner: Playwright / check.mjs
+  status: pass
+  actual: 60 → 24 минут, missed, 5 ч, 9/10. recover. После обновления неделя 2026-12-07, источник accepted.
+  evidence:
+  - evidence/browser-local.json
+- id: local-CHART
+  case_id: CHART
+  date: '2026-12-05T08:41:25.456Z'
+  build: v0.0.3
+  environment: macOS, Chrome и отдельная PostgreSQL 16.9; loopback
+  runner: Playwright / check.mjs
+  status: pass
+  actual: 60 точек. Карточка за 5 декабря показывает 5 ч и 9/10. Ревизия при просмотре сохранена.
+  evidence:
+  - evidence/browser-local.json
+- id: local-EDGE-SLEEP
+  case_id: EDGE-SLEEP
+  date: '2026-12-05T08:41:25.456Z'
+  build: v0.0.3
+  environment: macOS, Chrome и отдельная PostgreSQL 16.9; loopback
+  runner: Playwright / check.mjs
+  status: pass
+  actual: 6 ч → maintain, 135 минут. 5.5 ч → recover, 72. Усталость 7 в обоих вариантах.
+  evidence:
+  - evidence/browser-local.json
+- id: local-RISK-T1
+  case_id: RISK-T1
+  date: '2026-12-05T08:41:25.456Z'
+  build: v0.0.3
+  environment: macOS, Chrome и отдельная PostgreSQL 16.9; loopback
+  runner: Playwright / check.mjs
+  status: pass
+  actual: 3/3 done, 8 ч, 9/10 → recover, 72 минуты. В причинах присутствует последняя отметка усталости.
+  evidence:
+  - evidence/browser-local.json
+- id: vps-NORMAL-A
+  case_id: NORMAL-A
+  date: '2026-12-05T08:42:43.896Z'
+  build: v0.0.3
+  environment: Публичный HTTPS, nginx, Go, production PostgreSQL. Новый контекст Chrome
+  runner: Playwright / check.mjs
+  status: pass
+  actual: 135 → 72 минут, done, 5 ч, 9/10. recover. После обновления неделя 2026-12-07, источник accepted.
+  evidence:
+  - evidence/browser-vps.json
+  - evidence/accepted-week.png
+- id: vps-NORMAL-B
+  case_id: NORMAL-B
+  date: '2026-12-05T08:42:43.896Z'
+  build: v0.0.3
+  environment: Публичный HTTPS, nginx, Go, production PostgreSQL. Новый контекст Chrome
+  runner: Playwright / check.mjs
+  status: pass
+  actual: 60 → 24 минут, missed, 5 ч, 9/10. recover. После обновления неделя 2026-12-07, источник accepted.
+  evidence:
+  - evidence/browser-vps.json
+- id: vps-CHART
+  case_id: CHART
+  date: '2026-12-05T08:42:43.896Z'
+  build: v0.0.3
+  environment: Публичный HTTPS, nginx, Go, production PostgreSQL. Новый контекст Chrome
+  runner: Playwright / check.mjs
+  status: pass
+  actual: 60 точек. Карточка за 5 декабря показывает 5 ч и 9/10. Ревизия при просмотре сохранена.
+  evidence:
+  - evidence/browser-vps.json
+- id: vps-EDGE-SLEEP
+  case_id: EDGE-SLEEP
+  date: '2026-12-05T08:42:43.896Z'
+  build: v0.0.3
+  environment: Публичный HTTPS, nginx, Go, production PostgreSQL. Новый контекст Chrome
+  runner: Playwright / check.mjs
+  status: pass
+  actual: 6 ч → maintain, 135 минут. 5.5 ч → recover, 72. Усталость 7 в обоих вариантах.
+  evidence:
+  - evidence/browser-vps.json
+- id: vps-RISK-T1
+  case_id: RISK-T1
+  date: '2026-12-05T08:42:43.896Z'
+  build: v0.0.3
+  environment: Публичный HTTPS, nginx, Go, production PostgreSQL. Новый контекст Chrome
+  runner: Playwright / check.mjs
+  status: pass
+  actual: 3/3 done, 8 ч, 9/10 → recover, 72 минуты. В причинах присутствует последняя отметка усталости.
+  evidence:
+  - evidence/browser-vps.json
+- id: october-before-fix
+  case_id: RETEST-01
+  date: '2026-10-17'
+  build: RAT-PoC, снимок source-manifest.json
+  environment: Локальный Go, замороженное доменное время
+  runner: domain-repro.go.txt
+  status: fail
+  actual: На этапе расчёта режим recover ошибочно предложил 15 → 288 и 45 → 72 минут. Обе нагрузки выросли.
+  evidence:
+  - ../../evidence/rat-poc-audit-2026-10-17/domain-repro.json
+  - ../../evidence/rat-poc-audit-2026-10-17/source-manifest.json
+- id: december-after-fix
+  case_id: RETEST-01
+  date: '2026-12-05T08:23:38+00:00'
+  build: v0.0.3
+  environment: Локальный Go, то же замороженное доменное время
+  runner: Тот же domain-repro.go.txt
+  status: pass
+  actual: 15 → 15 и 45 → 30 минут. Обе строки имеют режим recover.
+  evidence:
+  - ../../evidence/rat-poc-audit-2026-10-17/domain-repro.go.txt
+  - evidence/recovery-after.json
+- id: local-friends-chromium
+  case_id: FRIENDS
+  date: '2026-12-05T08:24:17+00:00'
+  build: v0.0.3
+  environment: Локальные Go и PostgreSQL, chromium
+  runner: scripts/social-map-check.mjs
+  status: pass
+  actual: 18 проверок. Взаимная дружба, принятое приглашение в выбранный зал, одна запись календаря и отзыв встречи у обеих
+    сторон.
+  evidence:
+  - evidence/friends.json
+- id: local-friends-webkit
+  case_id: FRIENDS
+  date: '2026-12-05T08:24:17+00:00'
+  build: v0.0.3
+  environment: Локальные Go и PostgreSQL, webkit
+  runner: scripts/social-map-check.mjs
+  status: pass
+  actual: 18 проверок. Взаимная дружба, принятое приглашение в выбранный зал, одна запись календаря и отзыв встречи у обеих
+    сторон.
+  evidence:
+  - evidence/friends.json
+- id: signed-mini-ai-context
+  case_id: AI-CONTEXT
+  date: '2026-12-05T08:28:54+00:00'
+  build: v0.0.3
+  environment: Локальный Go, Chrome, подписанный синтетический Telegram-клиент и веб-аккаунт
+  runner: scripts/surface-parity-check.mjs
+  status: pass
+  actual: Открыты вопрос по дневнику, контекст, согласие и ответ контролируемого провайдера в обоих клиентах.
+  evidence:
+  - evidence/telegram-routes.json
+- id: vps-navigation-wait
+  case_id: NORMAL-A
+  date: '2026-12-05T08:40:37.899Z'
+  build: v0.0.3
+  environment: Публичный HTTPS, Chrome, синтетический профиль
+  runner: Предыдущая версия ожидания в check.mjs
+  status: blocked
+  actual: После принятия недели навигация дошла до /#week, но событие полной загрузки не пришло в пределах 9 секунд. Проверка
+    повторного открытия в этом запуске не завершилась. В следующем прогоне драйвер дождался DOM и доступной кнопки принятого
+    плана. Оба профиля прошли.
+  evidence:
+  - evidence/navigation-wait.json
+  - evidence/browser-vps.json
+- id: signed-telegram-friends
+  case_id: FRIENDS
+  date: '2026-12-05T08:49:50+00:00'
+  build: v0.0.3
+  environment: Две синтетические подписанные личности Telegram, мобильный WebView, локальный Go и PostgreSQL
+  runner: scripts/telegram-meetings-check.mjs
+  status: pass
+  actual: Одноразовый код образовал взаимную дружбу. Приглашённый подтвердил место и время. Вход в новый WebView восстановил
+    принятую встречу, после отмены она переместилась в историю.
+  evidence:
+  - evidence/telegram-bridge.json
+- id: v4-local-NORMAL-A
+  case_id: NORMAL-A
+  date: '2026-12-05T09:15:08.448Z'
+  build: v0.0.4
+  environment: macOS, Chrome и отдельная PostgreSQL 16.9; loopback
+  runner: Playwright / check.mjs
+  status: pass
+  actual: 135 → 72 минут, отметка done, сон 5 ч и усталость 9/10. После перезагрузки виден принятый план на 2026-12-07.
+    Все причины доступны в предпросмотре AI.
+  evidence:
+  - evidence/browser-local-v4.json
+- id: v4-local-NORMAL-B
+  case_id: NORMAL-B
+  date: '2026-12-05T09:15:08.448Z'
+  build: v0.0.4
+  environment: macOS, Chrome и отдельная PostgreSQL 16.9; loopback
+  runner: Playwright / check.mjs
+  status: pass
+  actual: 60 → 24 минут, отметка missed, сон 5 ч и усталость 9/10. После перезагрузки виден принятый план на 2026-12-07.
+    Все причины доступны в предпросмотре AI.
+  evidence:
+  - evidence/browser-local-v4.json
+- id: v4-local-CHART
+  case_id: CHART
+  date: '2026-12-05T09:15:08.448Z'
+  build: v0.0.4
+  environment: macOS, Chrome и отдельная PostgreSQL 16.9; loopback
+  runner: Playwright / check.mjs
+  status: pass
+  actual: 60 точек. Карточка за 5 декабря показывает 5 ч и 9/10. Ревизия при просмотре сохранена.
+  evidence:
+  - evidence/browser-local-v4.json
+- id: v4-local-EDGE-SLEEP
+  case_id: EDGE-SLEEP
+  date: '2026-12-05T09:15:08.448Z'
+  build: v0.0.4
+  environment: macOS, Chrome и отдельная PostgreSQL 16.9; loopback
+  runner: Playwright / check.mjs
+  status: pass
+  actual: 6 ч → maintain, 135 минут. 5.5 ч → recover, 72. Усталость 7 в обоих вариантах.
+  evidence:
+  - evidence/browser-local-v4.json
+- id: v4-local-RISK-T1
+  case_id: RISK-T1
+  date: '2026-12-05T09:15:08.448Z'
+  build: v0.0.4
+  environment: macOS, Chrome и отдельная PostgreSQL 16.9; loopback
+  runner: Playwright / check.mjs
+  status: pass
+  actual: 3/3 done, 8 ч, 9/10 → recover, 72 минуты. В причинах присутствует последняя отметка усталости.
+  evidence:
+  - evidence/browser-local-v4.json
+- id: v4-vps-NORMAL-A
+  case_id: NORMAL-A
+  date: '2026-12-05T09:19:37.504Z'
+  build: v0.0.4
+  environment: Публичный HTTPS, nginx, Go, production PostgreSQL. Новый контекст Chrome
+  runner: Playwright / check.mjs
+  status: pass
+  actual: 135 → 72 минут, отметка done, сон 5 ч и усталость 9/10. После перезагрузки виден принятый план на 2026-12-07.
+    Все причины доступны в предпросмотре AI.
+  evidence:
+  - evidence/browser-vps-v4.json
+  - evidence/accepted-week-v4.png
+- id: v4-vps-NORMAL-B
+  case_id: NORMAL-B
+  date: '2026-12-05T09:19:37.504Z'
+  build: v0.0.4
+  environment: Публичный HTTPS, nginx, Go, production PostgreSQL. Новый контекст Chrome
+  runner: Playwright / check.mjs
+  status: pass
+  actual: 60 → 24 минут, отметка missed, сон 5 ч и усталость 9/10. После перезагрузки виден принятый план на 2026-12-07.
+    Все причины доступны в предпросмотре AI.
+  evidence:
+  - evidence/browser-vps-v4.json
+- id: v4-vps-CHART
+  case_id: CHART
+  date: '2026-12-05T09:19:37.504Z'
+  build: v0.0.4
+  environment: Публичный HTTPS, nginx, Go, production PostgreSQL. Новый контекст Chrome
+  runner: Playwright / check.mjs
+  status: pass
+  actual: 60 точек. Карточка за 5 декабря показывает 5 ч и 9/10. Ревизия при просмотре сохранена.
+  evidence:
+  - evidence/browser-vps-v4.json
+- id: v4-vps-EDGE-SLEEP
+  case_id: EDGE-SLEEP
+  date: '2026-12-05T09:19:37.504Z'
+  build: v0.0.4
+  environment: Публичный HTTPS, nginx, Go, production PostgreSQL. Новый контекст Chrome
+  runner: Playwright / check.mjs
+  status: pass
+  actual: 6 ч → maintain, 135 минут. 5.5 ч → recover, 72. Усталость 7 в обоих вариантах.
+  evidence:
+  - evidence/browser-vps-v4.json
+- id: v4-vps-RISK-T1
+  case_id: RISK-T1
+  date: '2026-12-05T09:19:37.504Z'
+  build: v0.0.4
+  environment: Публичный HTTPS, nginx, Go, production PostgreSQL. Новый контекст Chrome
+  runner: Playwright / check.mjs
+  status: pass
+  actual: 3/3 done, 8 ч, 9/10 → recover, 72 минуты. В причинах присутствует последняя отметка усталости.
+  evidence:
+  - evidence/browser-vps-v4.json
+- id: native-ai-v0.0.3
+  case_id: AI-ACCEPTED
+  date: '2026-12-05T09:05:08.786Z'
+  build: v0.0.3
+  environment: Настоящий Telegram для macOS, HTTPS, тот же учебный дневник и DeepSeek на VPS
+  runner: Прямое взаимодействие с Mini App
+  status: fail
+  actual: DeepSeek верно сравнил 135 и 72 минуты, указал сон и усталость. Помощник сообщил, что причины уменьшения в данных
+    отсутствуют.
+  evidence:
+  - evidence/telegram-macos.json
+  - evidence/telegram-macos-ai.jpg
+- id: native-ai-v0.0.4
+  case_id: AI-ACCEPTED
+  date: '2026-12-05T09:17:44.869Z'
+  build: v0.0.4
+  environment: Настоящий Telegram для macOS, HTTPS, тот же учебный дневник и DeepSeek на VPS
+  runner: Прямое взаимодействие с Mini App
+  status: pass
+  actual: 16 фактов. Ответ приводит оба порога и объясняет переход 135 → 72 минут. У первого вывода открыта ссылка на
+    принятый план.
+  evidence:
+  - evidence/telegram-macos.json
+  - evidence/telegram-macos-ai-v4.png
+- id: native-week-v4
+  case_id: DATE-RANGE
+  date: '2026-12-05T09:18:46.128Z'
+  build: v0.0.4
+  environment: Настоящий Telegram для macOS и VPS
+  runner: Обновление WebView и повторное открытие недели
+  status: pass
+  actual: «30 ноября — 6 декабря», 135 минут и три занятия. В дневнике остались 5 ч сна и усталость 9/10.
+  evidence:
+  - evidence/telegram-macos-week-v4.png
+  - evidence/telegram-macos.json
+- id: v4-historical-retest
+  case_id: RETEST-01
+  date: '2026-12-05T09:13:23+00:00'
+  build: v0.0.4
+  environment: Локальный Go, замороженные дата и старые входные данные
+  runner: domain-repro.go.txt
+  status: pass
+  actual: 15 → 15 и 45 → 30 минут. Обе записи полностью совпали с сохранённым JSON после исправления.
+  evidence:
+  - evidence/recovery-after.json
+  - ../../evidence/rat-poc-audit-2026-10-17/domain-repro.go.txt
+- id: v4-signed-telegram-friends
+  case_id: FRIENDS
+  date: '2026-12-05T09:23:14+00:00'
+  build: v0.0.4
+  environment: Две подписанные личности в тестовом клиенте Telegram и отдельная PostgreSQL
+  runner: scripts/telegram-meetings-check.mjs
+  status: pass
+  actual: Друзья созданы по коду. Участники согласовали и повторно открыли встречу. После отмены вторая сторона увидела
+    её в истории.
+  evidence:
+  - evidence/telegram-bridge.json
+  - evidence/product-flows-v4.json
+- id: v4-signed-ai-consent
+  case_id: AI-CONTEXT
+  date: '2026-12-05T09:23:14+00:00'
+  build: v0.0.4
+  environment: Тестовые сайт и Mini App, локальный API
+  runner: scripts/surface-parity-check.mjs
+  status: pass
+  actual: Оба клиента показывают один контекст, требуют согласия и получают ответ тестового провайдера.
+  evidence:
+  - evidence/telegram-routes-v4.json
+- id: v5-local-gym-catalog
+  case_id: GYM-CATALOG
+  date: '2026-12-05'
+  build: v0.0.5
+  environment: Локальный Go API и Chrome, тестовый дневник
+  runner: scripts/exercises-check.mjs (Playwright), проверка медиафайлов
+  status: pass
+  actual: Пройдены 13 из 13 проверок каталога. Из 31 упражнения режим «В зале» показал семь, фильтры штанги и блока — четыре и три. Для новых карточек проверен 51 медиафайл, включая семь GIF и семь MP4 с кадром 640 × 384. Ошибок JavaScript и записей в дневник за время просмотра — 0.
+  evidence:
+  - evidence/gym-v5.json
+  - evidence/gym-catalog-v5.png
+  - evidence/gym-press-v5.png

@@ -1,0 +1,263 @@
+{
+  "scope": "Chromium, local Go API, light and dark themes. Registered website account and signed synthetic Telegram iOS host.",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "routes": [
+    {
+      "route": "gyms",
+      "title": "Карта залов",
+      "headings": 2,
+      "controls": 25,
+      "differences": [],
+      "pageTextSHA256": "384c150f8e995f2f7232679e77e7a6c030ae03b7bff587e89ba3eb4ad497187b",
+      "controlsSHA256": "0c0fd8945f205552af119673f746cf1a72918273793ddeefdaa0f1c9112be3fd"
+    },
+    {
+      "route": "overview",
+      "title": "Сегодня",
+      "headings": 8,
+      "controls": 18,
+      "differences": [],
+      "pageTextSHA256": "948b8c6c79c54e25b2809713db9ec6bd0f5ac1c2a1e455453da3036864c6af8c",
+      "controlsSHA256": "25349edd7a35f121e0f4d63cf25da58f23a08334f1a8c08e7266ac0c3b19f53b"
+    },
+    {
+      "route": "week",
+      "title": "План недели",
+      "headings": 6,
+      "controls": 13,
+      "differences": [],
+      "pageTextSHA256": "dcfc6afe4f19496b24aef2e6660c6eca612483e0b6c0bb0c4bc0e9796b7c3304",
+      "controlsSHA256": "76b8ac567adc0254f3a65e8c6f5ccee94e0ac8726a5033aeb329ebb24084819c"
+    },
+    {
+      "route": "journal",
+      "title": "Мой дневник",
+      "headings": 2,
+      "controls": 8,
+      "differences": [],
+      "pageTextSHA256": "57612a82200bca9a89fb3d4ed235ce2b879b35a310293bc380f764b5a5f0a8e0",
+      "controlsSHA256": "af5b1b16c05da648243a1d0e6717b7a81af0bd2f01d07df1356e1e1466da5dc6"
+    },
+    {
+      "route": "habits",
+      "title": "Привычки",
+      "headings": 3,
+      "controls": 11,
+      "differences": [],
+      "pageTextSHA256": "dc749e355ee93b57253c4fb21031f3c6892d3a0d711a35cc2e8e288687824a88",
+      "controlsSHA256": "33316e95a05e21153c6812d9e40aa6927e43716461e8b9cd3ee2fc20202eec22"
+    },
+    {
+      "route": "insights",
+      "title": "Прогресс",
+      "headings": 9,
+      "controls": 58,
+      "differences": [],
+      "pageTextSHA256": "e6ff3412dba87fa5f0f39eb4a1a378d6bace13835cb56c49d1156cb1b6f2c203",
+      "controlsSHA256": "2c9cd10c43ff86e5c73cfb02e04a64a21457d0d38697f0f4af7e32cb147a0f57"
+    },
+    {
+      "route": "activities",
+      "title": "Моё движение",
+      "headings": 6,
+      "controls": 15,
+      "differences": [],
+      "pageTextSHA256": "99fac996ae28bf1e28aeaaebafb524e2b81ac7895fc8d35095c48d51e6573458",
+      "controlsSHA256": "9c1e15f7aaf41d13b72faf02ed393c1190de966b2f82701968ce10a6d8339bce"
+    },
+    {
+      "route": "exercises",
+      "title": "Упражнения",
+      "headings": 25,
+      "controls": 26,
+      "differences": [],
+      "pageTextSHA256": "a02fbf51b29d38eea12b7c05e089ce36f026bad2ea5be441925d4a84f0b03712",
+      "controlsSHA256": "b44091677964531138cc96ba8c4df4b6d611ab55ec28453544786c25d9c676f5"
+    },
+    {
+      "route": "wellness",
+      "title": "Измерения",
+      "headings": 3,
+      "controls": 9,
+      "differences": [],
+      "pageTextSHA256": "10be6eec8e2ead048a245dc9676ced154498c76a22ec571aa7f992b8ecc834af",
+      "controlsSHA256": "77c806f472605e802feed35eb432c8889c5da1a4a6709d1825ed2745d4a75c21"
+    },
+    {
+      "route": "nutrition",
+      "title": "Питание",
+      "headings": 30,
+      "controls": 65,
+      "differences": [],
+      "pageTextSHA256": "c82547e49fce98491927f57590a70e56ca7239d5c561f001298166db6cdfdbe5",
+      "controlsSHA256": "90eaeeb8aaa2dfa13b36a73ce78bae4b3441ccb276709fd048df000f39ed72da"
+    },
+    {
+      "route": "assistant",
+      "title": "Помощник",
+      "headings": 4,
+      "controls": 9,
+      "differences": [],
+      "pageTextSHA256": "831b7af743521a0bc9b85f2036b266f3e02437039cddd1ed38082ff60bca315f",
+      "controlsSHA256": "aac9d67483593af67f73f43e0292941ae0b001177ed25eea1322c248bb879024"
+    },
+    {
+      "route": "about",
+      "title": "Как работает Ритм",
+      "headings": 8,
+      "controls": 1,
+      "differences": [],
+      "pageTextSHA256": "5d66459e5f6b4cdae36c58c8460459c9c32ad6ee172827d3025f8b240d294292",
+      "controlsSHA256": "c1047e1690b81a720e38f24edbc4eaeda5b969388300112ef7952481789fb2e8"
+    },
+    {
+      "route": "lab",
+      "title": "Лаборатория PoC",
+      "headings": 7,
+      "controls": 6,
+      "differences": [],
+      "pageTextSHA256": "f91f23edb254073bc776c976ddd6473decfe5cbba5c8f976dfd2affaf8d21e59",
+      "controlsSHA256": "796d0e123e47f036175b9faa2bcf03f16097027a111acae98aa6668e4d67b71f"
+    }
+  ],
+  "darkRoutes": [
+    {
+      "route": "gyms",
+      "title": "Карта залов",
+      "headings": 2,
+      "controls": 25,
+      "differences": [],
+      "pageTextSHA256": "384c150f8e995f2f7232679e77e7a6c030ae03b7bff587e89ba3eb4ad497187b",
+      "controlsSHA256": "79e7a5ead4c85d94f69683956a3a7a3fba26549c9bf47b45a546f18024c9ef7f"
+    },
+    {
+      "route": "overview",
+      "title": "Сегодня",
+      "headings": 8,
+      "controls": 18,
+      "differences": [],
+      "pageTextSHA256": "948b8c6c79c54e25b2809713db9ec6bd0f5ac1c2a1e455453da3036864c6af8c",
+      "controlsSHA256": "dd937689c91e68d53cd760186c550345bd1108533879cb4a54b8c9cc5516add2"
+    },
+    {
+      "route": "week",
+      "title": "План недели",
+      "headings": 6,
+      "controls": 13,
+      "differences": [],
+      "pageTextSHA256": "dcfc6afe4f19496b24aef2e6660c6eca612483e0b6c0bb0c4bc0e9796b7c3304",
+      "controlsSHA256": "55b6c327579bccd9d4add5db982ac32a520357e7962e0720e7ed7ea011537885"
+    },
+    {
+      "route": "journal",
+      "title": "Мой дневник",
+      "headings": 2,
+      "controls": 8,
+      "differences": [],
+      "pageTextSHA256": "57612a82200bca9a89fb3d4ed235ce2b879b35a310293bc380f764b5a5f0a8e0",
+      "controlsSHA256": "ae2b363d69b1d22e7492b3cc83e6cc01c3400fec746427a567b751b857e7761d"
+    },
+    {
+      "route": "habits",
+      "title": "Привычки",
+      "headings": 3,
+      "controls": 11,
+      "differences": [],
+      "pageTextSHA256": "dc749e355ee93b57253c4fb21031f3c6892d3a0d711a35cc2e8e288687824a88",
+      "controlsSHA256": "e51d5a983cf326fa902acbc276aaaa3d42526588bc659f526d7de0a99fe25197"
+    },
+    {
+      "route": "insights",
+      "title": "Прогресс",
+      "headings": 9,
+      "controls": 58,
+      "differences": [],
+      "pageTextSHA256": "e6ff3412dba87fa5f0f39eb4a1a378d6bace13835cb56c49d1156cb1b6f2c203",
+      "controlsSHA256": "f8dce552a3085400a5505f37844af9dc0614da4cff710f7e95265ebb8ad36d0c"
+    },
+    {
+      "route": "activities",
+      "title": "Моё движение",
+      "headings": 6,
+      "controls": 15,
+      "differences": [],
+      "pageTextSHA256": "99fac996ae28bf1e28aeaaebafb524e2b81ac7895fc8d35095c48d51e6573458",
+      "controlsSHA256": "c2b3588aab27ad6241c1e8f0144cfcee0088f6ea924a654f957dbf15723a550d"
+    },
+    {
+      "route": "exercises",
+      "title": "Упражнения",
+      "headings": 25,
+      "controls": 26,
+      "differences": [],
+      "pageTextSHA256": "a02fbf51b29d38eea12b7c05e089ce36f026bad2ea5be441925d4a84f0b03712",
+      "controlsSHA256": "92c043b610bcf239cd08f3cbb3589108f774508f32750dbc5e8502ffac0df075"
+    },
+    {
+      "route": "wellness",
+      "title": "Измерения",
+      "headings": 3,
+      "controls": 9,
+      "differences": [],
+      "pageTextSHA256": "10be6eec8e2ead048a245dc9676ced154498c76a22ec571aa7f992b8ecc834af",
+      "controlsSHA256": "4f89ce955541f3541956b709f7245ee538ff44806113765d5474ad62812dddba"
+    },
+    {
+      "route": "nutrition",
+      "title": "Питание",
+      "headings": 30,
+      "controls": 65,
+      "differences": [],
+      "pageTextSHA256": "c82547e49fce98491927f57590a70e56ca7239d5c561f001298166db6cdfdbe5",
+      "controlsSHA256": "869f77459ebd632fee3e567f23a64821bf6c2a19f85fcec472baec02068087e3"
+    },
+    {
+      "route": "assistant",
+      "title": "Помощник",
+      "headings": 4,
+      "controls": 9,
+      "differences": [],
+      "pageTextSHA256": "831b7af743521a0bc9b85f2036b266f3e02437039cddd1ed38082ff60bca315f",
+      "controlsSHA256": "01544bd5962a10899165162235e8d4f13d336f34d5b9bec1530078f3733d931c"
+    },
+    {
+      "route": "about",
+      "title": "Как работает Ритм",
+      "headings": 8,
+      "controls": 1,
+      "differences": [],
+      "pageTextSHA256": "5d66459e5f6b4cdae36c58c8460459c9c32ad6ee172827d3025f8b240d294292",
+      "controlsSHA256": "1c2d9b5fe6aaaf5dca15138b3e247c07e6246ff797ab139708bd908a35215897"
+    },
+    {
+      "route": "lab",
+      "title": "Лаборатория PoC",
+      "headings": 7,
+      "controls": 6,
+      "differences": [],
+      "pageTextSHA256": "f91f23edb254073bc776c976ddd6473decfe5cbba5c8f976dfd2affaf8d21e59",
+      "controlsSHA256": "7879837ae1dc26dc2ee8c65067925ff17cab220417356d01b03c0667b4caa17a"
+    }
+  ],
+  "interactions": [
+    "One JSON export restored independently in the website and a new Telegram identity",
+    "Next-week plan preview",
+    "Prior weekly report",
+    "Today shows My Meetings to the registered website account and Telegram member after guest access was checked",
+    "Body measurement form",
+    "Diary question answered via rules",
+    "Five laboratory scenarios via API",
+    "Same AI context, opt-in and answer with an isolated synthetic provider on both clients",
+    "Privacy and help readers preserve the route and native Back",
+    "Telegram theme and safe-area change"
+  ],
+  "hostDifferences": [
+    "Independent identity and account controls",
+    "Telegram native Back and safe-area insets",
+    "Browser download or Telegram file save dialog"
+  ],
+  "importReceipts": "one completed receipt visible to its submitting owner; both restored identities have empty queues and receive 404 for that receipt"
+}

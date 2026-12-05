@@ -29,7 +29,8 @@ SOURCE_DIRS = ('backend', 'database', 'frontend', 'scripts', 'deploy')
 SOURCE_FILES = ('go.work', 'go.work.sum', 'backend/go.mod', 'backend/go.sum',
                 'database/go.mod', 'frontend/go.mod', 'package.json', 'package-lock.json',
                 'Makefile', 'Dockerfile', 'compose.yaml', 'Caddyfile', 'eslint.config.js',
-                '.github/workflows/api-contract.yml', '.github/workflows/release.yml')
+                '.github/workflows/api-contract.yml', '.github/workflows/release.yml',
+                'docs/prototype/tests/check.mjs')
 SOURCE_SUFFIXES = {'.go', '.sql', '.js', '.mjs', '.json', '.html', '.css', '.svg',
                    '.ttf', '.woff', '.woff2', '.py', '.sh', '.service', '.timer',
                    '.template', '.png', '.ico', '.webmanifest', '.md', '.txt', '.yml', '.yaml'}
@@ -239,6 +240,8 @@ def run_gate(args, evidence, fixture):
             server = runner.start('server', [str(fixture / 'rhythm')], env=dict(env, TELEGRAM_BOT_TOKEN=qa_signing_key))
             wait_ready(server, env['RHYTHM_URL'])
             worker = runner.start('import-worker', [str(fixture / 'workout-worker')])
+            runner.run('prototype-scenario', ['node', 'docs/prototype/tests/check.mjs',
+                       str(evidence / 'prototype-scenario')], timeout=180, env=env)
             for suite in BROWSER_SUITES:
                 label = suite.removesuffix('.mjs')
                 suite_env = dict(env, RHYTHM_EVIDENCE_DIR=str(evidence / label))

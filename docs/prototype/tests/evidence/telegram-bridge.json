@@ -1,0 +1,32 @@
+{
+  "scope": "Local Go server, signed synthetic launch, simulated Telegram client",
+  "checks": [
+    "Signed startapp=meetings opens My Meetings and native Back returns to Today",
+    "Telegram 6.8 authenticates and a theme change keeps the open form and focus; native Back dismisses it",
+    "Telegram user creates a plan and saves a wellbeing entry through the mobile forms",
+    "Native Back returns from the journal to the previously opened week",
+    "Mini App prepares CSV for an explicit OS share, handles cancellation, exports private JSON locally and writes an ICS file",
+    "A Telegram shopper saves a breakfast, checks berries and filters the list to products still needed",
+    "Signed Mini App imports workouts, shows equal lifetime records and opens their source in the same mobile route",
+    "Signed exercise deep link plays and seeks inline at 390px; at 320px it opens its GIF and native Back returns to the catalog",
+    "A Telegram user can filter exercises by chair, inspect annotated positions and return to the same results",
+    "A fresh webview with no cookies reopens the same saved Telegram diary; Back on a deep link stays in the Mini App",
+    "A fresh signed launch reopens the saved grocery list with the same checked ingredient",
+    "Web and signed Mini App match on every product route at the same viewport, with independent copies of the same populated diary",
+    "Desktop site and signed Mini App expose the same sections; mobile tabs, menu links and native Back work at 320 and 390 px",
+    "Tab editor rejects duplicates, preserves custom order on reload and highlights displaced routes in More; native Back returns to the prior tab",
+    "Each of the 13 website sections opens from the customized Telegram panel at 320 px with its working controls",
+    "Reset restores standard tabs; a WebView denying localStorage can still navigate and customize tabs until reload",
+    "A habit checked in the signed Mini App survives a new WebView and stays private to its owner",
+    "A second Telegram identity has an independent empty diary",
+    "Two Telegram shoppers saving the same recipe can check different products independently",
+    "A recipe saved from Favorites survives a fresh signed launch, stays private to its owner, and can be unbookmarked without changing the menu or purchases",
+    "Two signed Telegram users redeem a one-use friendship code with location hidden",
+    "A signed Telegram invitation is accepted for the same catalog gym and start time in both diaries",
+    "A new signed Telegram launch reopens the accepted meeting and sees it in history after the host cancels",
+    "Invalid signed launch stays on the retry screen",
+    "A new launch missing initData cannot reuse an earlier SDK identity",
+    "A web preview needs no Telegram SDK; failed native loading stays locked and Retry preserves the original signed launch across section changes"
+  ],
+  "errors": []
+}

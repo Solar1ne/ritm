@@ -1,0 +1,62 @@
+scenario_id: S1
+build: v0.0.4
+views: [Context, Container]
+role_id: athlete
+storage: PostgreSQL 16 на VPS. Текущая неделя, отметки и принятие читаются одним владельцем дневника.
+steps:
+  - id: P1
+    container_id: web
+    via: [edge, api, db]
+    action: Участник открывает приложение и вводит цель, опыт, дни и длительность.
+    interface: "GET /api/state, затем форма профиля. В Telegram перед чтением сервер проверяет подписанные данные запуска."
+    observable: Новый гостевой дневник показывает создание плана. В Telegram возвращается дневник вошедшего участника.
+  - id: P2
+    container_id: api
+    via: [web, edge, db]
+    action: Проверить профиль и зафиксировать исходное расписание текущей недели.
+    interface: POST /api/profile
+    observable: Три выбранные даты по 45 минут, всего 135. При втором наборе две по 30, всего 60.
+    implementation: backend/internal/rhythm/lifecycle.go
+  - id: P3
+    container_id: web
+    via: [api]
+    action: Открыть план недели, найти занятие по сегодняшней дате и открыть отметку.
+    interface: Строка session-row использует дату и тип из возвращённого сервером плана.
+    observable: В карточке совпадают дата, тип и длительность выбранного занятия.
+    implementation: frontend/static/app.js
+  - id: P4
+    container_id: db
+    via: [web, edge, api]
+    action: Сохранить выполнение или пропуск вместе с 5 часами сна и усталостью 9/10 в дневнике владельца.
+    interface: POST /api/entries. Сервер передаёт команду адаптеру и получает сохранённую ревизию.
+    observable: При новом чтении у занятия ровно одна актуальная отметка с теми же фактами.
+    implementation: backend/internal/postgresstore/store.go
+  - id: P5
+    container_id: api
+    via: [web]
+    action: По текущему расписанию и отметкам рассчитать предложение и вернуть причины.
+    interface: Project формирует decision и nextPlan в проекции. UI показывает причины в предложении на следующую неделю.
+    rule_ids: [R1, R2]
+    risk_ref: T1
+    adr: docs/adr/002-deterministic-adaptation.md
+    implementation: backend/internal/rhythm/rhythm.go
+    observable: Восстановление получает приоритет. Текущие 135 минут сохраняются, следующая неделя содержит 72 минуты. При конфликте полного выполнения и усталости 9 результат такой же.
+  - id: P6
+    container_id: api
+    via: [web, edge, db]
+    action: После явного подтверждения проверить предложение и сохранить снимок принятой недели.
+    interface: POST /api/plan/accept; AcceptNextPlan проверяет актуальность выбранного предложения.
+    observable: В интерфейсе появляется действие для замены принятой недели. Дневник хранит снимок с источником accepted.
+    implementation: backend/internal/rhythm/lifecycle.go
+  - id: P7
+    container_id: web
+    via: [edge, api, db]
+    action: После перезагрузки открыть следующую неделю и историю выбранного дня.
+    interface: "GET /api/state и GET /api/weeks?weekStart=YYYY-MM-DD"
+    observable: В том же дневнике остаются принятое расписание и отметка. При наборе B видны 24 минуты и пропуск.
+changes_since_rat:
+  - Согласованная последовательность US01–US06 сохранена. Из схемы RAT с предполагаемым клиентом и API получился один интерфейс JavaScript для сайта и Telegram, запросы принимает Go API через nginx.
+  - Сервер хранит снимки и факты в PostgreSQL. После закрытия клиента источником повторного открытия служит БД.
+  - Расчёт восстановления ограничен уже сохранённой текущей неделей даже после смены будущего профиля и ручных замен. Зафиксирован результат повторного прогона.
+  - Telegram проверяет подлинность запуска. Бот, импорт через outbox и внешний AI работают на отдельных ветках сценария.
+timing_scope: Для пути P1–P7 новый бюджет задержек не заявляется. Замер RAT измеряет только вычисление правил внутри Go-процесса.

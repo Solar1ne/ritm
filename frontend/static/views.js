@@ -12,7 +12,7 @@ export const routes = {
 };
 const actionButton = (action, text, glyph = 'plus', classes = 'primary') => `<button class="button ${classes}" data-action="${action}" aria-label="${esc(text)}">${icon(glyph)}<span class="button-label">${text}</span></button>`;
 const empty = (title, text, action, label, glyph = 'leaf') => `<div class="empty-state">${icon(glyph)}<h2>${title}</h2><p>${text}</p>${actionButton(action, label)}</div>`;
-const heading = (eyebrow, title, subtitle, action = '') => `<div class="page-heading"><div><p class="eyebrow">${eyebrow}</p><h1>${title}</h1>${subtitle ? `<p class="subtitle">${subtitle}</p>` : ''}</div>${action}</div>`;
+const heading = (title, subtitle, action = '', date = '') => `<div class="page-heading"><div><h1>${title}</h1>${date ? `<p class="heading-date">${date}</p>` : ''}${subtitle ? `<p class="subtitle">${subtitle}</p>` : ''}</div>${action}</div>`;
 function meetingsLink(identity, style) {
   if (identity !== 'account' && identity !== 'telegram') return '';
   return `<a class="${style}" href="#gyms?view=meetings">${icon('calendar')}Мои встречи</a>`;
@@ -83,8 +83,8 @@ function welcome(state) {
         <img src="/forest-run.webp" width="1404" height="936" alt="" fetchpriority="high">
       </picture>
       <div class="welcome-intro">
-        <h1 id="welcome-title">Ваша неделя<br><em>в движении.</em></h1>
-        <p class="welcome-description">Выберите цель и удобные дни. Ритм составит план занятий и учтёт ваше самочувствие на следующей неделе.</p>
+        <h1 id="welcome-title">План тренировок на неделю</h1>
+        <p class="welcome-description">Выберите цель и дни занятий. После тренировки отметьте, как она прошла. Ритм учтёт это в плане на следующую неделю.</p>
         <div class="welcome-actions">
           <button class="button" data-action="profile">Создать мой план ${icon('arrow')}</button>
           <a class="text-link" href="#week">Посмотреть пример</a>
@@ -161,7 +161,7 @@ export function overview(state, goalsView = '') {
   const signal = latestWellbeing(state.entries, 'sleep');
   const date = dateLabel(today, { weekday: 'long', day: 'numeric', month: 'long' });
   const title = state.profile.name ? `Привет, ${esc(state.profile.name)}` : 'Мой день';
-  return `${heading(date, title, esc(goals[state.profile.goal]), actionButton('checkin', 'Отметить день', 'plus', 'primary daily-checkin'))}
+  return `${heading(title, esc(goals[state.profile.goal]), actionButton('checkin', 'Отметить день', 'plus', 'primary daily-checkin'), date)}
     ${todayFocus(state, plan, done, today)}
     <section class="stats overview-stats" aria-label="План в цифрах">${plan ? `<div class="stat"><p class="stat-label">${icon('calendar')}Занятия</p><p class="stat-value">${plan.sessions.length}<span>${plural(plan.sessions.length, ['занятие', 'занятия', 'занятий'])}</span></p><p class="stat-foot">${done} из ${plan.sessions.length} выполнено</p></div>
     <div class="stat"><p class="stat-label">${icon('clock')}Время по плану</p><p class="stat-value">${plan.totalMinutes}<span>мин / нед</span></p><p class="stat-foot">${plan.sessions.some(session => session.detailsKnown === false) ? 'Сумма известных длительностей' : 'На эту неделю'}</p></div>` : ''}
@@ -180,8 +180,8 @@ export function week(state, showNext = false, history = null) {
   const isHistory = !showNext && history && history.weekStart !== state.currentWeekStart;
   const decision = state.decision;
   const weeks = [...(state.weeks || [])].filter(w => w.weekStart <= state.currentWeekStart).sort((a,b) => b.weekStart.localeCompare(a.weekStart));
-  const navigation = `${heading('ПРОСТРАНСТВО ДЛЯ ДВИЖЕНИЯ', 'План недели', 'Достаточно делать то, что подходит именно вам.', actionButton('profile', demo ? 'Создать мой план' : 'Настроить', 'settings', 'outline'))}
-    <div class="feature-toolbar"><a class="button outline" href="#exercises">${icon('run')}Техника упражнений</a><span class="small-print">Демонстрации движений, пошаговые инструкции и частые ошибки.</span><a class="button outline" href="#gyms">${icon('pin')}Найти зал</a></div>
+  const navigation = `${heading('План недели', '', actionButton('profile', demo ? 'Создать мой план' : 'Настроить', 'settings', 'outline'))}
+    <div class="feature-toolbar"><a class="button outline" href="#exercises">${icon('run')}Техника упражнений</a><a class="button outline" href="#gyms">${icon('pin')}Найти зал</a></div>
     ${demo ? '<div class="notice"><span>Это пример недели. Настройте цель и дни, чтобы создать собственный план.</span><button class="button primary" data-action="profile">Начать</button></div>' : ''}
     <div class="tabs" role="group" aria-label="Неделя плана"><button class="tab ${!showNext && !isHistory ? 'active' : ''}" data-action="week-current" aria-pressed="${!showNext && !isHistory}">Эта неделя</button><button class="tab ${showNext ? 'active' : ''}" data-action="week-next" aria-pressed="${showNext}" ${demo ? 'disabled' : ''}>${accepted ? 'Следующая · принята' : 'Предложение на следующую'}</button></div>
     ${weeks.length > 1 ? `<label class="week-picker"><span>История расписаний</span><select id="week-select" aria-label="Выбрать сохранённую неделю">${weeks.map(w => `<option value="${esc(w.weekStart)}" ${(history?.weekStart || plan?.weekStart) === w.weekStart ? 'selected' : ''}>${weekLabel(w.weekStart)}${w.weekStart === state.currentWeekStart ? ' · текущая' : ''}</option>`).join('')}</select></label>` : ''}`;
@@ -237,7 +237,7 @@ export function journal(state, filter = 'all', date = '', limit = journalPageSiz
   } else {
     results = empty('Место для наблюдений', 'Запишите сон, усталость или результат занятия.', state.profile ? 'checkin' : 'profile', state.profile ? 'Добавить отметку' : 'Создать мой план', 'book');
   }
-  return `${heading('ПРИСЛУШАЙТЕСЬ К СЕБЕ', 'Мой дневник', 'Сон, самочувствие и результаты занятий.', actionButton('checkin', 'Добавить отметку'))}
+  return `${heading('Мой дневник', 'Сон, самочувствие и результаты занятий.', actionButton('checkin', 'Добавить отметку'))}
     <div class="journal-tools">
       <div class="period-switch journal-filter" role="group" aria-label="Тип записей">${journalTypes.map(([value,label]) => `<button data-action="journal-filter" data-filter="${value}" aria-pressed="${filter === value}">${label}</button>`).join('')}</div>
       <form id="journal-date-form">
@@ -266,7 +266,7 @@ export function insights(state, days = 7, activityDays = 30, comparison = '') {
   const range = history.length;
   const completed = state.plan?.sessions.filter(session => session.status === 'done') || [];
   const minutes = completed.reduce((sum, session) => sum + session.minutes, 0);
-  return `${heading('ВАЖЕН КАЖДЫЙ ШАГ', 'Ваш прогресс', 'Замечайте свой ритм. Двигайтесь в своём темпе.', actionButton('checkin', 'Добавить отметку'))}
+  return `${heading('Ваш прогресс', 'Тренировки, сон и самочувствие за выбранный период.', actionButton('checkin', 'Добавить отметку'))}
     ${state.profile ? reportButton : ''}
     ${comparison}
     <div class="history-toolbar"><div><h2>История самочувствия</h2><p>${dateLabel(history[0].date, { day: 'numeric', month: 'short' })} — ${dateLabel(history.at(-1).date, { day: 'numeric', month: 'short' })}</p></div><div class="period-switch" role="group" aria-label="Период истории">${[7, 30].map(value => `<button data-action="history-period" data-days="${value}" aria-pressed="${range === value}">${value} дней</button>`).join('')}</div></div>
@@ -278,8 +278,8 @@ export function insights(state, days = 7, activityDays = 30, comparison = '') {
 }
 
 export function about(mini = false) {
-  return `${heading('ПОНЯТНО КАЖДОЕ РЕШЕНИЕ', 'Привычки, которым есть место', 'Ритм помогает планировать, замечать и адаптироваться.')}
-    <section class="about-intro"><p class="eyebrow">НАША ИДЕЯ</p><h2>Хороший план учитывает<br>не только цель, но и жизнь.</h2><p>Вместо разрозненных заметок и расписаний — один цикл. Вы задаёте ориентир, отмечаете факты и видите, что стоит изменить на следующей неделе.</p></section>
+  return `${heading('Как работает Ритм', '')}
+    <section class="about-intro"><h2>Хороший план учитывает<br>не только цель, но и жизнь.</h2><p>Вместо разрозненных заметок и расписаний — один цикл. Вы задаёте ориентир, отмечаете факты и видите, что стоит изменить на следующей неделе.</p></section>
     ${[{ title: 'Задайте свой ритм', text: 'Цель, опыт, удобные дни и длительность занятия. Из них складывается базовый недельный план.' }, { title: 'Отмечайте реальность', text: 'Выполнили или пропустили занятие, сколько спали, насколько устали. Короткая запись — вместо длинного отчёта.' }, { title: 'Понимайте каждое изменение', text: 'Недосып и сильная усталость имеют приоритет. Два пропуска упрощают расписание. Полное выполнение при хорошем восстановлении позволяет предложить небольшой прогресс.' }, { title: 'Оставайтесь автором своего плана', text: 'Следующая неделя — отдельное предложение. Оно не меняет прошлые занятия и не увеличивает нагрузку при каждом нажатии.' }].map((step, i) => `<section class="about-step"><span class="step-number">0${i + 1}</span><div><h3>${step.title}</h3><p>${step.text}</p></div></section>`).join('')}
     <div class="two-col" style="margin-top:25px"><section class="panel"><div class="section-title"><h2>${icon('shield')} Предсказуемые правила</h2></div><p class="panel-description">Решение принимает проверяемый алгоритм с фиксированными приоритетами. Для расчёта плана не нужны LLM и внешний сервис.</p><a class="button ghost" href="#lab">Проверить на примерах ${icon('arrow')}</a></section><section class="panel"><div class="section-title"><h2>${icon('telegram')} Ритм в Telegram</h2></div><p class="panel-description">Тот же план и дневник в Mini App. Вход проверяется сервером по подписи Telegram. Для подключения нужны ваш бот и HTTPS-адрес приложения.</p><a class="button ghost" data-host-entry href="${mini ? '#overview' : '/mini'}">${mini ? 'Вернуться в дневник' : 'Открыть предпросмотр'} ${icon('arrow')}</a></section></div>
     <p class="small-print">Это исследовательский PoC. Пороги адаптации демонстрационные и ещё не прошли экспертную проверку. Ритм не диагностирует заболевания и не заменяет индивидуальную программу специалиста.</p>`;
@@ -300,7 +300,7 @@ export function scenarioPayload(scenario) {
 }
 export function lab(result = null, busy = false) {
   const results = result?.results || [], passes = results.filter(r => r.pass).length;
-  return `${heading('ОТ ДОПУЩЕНИЯ К ПРОВЕРКЕ', 'Лаборатория Ритма', 'Посмотрите, как правила работают на искусственных сценариях.')}
+  return `${heading('Лаборатория Ритма', 'Посмотрите, как правила работают на искусственных сценариях.')}
     <section class="lab-summary"><div><h2>${icon('flask')} Проверяем главное допущение</h2><p>При конфликте сигналов восстановление всегда важнее прогресса.</p></div><button class="button green" data-action="lab-all" ${busy ? 'disabled' : ''}>${icon(busy ? 'clock' : 'check')}${busy ? 'Проверяем…' : 'Проверить 5 сценариев'}</button></section>
     <div class="lab-grid">${scenarios.map((scenario, i) => `<button class="scenario ${result?.selected === scenario.id ? 'selected' : ''}" data-action="lab-one" data-id="${scenario.id}" ${busy ? 'disabled' : ''}><span class="pill ${i === 3 ? 'orange' : 'neutral'}">${icon(scenario.icon)} ${i === 3 ? 'Критический конфликт' : `Сценарий 0${i + 1}`}</span><h3>${scenario.title}</h3><p>${scenario.text}</p><p class="expected">${scenario.expected} ${icon('arrow')}</p></button>`).join('')}</div>
     ${result ? `<section class="lab-result" aria-live="polite"><div class="result-title"><span class="pill ${passes === results.length ? 'green' : 'orange'}">${passes}/${results.length} пройдено</span><h3>Результат реального вызова API</h3></div>${result.decision ? `<p class="panel-description">${esc(result.decision.reasons.join(' '))}</p><div class="decision-numbers" style="margin-top:15px">${result.decision.beforeMinutes} → ${result.decision.afterMinutes}<small style="text-align:left">минут в предложении</small></div>` : ''}<ul class="results-list">${results.map(r => `<li><span>${esc(r.title)}</span><span class="${r.pass ? 'result-pass' : 'result-fail'}">${r.pass ? '✓ Совпало' : 'Не совпало'} · ${r.elapsed.toFixed(1)} мс</span></li>`).join('')}</ul><button class="button ghost" data-action="lab-download">${icon('download')} Скачать результаты</button><p class="small-print">Время включает HTTP и обработку в браузере. Это одиночные вызовы, не нагрузочный тест и не p95. Дневник не изменён.</p></section>` : ''}

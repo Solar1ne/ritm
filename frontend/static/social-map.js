@@ -1,5 +1,7 @@
 import { request } from './api.js';
 import { escapeHTML as esc } from './format.js';
+import { gymVisitContent } from './gym-details.js';
+import { icon } from './icons.js';
 import { distanceMetres } from './gym-search.js';
 import { canSaveMeeting, meetingCalendarFile } from './social-calendar.js';
 import { localMinute, meetingDateLabel, meetingStart, meetingTimeRange, suggestedMeetingTime } from './meeting-time.js';
@@ -66,7 +68,7 @@ function canPlanAgain(invite, now = Date.now()) {
   return invite && (invite.status === 'cancelled' || invite.status === 'declined') && Date.parse(invite.startsAt) > now;
 }
 
-function invitationRow(invite, friend, group, now) {
+function invitationRow(invite, friend, group, now, visit) {
   const name = friend?.name || 'Друг';
   const id = esc(invite.id);
   const responseButtons = inviteActions(invite, now).map(([action, label]) => {
@@ -86,7 +88,9 @@ function invitationRow(invite, friend, group, now) {
     ${Date.parse(invite.startsAt) > now ? `<button class="text-link" data-social="meeting" data-id="${id}">Место встречи</button>` : ''}
     ${friend && canPlanAgain(invite, now) ? `<button class="text-link" data-social="plan-again" data-id="${id}">Выбрать новое время</button>` : ''}
     ${canSaveMeeting(invite, now) ? `<button class="text-link" data-social="calendar" data-id="${id}">В календарь</button>` : ''}
-    ${group === 'reply' ? '' : responseButtons}</div></li>`;
+    ${group === 'reply' ? '' : responseButtons}
+    <button type="button" class="text-link meeting-venue-toggle" data-social="venue" data-id="${id}" aria-controls="meeting-venue-${id}" aria-expanded="${Boolean(visit)}">О зале и маршрут ${icon('chevron')}</button></div>
+    <div class="meeting-venue-info" id="meeting-venue-${id}"${visit ? '' : ' hidden'}>${visit ? visit.info + visit.directions : ''}</div></li>`;
 }
 
 function locate() {
@@ -97,11 +101,11 @@ function locate() {
     { enableHighAccuracy: false, timeout: 8000, maximumAge: 10000 }));
 }
 
-export function mountSocialMap(panel, { getState, pinsChanged, chooseGym, focusPoint, onSessionChanged, saveFile }) {
+export function mountSocialMap(panel, { getState, pinsChanged, chooseGym, focusPoint, onSessionChanged, saveFile, getVenue }) {
   const identity = getState().identity;
   const signedIn = identity === 'account' || identity === 'telegram';
   let active = false, disposed = false, state, selectedGym, chosenFriend, code, timer, expiryTimer;
-  let loadFailed = false, draftRecipient, meetingsOpen = false;
+  let loadFailed = false, draftRecipient, meetingsOpen = false, openVenueMeeting;
   let revision = 0, gpsEpoch = 0, broadcasting = false, locating = false, reading = false, writing = false;
   const one = selector => panel.querySelector(selector);
   const writeText = (selector, text) => { const el = one(selector); if (el && el.textContent !== text) el.textContent = text; };
@@ -294,6 +298,7 @@ export function mountSocialMap(panel, { getState, pinsChanged, chooseGym, focusP
 
   function paintInvitations(friends, now) {
     const invitations = state?.invitations || [];
+    if (openVenueMeeting && !invitations.some(item => item.id === openVenueMeeting)) openVenueMeeting = undefined;
     const groups = groupInvitations(invitations, now);
     const friendsByID = new Map(friends.map(friend => [friend.id, friend]));
     const root = one('[data-invitations]'), summary = one('[data-meeting-group=history] > summary');
@@ -302,7 +307,10 @@ export function mountSocialMap(panel, { getState, pinsChanged, chooseGym, focusP
     for (const [group, items] of Object.entries(groups)) {
       const selector = `[data-meeting-group=${group}]`;
       one(selector).hidden = !items.length;
-      replace(selector + ' ul', items.map(invite => invitationRow(invite, friendsByID.get(invite.friendId), group, now)).join(''));
+      replace(selector + ' ul', items.map(invite => {
+        const visit = invite.id === openVenueMeeting ? gymVisitContent(invite.place, getVenue?.(invite.place.id)) : null;
+        return invitationRow(invite, friendsByID.get(invite.friendId), group, now, visit);
+      }).join(''));
     }
     const title = 'Завершённые приглашения · ' + groups.history.length;
     if (summary.textContent !== title) summary.textContent = title;
@@ -310,9 +318,10 @@ export function mountSocialMap(panel, { getState, pinsChanged, chooseGym, focusP
     const fallback = meetingsOpen ? '[data-meetings-heading]' : '[data-social="refresh"]';
     if (focusedRow && !focused.isConnected) {
       const row = one(`[data-meeting-id="${CSS.escape(focusedRow.dataset.meetingId)}"]`);
-      const action = focused.dataset.social;
+      const { social: action, venueLink } = focused.dataset;
       const target = row?.closest('details:not([open])')?.querySelector('summary') ||
-        (action && row?.querySelector(`[data-social="${CSS.escape(action)}"]`)) || row;
+        (action && row?.querySelector(`[data-social="${CSS.escape(action)}"]`)) ||
+        (venueLink && row?.querySelector(`[data-venue-link="${CSS.escape(venueLink)}"]`)) || row;
       (target || one(fallback)).focus({ preventScroll: true });
     } else if ((focused === summary && !groups.history.length) ||
       (focused === one('[data-social="retry-meetings"]') && !loadFailed)) {
@@ -469,6 +478,10 @@ export function mountSocialMap(panel, { getState, pinsChanged, chooseGym, focusP
         publishPins();
       }
     }
+    if (action === 'venue' && state?.invitations.some(invite => invite.id === id)) {
+      openVenueMeeting = openVenueMeeting === id ? undefined : id;
+      paintInvitations(state.friends, Date.now());
+    }
     if (action === 'meeting') {
       const invite = state?.invitations.find(item => item.id === id);
       const now = Date.now();
@@ -553,6 +566,9 @@ export function mountSocialMap(panel, { getState, pinsChanged, chooseGym, focusP
           paint(); if (broadcasting) void sendLocation(false); else void refresh();
         }, pollInterval);
       }
+    },
+    venueDetailsReady() {
+      if (safe() && openVenueMeeting && state) paintInvitations(state.friends, Date.now());
     },
     openMeetings() {
       if (!safe()) return;

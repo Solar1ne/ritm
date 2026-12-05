@@ -69,6 +69,32 @@ try {
   check('Week opens the complete exercise catalog with local previews');
 
   const search = page.getByRole('searchbox', { name: 'Найти упражнение' });
+  const gym = page.getByRole('button', { name: 'В зале', exact: true });
+  await page.setViewportSize({width:390, height:844});
+  await gym.focus();
+  await gym.press('Enter');
+  assert.equal(await gym.getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('.exercise-card').count(), 7);
+  await page.screenshot({path:resolve(output, 'gym-catalog-390.png')});
+  const filterToggle = page.locator('[data-action="exercise-filters"]');
+  await filterToggle.click();
+  const equipment = page.getByLabel('Инвентарь', {exact:true});
+  for (const [kind, count] of [['cable', 3], ['barbell', 4]]) {
+    await equipment.selectOption(kind);
+    assert.equal(await page.locator('.exercise-card').count(), count);
+  }
+  await equipment.selectOption('');
+  await filterToggle.click();
+  await search.fill('OHP');
+  assert.equal(await page.locator('.exercise-card h2').allTextContents().then(names => names.join()), 'Армейский жим стоя');
+  await open('barbell-overhead-press');
+  await close();
+  await page.locator('[data-id="barbell-overhead-press"]:focus').waitFor();
+  assert.equal(await search.inputValue(), 'OHP');
+  await search.fill('');
+  await page.getByRole('button', { name: 'Все упражнения', exact: true }).click();
+  await page.setViewportSize({width:1440, height:1000});
+  check('Gym scope exposes seven movements; OHP opens the barbell press and returns to the same selection');
   await search.pressSequentially('PLANK');
   assert.equal(await page.locator('.exercise-card [data-id="plank"]').count(), 1);
   assert.equal(await search.evaluate(input => input === document.activeElement), true);
@@ -135,8 +161,17 @@ try {
     assert.equal(await video.getAttribute('poster'), `/exercise-media/${exercise.id}.webp`);
     assert.equal(await video.evaluate(player => player.paused && player.currentTime === 0), true);
     assert.equal(await detail.locator(`a[href="/exercise-media/${exercise.id}.gif"]`).count(), 1);
+    if (exercise.id === 'barbell-overhead-press') await checkInlinePlayback(page, exercise.id);
     await checkAnimatedGIF(page, exercise.id);
     await inspectCheckpoints(page, exercise, exercise.id === 'step-up' ? resolve(output, 'step-up-comparison.png') : undefined);
+    if (exercise.id === 'barbell-overhead-press') {
+      await page.setViewportSize({width:390, height:844});
+      await detail.locator('[data-checkpoint="2"]').click();
+      await detail.locator('[data-checkpoint-image]').evaluate(img => img.decode());
+      await page.locator('dialog').evaluate(dialog => { dialog.scrollTop = 0; });
+      await page.screenshot({path:resolve(output, 'gym-overhead-press-390.png')});
+      await page.setViewportSize({width:1440, height:1000});
+    }
     if (exercise.id === 'step-up') {
       await detail.locator('[data-checkpoint="1"]').click();
       await page.locator('dialog').evaluate(dialog => { dialog.scrollTop = 0; });

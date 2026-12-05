@@ -1,0 +1,114 @@
+{
+  "build": "v0.0.4",
+  "environment": "Выделенная БД PostgreSQL 16, настоящий Go API и воркер. Подписанный запуск синтетических пользователей в наборе Telegram. Платные модели заменены тестовыми ответами.",
+  "startedAt": "2026-12-05T09:19:45+00:00",
+  "suites": [
+    {
+      "suite": "browser-check.mjs",
+      "exitCode": 0,
+      "finishedAt": "2026-12-05T09:20:17+00:00"
+    },
+    {
+      "suite": "full-product-check.mjs",
+      "exitCode": 0,
+      "finishedAt": "2026-12-05T09:20:51+00:00"
+    },
+    {
+      "suite": "ai-product-check.mjs",
+      "exitCode": 0,
+      "finishedAt": "2026-12-05T09:21:02+00:00"
+    },
+    {
+      "suite": "wellness-nutrition-check.mjs",
+      "exitCode": 0,
+      "finishedAt": "2026-12-05T09:21:17+00:00"
+    },
+    {
+      "suite": "accounts-check.mjs",
+      "exitCode": 0,
+      "finishedAt": "2026-12-05T09:21:31+00:00"
+    },
+    {
+      "suite": "first-run-check.mjs",
+      "exitCode": 0,
+      "finishedAt": "2026-12-05T09:21:40+00:00"
+    },
+    {
+      "suite": "server-day-check.mjs",
+      "exitCode": 0,
+      "finishedAt": "2026-12-05T09:21:44+00:00"
+    },
+    {
+      "suite": "consistency-check.mjs",
+      "exitCode": 0,
+      "finishedAt": "2026-12-05T09:21:49+00:00"
+    },
+    {
+      "suite": "v1-product-check.mjs",
+      "exitCode": 0,
+      "finishedAt": "2026-12-05T09:21:55+00:00"
+    },
+    {
+      "suite": "exercises-check.mjs",
+      "exitCode": 0,
+      "finishedAt": "2026-12-05T09:22:30+00:00"
+    },
+    {
+      "suite": "telegram-mini-check.mjs",
+      "exitCode": 0,
+      "finishedAt": "2026-12-05T09:23:14+00:00"
+    },
+    {
+      "suite": "habits-check.mjs",
+      "exitCode": 0,
+      "finishedAt": "2026-12-05T09:23:18+00:00"
+    },
+    {
+      "suite": "movement-goal-check.mjs",
+      "exitCode": 0,
+      "finishedAt": "2026-12-05T09:23:25+00:00"
+    },
+    {
+      "suite": "trends-check.mjs",
+      "exitCode": 0,
+      "finishedAt": "2026-12-05T09:23:31+00:00"
+    },
+    {
+      "suite": "weekly-report-check.mjs",
+      "exitCode": 0,
+      "finishedAt": "2026-12-05T09:23:40+00:00"
+    },
+    {
+      "suite": "gym-map-check.mjs",
+      "exitCode": 0,
+      "finishedAt": "2026-12-05T09:23:54+00:00"
+    },
+    {
+      "suite": "social-map-check.mjs",
+      "exitCode": 0,
+      "finishedAt": "2026-12-05T09:24:09+00:00"
+    }
+  ],
+  "finishedAt": "2026-12-05T09:24:09+00:00",
+  "telegram": {
+    "nativeMacOS": "telegram-macos.json",
+    "signedLocalChecks": 26,
+    "officialSDK": {
+      "chromium": 9,
+      "webkit": 9
+    },
+    "lightAndDarkRouteCount": 13,
+    "parityEvidence": "telegram-routes-v4.json"
+  },
+  "localVerification": {
+    "go": "go -C backend test -race -count=1 ./... с отдельной тестовой PostgreSQL, все пакеты прошли",
+    "lint": "make lint, включая gofmt, go vet, staticcheck, ESLint, actionlint",
+    "frontendTests": 254,
+    "pythonTests": 82,
+    "rulesPassed": 16,
+    "criticalRulesPassed": 5,
+    "ruleEvaluations": 5000,
+    "repeatLinuxBuildSHA256": "f634d0507646b8076939893d969091f1c33c9e67f24b98d4cded3b46636bc898"
+  },
+  "localPostgres": "На Mac initdb дополнительного кластера получил ограничение System V shared memory. Для итогового прогона созданы две выделенные БД в работающей локальной PostgreSQL 16, для Go integration и для всех браузерных наборов. Использованы те же 17 скриптов scripts/qa.py и одноразовый ключ тестового клиента."
+}

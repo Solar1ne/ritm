@@ -1,5 +1,7 @@
 import unittest
-from unittest.mock import patch
+from email import policy
+from email.parser import BytesParser
+from unittest.mock import Mock, patch
 import urllib.error
 import telegram_setup as setup
 
@@ -27,8 +29,32 @@ class SetupTests(unittest.TestCase):
         self.assertFalse(any(name.startswith('set') for name in api.calls))
         self.assertTrue(setup.configure(api, 'https://rhythm.example', True)['webhook_present'])
         self.assertIn('setChatMenuButton', api.calls)
+        self.assertEqual(api.calls.count('setMyName'), 2)
         self.assertNotIn('deleteWebhook', api.calls)
         self.assertNotIn('getUpdates', api.calls)
+
+    def test_avatar_upload_uses_a_new_jpeg_attachment(self):
+        image = setup.AVATAR.read_bytes()
+        self.assertTrue(image.startswith(b'\xff\xd8\xff'))
+        api = setup.BotAPI('123:SECRET')
+        with patch.object(api, '_send', return_value=True) as send:
+            self.assertTrue(api.set_profile_photo(image))
+        method, body, content_type = send.call_args.args
+        self.assertEqual(method, 'setMyProfilePhoto')
+        message = BytesParser(policy=policy.default).parsebytes(
+            ('Content-Type: ' + content_type + '\r\n\r\n').encode() + body)
+        metadata, photo = message.iter_parts()
+        self.assertEqual(metadata.get_param('name', header='content-disposition'), 'photo')
+        self.assertEqual(metadata.get_payload(decode=True), b'{"type":"static","photo":"attach://avatar"}')
+        self.assertEqual(photo.get_param('name', header='content-disposition'), 'avatar')
+        self.assertEqual(photo.get_content_type(), 'image/jpeg')
+        self.assertEqual(photo.get_payload(decode=True), image)
+
+    def test_read_only_mode_rejects_avatar_before_calling_telegram(self):
+        api = Mock()
+        with self.assertRaisesRegex(ValueError, 'requires --apply'):
+            setup.configure(api, 'https://rhythm.example', avatar=True)
+        self.assertEqual(api.mock_calls, [])
 
     def test_error_redacts_credential(self):
         api = setup.BotAPI('123:SECRET')

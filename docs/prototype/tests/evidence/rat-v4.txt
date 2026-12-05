@@ -1,0 +1,6 @@
+Ритм · локальная синтетическая RAT-проверка
+Кейсы: 16/16 · критичные: 5/5 · вызовы: 5000 · ошибки: 0
+P50 0.005541 ms · P95 0.010292 ms · max 2.856667 ms
+Пороги: ≥90% кейсов, 100% критичных, P95 <50 ms
+Результат: true
+Область: Synthetic deterministic rule engine + input validation, in process; excludes HTTP, storage, network and user outcomes.

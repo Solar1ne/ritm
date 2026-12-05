@@ -115,6 +115,23 @@ async function verify(browser, engine, {width, height}) {
     pass('Week opens the local world atlas with clustered markers and attribution');
 
     const scope = finder.locator('#gym-search-scope');
+    await input.fill('Астана');
+    await finder.locator('[data-city-index]').filter({hasText:'Астана'}).first().click();
+    await input.fill('INVICTUS GO');
+    await venues.filter({hasText:'INVICTUS GO'}).first().click();
+    await dialog.getByText('Часы работы', {exact:true}).waitFor();
+    await dialog.getByText(/Пн-Пт/).waitFor();
+    assert.match(await dialog.getByRole('link', {name:/Сайт клуба/}).getAttribute('href'), /^https?:\/\//);
+    assert.ok(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth + 1), 'Venue details fit the viewport');
+    if (mobile) {
+      const row = dialog.locator('.gym-venue-actions'), route = row.getByRole('link', {name:/Маршрут/});
+      const actionsBox = await row.boundingBox(), routeBox = await route.boundingBox();
+      assert.ok(routeBox.width >= actionsBox.width - 3, 'On narrow screens the route gets a full row');
+      await dialog.screenshot({path:join(output,engine+'-'+width+'-venue.png')});
+    }
+    await dialog.getByRole('button', {name:'Закрыть', exact:true}).click();
+    await finder.getByRole('button', {name:'Весь мир', exact:true}).click();
+    pass('Astana venue shows its mapped visiting hours and club website on the local catalogue');
     await input.fill('Москва');
     await suggestion.waitFor();
     assert.equal(await venues.count(), 12, 'Moscow search returns the curated local selection');

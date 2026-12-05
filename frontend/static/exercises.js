@@ -10,6 +10,7 @@ export function filterExercises(exercises = EXERCISES, filters = {}) {
   const query = normalized(filters.query);
   return exercises.filter(exercise => (!filters.muscle || exercise.muscles.includes(filters.muscle))
     && (!filters.equipment || exercise.equipment.includes(filters.equipment))
+    && (filters.scope !== 'gym' || exercise.venue === 'gym')
     && (!query || [exercise.name, ...exercise.aliases].some(value => normalized(value).includes(query))));
 }
 
@@ -38,8 +39,10 @@ const list = items => items.map(item => `<li>${esc(item)}</li>`).join('');
 
 const families = [
   ['wall-push-up', 'knee-push-up', 'push-up'],
-  ['sit-to-stand', 'squat', 'goblet-squat'],
+  ['sit-to-stand', 'squat', 'goblet-squat', 'barbell-back-squat'],
   ['glute-bridge', 'single-leg-bridge'],
+  ['shoulder-press', 'barbell-overhead-press'],
+  ['hip-hinge', 'barbell-romanian-deadlift'],
 ];
 
 function variants(exercise) {
@@ -70,7 +73,8 @@ export function exerciseDetailView(exercise) {
 }
 
 export function createExerciseLibrary(ctx) {
-  let filters = { query: '', muscle: '', equipment: '' };
+  const emptyFilters = () => ({ query: '', muscle: '', equipment: '', scope: 'all' });
+  let filters = emptyFilters();
   let filtersExpanded = false;
   let disposeDemo = null;
 
@@ -86,9 +90,12 @@ export function createExerciseLibrary(ctx) {
   function view() {
     const matches = filterExercises(EXERCISES, filters);
     return `<section class="exercise-library" data-exercise-library aria-labelledby="exercise-library-title">
-      <header class="page-heading exercise-heading"><div><h1 id="exercise-library-title">Упражнения</h1><p class="subtitle">Посмотрите движение и проверьте технику по ключевым кадрам.</p></div></header>
+      <header class="page-heading exercise-heading"><div><h1 id="exercise-library-title">Упражнения</h1><p class="subtitle">Техника движений дома и в тренажёрном зале.</p></div></header>
+      <div class="exercise-scopes" role="group" aria-label="Подборка упражнений">
+        ${[['all', 'Все упражнения'], ['gym', 'В зале']].map(([value, name]) => `<button type="button" data-action="exercise-scope" data-scope="${value}" aria-controls="exercise-results" aria-pressed="${filters.scope === value}">${name}</button>`).join('')}
+      </div>
       <form id="exercise-filter-form" class="exercise-filters" role="search" aria-label="Поиск упражнений">
-        <label class="field exercise-search"><span class="field-label">Найти упражнение</span><input id="exercise-search" name="query" type="search" placeholder="Приседание" value="${esc(filters.query)}" autocomplete="off" aria-controls="exercise-results"></label>
+        <label class="field exercise-search"><span class="field-label">Найти упражнение</span><input id="exercise-search" name="query" type="search" placeholder="Например, армейский жим" value="${esc(filters.query)}" autocomplete="off" aria-controls="exercise-results"></label>
         <button class="button outline exercise-filter-toggle" type="button" data-action="exercise-filters" aria-controls="exercise-filter-options" aria-expanded="${filtersExpanded}">${icon('settings')} Фильтры <span id="exercise-filter-count">${activeLabels().length || ''}</span></button>
         <div id="exercise-filter-options" data-expanded="${filtersExpanded}">
         <label class="field"><span class="field-label" id="exercise-muscle-label">Группа мышц</span><select id="exercise-muscle" name="muscle" aria-labelledby="exercise-muscle-label" aria-controls="exercise-results"><option value="">Все мышцы</option>${options(MUSCLE_GROUPS, filters.muscle)}</select></label>
@@ -112,6 +119,9 @@ export function createExerciseLibrary(ctx) {
     const applied = library?.querySelector('#exercise-applied');
     if (selected) selected.textContent = labels.length || '';
     if (applied) applied.textContent = labels.join(' · ');
+    for (const button of library?.querySelectorAll?.('[data-action="exercise-scope"]') ?? []) {
+      button.setAttribute('aria-pressed', String(button.dataset.scope === filters.scope));
+    }
   }
 
   function handleInput(event) {
@@ -133,6 +143,13 @@ export function createExerciseLibrary(ctx) {
   }
 
   function handleClick(action, button) {
+    if (action === 'exercise-scope') {
+      const library = button.closest('[data-exercise-library]');
+      if (!library || !['all', 'gym'].includes(button.dataset.scope)) return false;
+      filters.scope = button.dataset.scope;
+      updateResults(library);
+      return true;
+    }
     if (action === 'exercise-filters') {
       const panel = button.closest('[data-exercise-library]')?.querySelector('#exercise-filter-options');
       if (!panel) return false;
@@ -157,7 +174,7 @@ export function createExerciseLibrary(ctx) {
     if (action !== 'exercise-clear') return false;
     const library = button?.closest?.('[data-exercise-library]');
     if (!library) return true;
-    filters = { query: '', muscle: '', equipment: '' };
+    filters = emptyFilters();
     for (const id of ['exercise-search', 'exercise-muscle', 'exercise-equipment']) {
       const control = library.querySelector(`#${id}`);
       if (control) control.value = '';
@@ -176,7 +193,7 @@ export function createExerciseLibrary(ctx) {
   function reset() {
     disposeDialog();
     filtersExpanded = false;
-    filters = { query: '', muscle: '', equipment: '' };
+    filters = emptyFilters();
   }
 
   return { view, handleClick, handleInput, handleChange, handleSubmit, reset, disposeDialog };
