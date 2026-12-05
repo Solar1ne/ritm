@@ -80,6 +80,14 @@ try {
     await route.fulfill({json:{mode:'ai',provider:'OpenAI · синтетический тест',model:'fixture',revision:input.revision,facts:[{id:'f1',text:`Сегодня ${today}; один запланированный день.`}],result:{title:isCheckin?'Проверьте, верно ли я понял':'Ваша неделя: один понятный шаг',summary:'Синтетический ответ для проверки интерфейса. Это не результат живого вызова модели.',insights:[{text:'План — 45 минут. Отсутствие отметок не означает пропуск.',factIds:['f1']}],nextAction:isCheckin?'journal':'plan',draft:isCheckin?{date:today,status:'wellbeing',sessionId:'',sleep:7.5,fatigue:4}:null}}});
   });
   await page.reload({waitUntil:'networkidle'});
+  const advice = 'Какой вариант занятия мне выбрать дома?';
+  await page.locator('#assistant-form [name=question]').fill(advice);
+  await page.locator('#assistant-form button[type=submit]').click();
+  await page.locator('.assistant-answer [data-action=coach-ask-question]').click();
+  assert.equal(await page.locator('#coach-form textarea').inputValue(), advice);
+  assert.equal(await page.locator('#coach-form textarea').evaluate(input => input === document.activeElement), true);
+  assert.equal(aiCalls, 0);
+  check('A free-form recommendation moves from rules to the model with the original question and explicit consent');
   await page.locator('[data-action=coach-task][data-task=checkin]').click();await page.locator('textarea[name=message]').fill('Сегодня спал 7,5 часов, усталость 4 из 10.');
   await page.locator('#coach-form button[type=submit]').click();await page.locator('#coach-consent-form').waitFor();
   assert.equal(aiCalls,0);assert.equal(await page.locator('input[name=consent]').isChecked(),false);

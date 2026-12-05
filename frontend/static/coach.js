@@ -4,7 +4,7 @@ import { reportButton } from './weekly-report.js';
 import { icon } from './icons.js';
 
 const tasks = {
-  ask: { title: 'Разобраться в плане', description: 'Свяжем ваш вопрос с планом и дневником.', placeholder: 'Что в моих отметках повлияло на следующую неделю?' },
+  ask: { title: 'Разобраться в плане', description: 'Подберём вариант занятия или объясним нагрузку.', placeholder: 'На ближайшее занятие у меня 20 минут дома. Что выбрать?' },
   review: { title: 'Увидеть свою неделю', description: 'Что получилось, каких данных не хватает и с чего продолжить.', placeholder: 'Можно добавить контекст: например, на этой неделе много работы.' },
   checkin: { title: 'Записать одной фразой', description: 'Расскажите, как вы. Сначала покажем черновик.', placeholder: 'Сегодня спал 7,5 часов, усталость 4 из 10. Занятие выполнил.' },
 };
@@ -31,6 +31,7 @@ export function createCoach(ctx) {
       <section class="coach-hero panel"><div><h2>${icon('spark')} AI · ${esc(status.provider || 'OpenAI')}</h2><p>Перед отправкой вы увидите, какие записи получит помощник. Для сохранения изменений потребуется ваше подтверждение.</p></div></section>
       ${state().profile ? reportButton : ''}
       <div class="coach-tasks" role="group" aria-label="Задача AI-помощника">${Object.entries(tasks).map(([key, item]) => `<button class="coach-task ${key === task ? 'selected' : ''}" data-action="coach-task" data-task="${key}" aria-pressed="${key === task}" ${busy ? 'disabled' : ''}><strong>${item.title}</strong><span>${item.description}</span></button>`).join('')}</div>
+      ${task === 'ask' && !message ? '<button type="button" class="button outline" data-action="coach-ask-question">Подобрать занятие на 20 минут</button>' : ''}
       <form id="coach-form" class="panel coach-form" aria-busy="${busy}"><label class="field"><span class="field-label">${task === 'checkin' ? 'Как прошёл ваш день?' : task === 'review' ? 'Что важно учесть? Необязательно' : 'Что хотите понять?'}</span><textarea name="message" rows="3" maxlength="2000" ${task === 'review' ? '' : 'required'} placeholder="${esc(selected.placeholder)}" ${busy ? 'disabled' : ''}>${esc(message)}</textarea></label><div class="coach-form-footer"><p class="small-print">Перед отправкой покажем контекст. Имя и Telegram ID в него не входят.</p><button class="button primary" type="submit" ${busy ? 'disabled' : ''}>${busy ? 'Готовим ответ…' : 'Проверить и отправить'} ${icon('arrow')}</button></div></form>
       ${error ? `<div class="notice error" role="alert"><span>${esc(error)}</span></div>` : ''}
       ${response ? answer(response) : ''}`;
@@ -85,6 +86,13 @@ export function createCoach(ctx) {
   }
   async function handleClick(action, button) {
     if (!action.startsWith('coach-')) return false;
+    if (action === 'coach-ask-question' && !busy && state().ai?.configured) {
+      reset();
+      message = button.dataset.question || tasks.ask.placeholder;
+      ctx.render();
+      document.querySelector('#coach-form textarea')?.focus();
+      return true;
+    }
     if (action === 'coach-week-review' && state().ai?.configured) {
       reset();
       task = 'review';

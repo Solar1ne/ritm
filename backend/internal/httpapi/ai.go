@@ -261,19 +261,23 @@ func buildAIContext(record rhythm.Record, task aicoach.Task, now time.Time) aico
 		}
 	}
 	planFact("Текущий план", projection.Plan)
-	if saved := rhythm.AcceptedNextPlan(record, now); saved != nil {
+	saved := rhythm.AcceptedNextPlan(record, now)
+	if saved != nil {
 		planFact("Принятый план на следующую неделю", saved)
 		if rhythm.MatchesAcceptedProposal(record, projection) {
 			addAdaptationFacts("Исходное предложение, принятое пользователем", projection.Decision, add)
 		} else {
 			add("Причины исходного предложения для принятой недели по текущим данным подтвердить невозможно. Сохранённое расписание указано выше.")
 		}
-		add("Для принятия другого предложения на эту неделю требуется отмена сохранённого плана.")
+		add("Отмена принятой недели требуется только при замене всего расписания новым предложением. Выбор доступного варианта одного занятия сохраняет принятую неделю.")
 	} else {
 		planFact("Предложение, ещё не принятое", projection.NextPlan)
 		if d := projection.Decision; d != nil {
 			addAdaptationFacts("Правила адаптации", d, add)
 		}
+	}
+	if task == aicoach.TaskAsk {
+		addShortSessionOptions(record, now, projection.Plan, saved, add)
 	}
 	// Latest non-null values per date match diary graph semantics. Do not double
 	// count a night when both a workout and wellbeing entry mention it.
@@ -350,6 +354,39 @@ func buildAIContext(record rhythm.Record, task aicoach.Task, now time.Time) aico
 		}
 	}
 	return out
+}
+
+// Use the same read-only preview as the plan editor. A proposed week, completed
+// session or unavailable alternative must never become coaching evidence.
+func addShortSessionOptions(record rhythm.Record, now time.Time, current, accepted *rhythm.Plan, add func(string)) {
+	today := now.Format(time.DateOnly)
+	for _, plan := range []*rhythm.Plan{current, accepted} {
+		if plan == nil {
+			continue
+		}
+		for _, session := range plan.Sessions {
+			if session.Date < today || session.Status == "done" || session.Status == "missed" || !session.DetailsKnown || session.Minutes < 15 {
+				continue
+			}
+			added := false
+			for _, place := range []struct{ id, label string }{{"home", "дома"}, {"outdoors", "на улице"}, {"gym", "в зале"}} {
+				constraints := rhythm.SessionConstraints{AvailableMinutes: min(20, session.Minutes), Environment: place.id}
+				preview, err := rhythm.PreviewSessionVariants(record, session.ID, constraints, now)
+				if err != nil || len(preview.Options) == 0 {
+					continue // The editor cannot offer a choice under these conditions.
+				}
+				var choices []string
+				for _, option := range preview.Options {
+					choices = append(choices, fmt.Sprintf("«%s» (%d мин)", option.Title, option.Minutes))
+				}
+				add(fmt.Sprintf("На %s для занятия %s при бюджете %d мин %s в разделе «План» → «Подстроить занятие» доступны %s. Выбор требует подтверждения.", session.Date, session.Title, constraints.AvailableMinutes, place.label, strings.Join(choices, ", ")))
+				added = true
+			}
+			if added {
+				return
+			}
+		}
+	}
 }
 
 // A weekly review can use counts and the configured target. Habit names and

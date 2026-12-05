@@ -1,11 +1,11 @@
 build:
-  release: v0.0.5
-  evidence: evidence/gym-v5.json
+  release: v0.0.6
+  evidence: evidence/coach-v6.json
   report_time_zone: UTC
   previous_release:
-    release: v0.0.4
-    archive_sha256: f634d0507646b8076939893d969091f1c33c9e67f24b98d4cded3b46636bc898
-    evidence: evidence/release-v4.json
+    release: v0.0.5
+    archive_sha256: 7761c5b0dee7f5143b1b39dcff9f6e030f97b172bb3c18ff3d7c4e671fe18854
+    evidence: evidence/gym-v5.json
 cases:
   - id: NORMAL-A
     kind: normal
@@ -133,6 +133,20 @@ cases:
         expected: На экране предварительного просмотра видны проверенные основания принятого предложения.
       - action: Развернуть контекст, проверить состав, дать согласие на один запрос и открыть источник в ответе.
         expected: DeepSeek связывает сокращение со сном и усталостью по правилу Ритма. По ссылке доступен факт.
+  - id: AI-SHORT
+    kind: retest
+    scenario_id: S5
+    story_ids: [US10]
+    feature_ids: [F10]
+    preconditions: В демонстрационном Telegram-дневнике следующая неделя принята, все занятия текущей недели отмечены. На 7 декабря сохранено занятие на 36 минут. Текущие условия требуют восстановления.
+    data: «На ближайшую тренировку у меня только 20 минут дома. Какое конкретно занятие из доступных в Ритме выбрать и где его открыть?»
+    steps:
+      - action: Открыть «Разобраться в плане», ввести вопрос и раскрыть контекст до отправки.
+        expected: Есть подтверждённый домашний вариант на 20 минут для ближайшего занятия. Сведения о принятом расписании доступны отдельно.
+      - action: Разрешить один запрос DeepSeek, прочитать ответ и раскрыть его источник.
+        expected: Ответ называет «Мягкую подвижность дома» на 20 минут и указывает путь к выбору одного занятия.
+      - action: В принятой неделе открыть «Подстроить занятие» на 7 декабря, указать 20 минут и дом. Закрыть предпросмотр.
+        expected: Название и длительность совпадают с карточкой. В принятой неделе остаётся 72 минуты.
   - id: DATE-RANGE
     kind: edge
     scenario_id: S1
@@ -524,3 +538,66 @@ runs:
   - evidence/gym-v5.json
   - evidence/gym-catalog-v5.png
   - evidence/gym-press-v5.png
+- id: v5-native-ai-short
+  case_id: AI-SHORT
+  date: '2026-12-05'
+  build: v0.0.5
+  environment: Установленный Telegram для macOS, рабочий VPS, PostgreSQL, DeepSeek
+  runner: Вручную в личном учебном дневнике
+  status: fail
+  actual: В контексте видны занятия 36–45 минут. DeepSeek ответил, что конкретного занятия на 20 минут среди подтверждённых вариантов нет, и предложил отмену принятой недели.
+  evidence: [evidence/coach-v6.json]
+- id: v6-native-ai-short
+  case_id: AI-SHORT
+  date: '2026-12-05'
+  build: v0.0.6
+  environment: Та же установленная Mini App, рабочий VPS и DeepSeek. Вопрос, расписание и домашний бюджет повторены.
+  runner: Предпросмотр контекста, живой ответ, переход в редактор и сверка карточки
+  status: pass
+  actual: До отправки видны варианты занятия 7 декабря. DeepSeek назвал «Мягкую подвижность дома» на 20 минут. Источник и карточка в редакторе совпали. После закрытия окна принятая неделя содержит два занятия по 36 минут.
+  evidence: [evidence/coach-v6.json]
+- id: v6-vps-normal-a
+  case_id: NORMAL-A
+  date: '2026-12-05T11:04:56Z'
+  build: v0.0.6
+  environment: Рабочий HTTPS, PostgreSQL, отдельный гостевой профиль Chrome
+  runner: Playwright / check.mjs
+  status: pass
+  actual: 135 → 72 минуты. После повторного открытия видны две тренировки по 36 минут и их источник.
+  evidence: [evidence/browser-vps-v6.json, evidence/accepted-week-v6.png]
+- id: v6-vps-normal-b
+  case_id: NORMAL-B
+  date: '2026-12-05T11:04:56Z'
+  build: v0.0.6
+  environment: Рабочий HTTPS, PostgreSQL, второй независимый гостевой профиль Chrome
+  runner: Playwright / check.mjs
+  status: pass
+  actual: У другого участника 60 → 24 минуты. После обновления видна одна принятая тренировка на 24 минуты.
+  evidence: [evidence/browser-vps-v6.json, evidence/second-diary-v6.png]
+- id: v6-vps-history
+  case_id: CHART
+  date: '2026-12-05T11:04:56Z'
+  build: v0.0.6
+  environment: Рабочий HTTPS и PostgreSQL, браузерный дневник A
+  runner: Playwright / check.mjs
+  status: pass
+  actual: График, карточка дня и исходная запись согласованы. Сон 5 ч, усталость 9/10. Просмотр сохранил прежнюю ревизию.
+  evidence: [evidence/browser-vps-v6.json]
+- id: v6-vps-edge-sleep
+  case_id: EDGE-SLEEP
+  date: '2026-12-05T11:04:56Z'
+  build: v0.0.6
+  environment: Рабочий HTTPS и PostgreSQL
+  runner: Playwright / check.mjs
+  status: pass
+  actual: При усталости 7 и сне 6 ч осталось 135 минут. При сне 5,5 ч предложено 72 минуты.
+  evidence: [evidence/browser-vps-v6.json]
+- id: v6-vps-risk-t1
+  case_id: RISK-T1
+  date: '2026-12-05T11:04:56Z'
+  build: v0.0.6
+  environment: Рабочий HTTPS и PostgreSQL
+  runner: Playwright / check.mjs
+  status: pass
+  actual: При полном выполнении, 8 ч сна и усталости 9/10 включилось восстановление. Предложены 2 занятия на 72 минуты.
+  evidence: [evidence/browser-vps-v6.json]
