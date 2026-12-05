@@ -1,5 +1,5 @@
 project: Ритм — ассистент здоровых привычек, который меняет план вместе с вами
-version: v0.0.5
+version: v0.0.6
 main_scenario: S1
 baseline:
   source: ../evidence/rat-poc-audit-2026-10-17/presentation.txt

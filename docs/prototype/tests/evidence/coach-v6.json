@@ -1,0 +1,108 @@
+{
+  "date": "2026-12-05",
+  "environment": "Telegram для macOS, личный демонстрационный дневник на VPS, PostgreSQL, настоящий DeepSeek. Все записи вымышлены.",
+  "case": "AI-SHORT",
+  "question": "На ближайшую тренировку у меня только 20 минут дома. Какое конкретно занятие из доступных в Ритме выбрать и где его открыть?",
+  "priorRelease": {
+    "version": "v0.0.5",
+    "consentFacts": 40,
+    "consentDays": 14,
+    "actual": "В контексте видны только плановые занятия 36–45 минут. DeepSeek отказался назвать 20-минутное занятие и предложил отменить принятый план.",
+    "result": "fail"
+  },
+  "verifiedInteractions": [
+    {
+      "task": "checkin",
+      "version": "v0.0.5",
+      "provider": "DeepSeek",
+      "consentFacts": 2,
+      "consentDays": 14,
+      "input": "Сегодня спал 5 часов, усталость 9 из 10. Запиши только самочувствие.",
+      "draft": {
+        "date": "2026-12-05",
+        "sleepHours": 5,
+        "fatigue": 9,
+        "status": "wellbeing"
+      },
+      "observed": "Открыта форма проверки. После отдельного ручного подтверждения в дневнике видны 5 часов сна и усталость 9/10."
+    },
+    {
+      "task": "review",
+      "version": "v0.0.5",
+      "provider": "DeepSeek",
+      "consentFacts": 47,
+      "consentDays": 14,
+      "reported": {
+        "recordedActivities": 4,
+        "actualMinutes": 110,
+        "movementTargetMinutes": 120,
+        "completedScheduledSessions": 2,
+        "missedScheduledSessions": 1,
+        "nextAcceptedMinutes": 72
+      },
+      "observed": "Ссылка в ответе открыла исходные сведения о журнале и цели. Значение 110 из 120 также видно на экране «Моё движение»."
+    },
+    {
+      "task": "ask",
+      "version": "v0.0.6",
+      "provider": "DeepSeek",
+      "input": "Что у меня уже выбрано на ужин в воскресенье 6 декабря? Назови блюдо и скажи, где открыть его карточку.",
+      "consentFacts": 47,
+      "consentDays": 14,
+      "observed": "DeepSeek назвал «Гречка с яйцом и овощами», сослался на выбранное меню и предложил открыть «Питание». В Mini App по ссылке открыли карточку ужина за 6 декабря с тем же названием."
+    }
+  ],
+  "profileCounts": {
+    "entries": 36,
+    "workouts": 13,
+    "hrv": 13,
+    "body": 7,
+    "habits": 3,
+    "meals": 42,
+    "favorites": 3,
+    "savedWeeks": 5,
+    "distinctPurchasedIngredients": 2,
+    "friends": 6
+  },
+  "release": {
+    "version": "v0.0.6",
+    "commit": "1282e665422208a4c34a9be9e7b92bf8c38bf518",
+    "archiveSHA256": "ce02d6d0e6e025422357772a7301ff3cad4c5b53b40f22482f1b2777cc7b839a",
+    "ci": "https://github.com/Solar1ne/ritm/actions/runs/47511499249",
+    "ciChecksPassed": 5,
+    "at": "2026-12-05T11:04:36+00:00",
+    "storage": "postgresql",
+    "telegramConfigured": true,
+    "matchingAssets": {
+      "coach.js": "bd89036269ef6bc18792d20d04eed52653c35d1891e753f7f133b33943e780f9",
+      "features.js": "96ea3b335fc6de7f5ed1a1b80c59f8a60e406eef2cfc6443d8d5c743d3d1d490",
+      "variants.js": "ad0ab7e7dc6e5c6c492a37047bbafc126a70454b88178c185343a3e435fd9caa",
+      "app.js": "e68fe42dd5e69fc6c14e3d49d7fa818b36cc59b4fd17022978661a07847bcb20"
+    },
+    "preMigrationBackupVerified": true,
+    "verifiedManifestEntries": 16
+  },
+  "currentRelease": {
+    "version": "v0.0.6",
+    "consentFacts": 47,
+    "consentDays": 14,
+    "savedSession": {
+      "date": "2026-12-07",
+      "title": "Мягкая подвижность и прогулка",
+      "minutes": 36
+    },
+    "verifiedChoice": {
+      "title": "Мягкая подвижность дома",
+      "minutes": 20,
+      "environment": "Дома"
+    },
+    "actual": "DeepSeek назвал доступный вариант и указал путь «План» → «Подстроить занятие». В раскрытом источнике указаны условия и длительность. Через ссылку «Посмотреть план» открыты принятая неделя, занятие 7 декабря и окно с той же карточкой. После закрытия предпросмотра в расписании два занятия по 36 минут.",
+    "result": "pass"
+  },
+  "social": {
+    "accepted": "Мира · демо, 6 декабря 18:30 МСК, X-Fit Ленком",
+    "pending": "Аня · демо, 8 декабря 19:00 МСК, X-Fit Ленком",
+    "verifiedIn": "Мои встречи"
+  },
+  "accountAtHandoff": "Экран «Сегодня», заголовок «Привет, Демо Ритм»"
+}
