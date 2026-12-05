@@ -19,6 +19,25 @@ func createTimed(t *testing.T, at time.Time) rhythm.Record {
 	return r
 }
 
+func TestMatchesAcceptedProposalChecksReasonsEvenWhenScheduleIsIdentical(t *testing.T) {
+	r := createTimed(t, now())
+	p := rhythm.Project(r, now())
+	if rhythm.MatchesAcceptedProposal(r, p) {
+		t.Fatal("unaccepted proposal matched")
+	}
+	r, err := rhythm.AcceptNextPlan(r, r.Revision, p.NextPlan.WeekStart, rhythm.ProposalToken(p), now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !rhythm.MatchesAcceptedProposal(r, rhythm.Project(r, now())) {
+		t.Fatal("original proposal and reasons did not match")
+	}
+	p.Decision.Reasons = []string{"Другое основание для тех же минут."}
+	if rhythm.MatchesAcceptedProposal(r, p) || rhythm.MatchesAcceptedProposal(r, rhythm.Projection{}) {
+		t.Fatal("unverified reasons matched the accepted week")
+	}
+}
+
 func TestWeeklyRolloverAndProfileIsolation(t *testing.T) {
 	for _, accepted := range []bool{false, true} {
 		t.Run(fmt.Sprintf("accepted_%t", accepted), func(t *testing.T) {

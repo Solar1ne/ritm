@@ -1,5 +1,5 @@
 scenario_id: S1
-build: v0.0.3
+build: v0.0.4
 views: [Context, Container]
 role_id: athlete
 storage: PostgreSQL 16 на VPS. Текущая неделя, отметки и принятие читаются одним владельцем дневника.

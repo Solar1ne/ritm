@@ -21,6 +21,9 @@
     "A second Telegram identity has an independent empty diary",
     "Two Telegram shoppers saving the same recipe can check different products independently",
     "A recipe saved from Favorites survives a fresh signed launch, stays private to its owner, and can be unbookmarked without changing the menu or purchases",
+    "Two signed Telegram users redeem a one-use friendship code with location hidden",
+    "A signed Telegram invitation is accepted for the same catalog gym and start time in both diaries",
+    "A new signed Telegram launch reopens the accepted meeting and sees it in history after the host cancels",
     "Invalid signed launch stays on the retry screen",
     "A new launch missing initData cannot reuse an earlier SDK identity",
     "A web preview needs no Telegram SDK; failed native loading stays locked and Retry preserves the original signed launch across section changes"

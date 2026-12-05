@@ -1,4 +1,4 @@
-workspace "Ритм" "Работающая веб-версия и Telegram Mini App на VPS в Астане, релиз v0.0.3." {
+workspace "Ритм" "Веб-приложение и Telegram Mini App используют общий API на VPS в Астане." {
     model {
         athlete = person "Участник" "Планирует неделю, отмечает занятия и самочувствие, принимает следующий план."
         tg = softwareSystem "Telegram" "Клиент, WebApp SDK и Bot API." "External"

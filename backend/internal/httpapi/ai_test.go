@@ -700,7 +700,7 @@ func TestAIConsentUsesSavedNextWeekAfterAcceptanceAndRecalculation(t *testing.T)
 		t.Fatal("fixture must start with a next-week proposal")
 	}
 	week := st.NextPlan.WeekStart
-	verify := func(label string, plan *rhythm.Plan, accepted bool) {
+	verify := func(label string, plan *rhythm.Plan, accepted, reasonsVerified bool) {
 		t.Helper()
 		for _, task := range []aicoach.Task{aicoach.TaskAsk, aicoach.TaskReview} {
 			view := aiView(t, s, cookie, task)
@@ -727,6 +727,15 @@ func TestAIConsentUsesSavedNextWeekAfterAcceptanceAndRecalculation(t *testing.T)
 				t.Fatalf("%s: week facts=%d, live adaptation facts=%d, accepted=%t", task, weekFacts, adaptationFacts, accepted)
 			}
 			joined := strings.Join(facts, "\n")
+			if strings.Contains(joined, "Исходное предложение, принятое пользователем:") != (accepted && reasonsVerified) ||
+				strings.Contains(joined, "Причины исходного предложения для принятой недели по текущим данным подтвердить невозможно") != (accepted && !reasonsVerified) {
+				t.Fatalf("%s: wrong provenance for the accepted week", task)
+			}
+			for _, reason := range st.Decision.Reasons {
+				if strings.Contains(joined, "Основание этого расчёта Ритма: "+reason) != reasonsVerified {
+					t.Fatalf("%s: unexpected presence or absence of reason %q", task, reason)
+				}
+			}
 			for _, session := range plan.Sessions {
 				want := fmt.Sprintf("%s: %s, %s, %d плановых минут;", label, session.Date, session.Title, session.Minutes)
 				if !strings.Contains(joined, want) {
@@ -743,16 +752,22 @@ func TestAIConsentUsesSavedNextWeekAfterAcceptanceAndRecalculation(t *testing.T)
 			}
 		}
 	}
-	verify("Предложение, ещё не принятое", st.NextPlan, false)
+	sleep, fatigue := 5.0, 9
+	entry := rhythm.Entry{ID: "original-observation", Status: "wellbeing", Date: st.Today, Sleep: &sleep, Fatigue: &fatigue}
+	st = requireState(t, request(t, s, http.MethodPost, "/api/entries", map[string]any{"revision": st.Revision, "entry": entry}, cookie), http.StatusOK)
+	if st.Plan.TotalMinutes != 135 || st.NextPlan.TotalMinutes != 72 || st.Decision.Mode != "recover" {
+		t.Fatal("expected the 135 to 72 minute recovery example")
+	}
+	verify("Предложение, ещё не принятое", st.NextPlan, false, true)
 	accept := map[string]any{"revision": st.Revision, "weekStart": week, "nextPlanToken": st.NextPlanToken}
 	st = requireState(t, request(t, s, http.MethodPost, "/api/plan/accept", accept, cookie), http.StatusOK)
 	saved := st.AcceptedNextPlan
 	if saved == nil {
 		t.Fatal("expected a saved next week")
 	}
-	verify("Принятый план на следующую неделю", saved, true)
-	fatigue := 9
-	entry := rhythm.Entry{ID: "new-wellbeing", Status: "wellbeing", Date: st.Today, Fatigue: &fatigue}
+	verify("Принятый план на следующую неделю", saved, true, true)
+	sleep, fatigue = 8, 3
+	entry.ID = "corrected-observation"
 	st = requireState(t, request(t, s, http.MethodPost, "/api/entries", map[string]any{"revision": st.Revision, "entry": entry}, cookie), http.StatusOK)
 	if st.NextPlan == nil || st.NextPlan.TotalMinutes == saved.TotalMinutes {
 		t.Fatal("new observation must change the hypothetical proposal")
@@ -761,5 +776,5 @@ func TestAIConsentUsesSavedNextWeekAfterAcceptanceAndRecalculation(t *testing.T)
 	if replay.Revision != st.Revision || !reflect.DeepEqual(replay.AcceptedNextPlan, saved) {
 		t.Fatal("replaying the original acceptance must preserve its snapshot")
 	}
-	verify("Принятый план на следующую неделю", saved, true)
+	verify("Принятый план на следующую неделю", saved, true, false)
 }

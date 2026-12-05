@@ -243,7 +243,7 @@ PLAYWRIGHT_MODULE=/absolute/path/to/node_modules/playwright node scripts/ai-prod
 
 ## Telegram и размещение
 
-На 5 декабря прототип работает на VPS в Астане. [Текущий стенд и версия](docs/prototype/tests/evidence/release.json) · [Telegram Mini App](docs/telegram.md) · [Служба бота](docs/telegram-product.md) · [Обновление на VPS](docs/vps-cd.md) · [Архив отчёта от 17 октября](docs/vps-deployment.md). Для запуска в контейнерах доступны [Dockerfile](Dockerfile), [compose.yaml](compose.yaml), [Caddyfile](Caddyfile) и [пример окружения](.env.example).
+На 5 декабря прототип работает на VPS в Астане. [Текущий стенд и версия](docs/prototype/tests/evidence/release-v4.json) · [Telegram Mini App](docs/telegram.md) · [Служба бота](docs/telegram-product.md) · [Обновление на VPS](docs/vps-cd.md) · [Архив отчёта от 17 октября](docs/vps-deployment.md). Для запуска в контейнерах доступны [Dockerfile](Dockerfile), [compose.yaml](compose.yaml), [Caddyfile](Caddyfile) и [пример окружения](.env.example).
 
 ## Материалы для защиты
 

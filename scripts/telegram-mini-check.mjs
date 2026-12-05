@@ -5,6 +5,7 @@ import { checkSurfaceParity } from './surface-parity-check.mjs';
 import { checkMeetingsLaunch, checkSDKRecovery, signedLaunchData } from './telegram-sdk-check.mjs';
 import { checkMiniFiles } from './telegram-files-check.mjs';
 import { checkMiniTraining } from './telegram-training-check.mjs';
+import { checkSignedMeetings } from './telegram-meetings-check.mjs';
 import { checkInlinePlayback, inspectCheckpoints, openExerciseGIF } from './exercise-media-check.mjs';
 import { EXERCISES } from '../frontend/static/exercises-data.js';
 import { checkReopenedGroceries, checkSeparateGroceries, saveMiniGroceries } from './telegram-grocery-check.mjs';
@@ -229,6 +230,8 @@ try {
   assert.deepEqual(removed.favoriteRecipeIds, []);
   assert.deepEqual(removed.mealSelections, firstMenu.mealSelections);
   check('A recipe saved from Favorites survives a fresh signed launch, stays private to its owner, and can be unbookmarked without changing the menu or purchases');
+  await checkSignedMeetings(second.page, other.page,
+    () => openMini(signedLaunchData(token, user + 1, 'meetings'), '8.0', ''), check);
 
   // A rejected launch must never adopt an existing cookie or load a private diary.
   const invalid = new URLSearchParams(initData(user));

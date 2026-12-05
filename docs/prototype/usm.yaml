@@ -1,5 +1,5 @@
 project: Ритм — ассистент здоровых привычек, который меняет план вместе с вами
-version: v0.0.3
+version: v0.0.4
 main_scenario: S1
 baseline:
   source: ../evidence/rat-poc-audit-2026-10-17/presentation.txt
@@ -205,7 +205,7 @@ features:
     story_ids: [US10]
     priority: could
     stage: prototype
-    status: implemented
+    status: verified
     depends_on: [F05, F06]
     expected: "По согласию помощник объясняет неделю и показывает источник ответа. Доступен локальный режим."
   - id: F11

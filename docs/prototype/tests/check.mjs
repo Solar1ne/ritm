@@ -56,6 +56,14 @@ async function checkDiary(fixture) {
     assert.equal(planned.profile.goal, fixture.goal);
     assert.equal(planned.profile.experience, fixture.exp);
     await page.locator('nav').getByRole('link', { name: 'План недели', exact: true }).click();
+    const weekHeading = await page.locator('.section-title h2').filter({ hasText: /\d/ }).first().innerText();
+    const first = new Date(planned.currentWeekStart + 'T12:00:00Z');
+    const last = new Date(first);
+    last.setUTCDate(last.getUTCDate() + 6);
+    const display = { day: 'numeric', month: 'long', timeZone: 'UTC' };
+    if (first.getUTCFullYear() !== last.getUTCFullYear()) display.year = 'numeric';
+    const firstFormat = first.getUTCMonth() === last.getUTCMonth() ? { day: 'numeric', timeZone: 'UTC' } : display;
+    assert.equal(weekHeading, first.toLocaleDateString('ru-RU', firstFormat) + ' — ' + last.toLocaleDateString('ru-RU', display));
     const today = planned.plan.sessions.find(session => session.date === planned.today);
     assert.ok(today?.title && today.minutes === fixture.minutes);
     const row = page.locator('.session-row').filter({ has: page.locator('[data-action=session][data-id="' + today.id + '"]') });
@@ -97,6 +105,13 @@ async function checkDiary(fixture) {
     const history = await response.json();
     assert.equal(history.source, 'accepted');
     assert.equal(history.plan.totalMinutes, saved.totalMinutes);
+    const preview = await context.request.get(base + '/api/ai/context?task=ask', {
+      headers: { 'X-Rhythm-Session': reopened.sessionBinding },
+    });
+    assert.equal(preview.status(), 200);
+    const facts = (await preview.json()).context.facts.map(fact => fact.text);
+    assert.ok(facts.some(fact => fact.startsWith('Исходное предложение, принятое пользователем:')));
+    assert.ok(recorded.decision.reasons.every(reason => facts.includes('Основание этого расчёта Ритма: ' + reason)));
     await page.screenshot({ path: resolve(output, fixture.id + '.png') });
     await page.goto(base + '/#insights', { waitUntil: 'domcontentloaded' });
     await page.getByRole('group', { name: 'Период истории' }).getByRole('button', { name: '30 дней', exact: true }).click();
@@ -106,7 +121,7 @@ async function checkDiary(fixture) {
     await page.locator('dialog dd').filter({ hasText: /^9 \/ 10$/ }).waitFor();
     assert.equal((await readDiary(context)).revision, reopened.revision);
     assert.deepEqual(pageErrors, []);
-    return { id: fixture.id, date: today.date, goal: planned.profile.goal, experience: planned.profile.experience, days, sessions: planned.plan.sessions.map(({ date, title, minutes }) => ({ date, title, minutes })), status: marked.status, sleep: marked.sleep, fatigue: marked.fatigue, mode: recorded.decision.mode, reasons: recorded.decision.reasons, currentMinutes: reopened.plan.totalMinutes, nextMinutes: saved.totalMinutes, nextWeek: saved.weekStart, sourceAfterReload: history.source, historyPoints: 60, revisionUnchangedAfterRead: true };
+    return { id: fixture.id, date: today.date, weekHeading, goal: planned.profile.goal, experience: planned.profile.experience, days, sessions: planned.plan.sessions.map(({ date, title, minutes }) => ({ date, title, minutes })), status: marked.status, sleep: marked.sleep, fatigue: marked.fatigue, mode: recorded.decision.mode, reasons: recorded.decision.reasons, currentMinutes: reopened.plan.totalMinutes, nextMinutes: saved.totalMinutes, nextWeek: saved.weekStart, sourceAfterReload: history.source, acceptedRuleInConsentPreview: true, historyPoints: 60, revisionUnchangedAfterRead: true };
   } finally { await context.close(); }
 }
 

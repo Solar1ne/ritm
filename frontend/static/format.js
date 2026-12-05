@@ -28,7 +28,11 @@ export function dateLabel(iso, options = { day: 'numeric', month: 'long' }) {
   return new Intl.DateTimeFormat('ru-RU', { ...options, timeZone: 'UTC' }).format(new Date(`${iso}T12:00:00Z`));
 }
 export function weekLabel(weekStart) {
-  return `${dateLabel(weekStart, { day: 'numeric' })} — ${dateLabel(addDays(weekStart, 6), { day: 'numeric', month: 'long' })}`;
+  const end = addDays(weekStart, 6);
+  const full = { day: 'numeric', month: 'long' };
+  if (weekStart.slice(0, 4) !== end.slice(0, 4)) full.year = 'numeric';
+  const startFormat = weekStart.slice(0, 7) === end.slice(0, 7) ? { day: 'numeric' } : full;
+  return `${dateLabel(weekStart, startFormat)} — ${dateLabel(end, full)}`;
 }
 export function plural(number, forms) {
   const mod10 = number % 10, mod100 = number % 100;
