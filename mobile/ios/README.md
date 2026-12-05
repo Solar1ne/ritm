@@ -1,13 +1,13 @@
 # Ритм для iPhone
 
-Откройте `Rhythm.xcodeproj` в Xcode с iOS SDK. Scheme: **Rhythm**, deployment target: **iOS 17**, Swift language mode: **6**. Нативные SwiftUI экраны работают с существующим Go API; локальный Swift Package `RhythmCore` не содержит сторонних зависимостей.
+Откройте `Rhythm.xcodeproj` в Xcode, выберите схему **Rhythm** и iPhone с iOS 17 или новее. Приложение открывает тот же дневник, что сайт и Telegram Mini App. После запуска доступны нижние вкладки и «Ещё» со всеми разделами. Профиль, импорт, тренировки, демонстрации упражнений и помощник работают через тот же сервер.
 
-В Build Settings укажите собственные `PRODUCT_BUNDLE_IDENTIFIER` и Signing Team. `RHYTHM_BASE_URL` по умолчанию `https://176.119.147.97`; допускается только HTTPS origin с доверенным сертификатом. ATS exceptions и обхода TLS нет. Секреты сервера, пароли, ключи AI и Telegram в приложение не добавляются.
+## Запуск в симуляторе
 
-Руководство по проверке и публикации находится в [docs/ios-release.md](../../docs/ios-release.md).
+Из корня репозитория запустите `make run`. В Xcode нажмите **Run** на iPhone Simulator. Debug-сборка симулятора открывает `http://127.0.0.1:8080`. Другой локальный порт можно выбрать переменной запуска схемы `RHYTHM_SIMULATOR_URL`.
 
-```sh
-swift test --package-path mobile/ios/RhythmCore
-```
+## Устройство и публикация
 
-Команду запускайте из корня репозитория. При отсутствии Xcode тесты используют Swift Testing из Command Line Tools; не требуют XCTest или iOS simulator. Сами экраны требуют iOS SDK и не проверяются этой командой.
+Укажите свой HTTPS origin в build setting `RHYTHM_BASE_URL`, затем настройте `PRODUCT_BUNDLE_IDENTIFIER` и Signing Team. Адрес для устройства и Release задаёт владелец развёртывания. Закрытые ключи и токены интеграций остаются на сервере.
+
+Из корня репозитория запустите `swift test --package-path mobile/ios/RhythmCore` для проверки клиентского кода. Порядок запуска XCUITest и проверки сессии, импорта и экспорта описан в [руководстве по выпуску iOS](../../docs/ios-release.md).

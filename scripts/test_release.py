@@ -32,8 +32,8 @@ class ReleaseTest(unittest.TestCase):
             with patch('release.subprocess.run', side_effect=build) as build_command:
                 release.build_bundle(root, dest, {})
             self.assertEqual([call.args[0][-1] for call in build_command.call_args_list],
-                             ['./backend/cmd/server', './backend/cmd/db', './backend/cmd/bot'])
-            expected = {'rhythm', 'rhythm-db', 'rhythm-bot', 'SHA256SUMS', 'deploy/backup.py'} | {'deploy/' + name for name in release.DEPLOY_FILES}
+                             ['./backend/cmd/server', './backend/cmd/db', './backend/cmd/bot', './backend/cmd/workout-worker'])
+            expected = {'rhythm', 'rhythm-db', 'rhythm-bot', 'rhythm-workout-worker', 'SHA256SUMS', 'deploy/backup.py'} | {'deploy/' + name for name in release.DEPLOY_FILES}
             self.assertEqual({p.relative_to(dest).as_posix() for p in dest.rglob('*') if p.is_file()}, expected)
             for line in (dest / 'SHA256SUMS').read_text().splitlines():
                 digest, name = line.split('  ')
@@ -100,9 +100,9 @@ class SourceFingerprintTest(unittest.TestCase):
     def test_added_and_removed_source_changes_fingerprint(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            (root / 'scripts').mkdir()
+            (root / 'backend/config').mkdir(parents=True)
             before = qa.source_manifest(root)
-            source = root / 'scripts/new.py'
+            source = root / 'backend/config/app.yml'
             source.write_text('fixture')
             self.assertNotEqual(qa.source_manifest(root)['sha256'], before['sha256'])
             source.unlink()

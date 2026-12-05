@@ -1,3 +1,4 @@
+import { confirmImport } from './import-check-helpers.mjs';
 // Synthetic browser acceptance. AI responses below are explicit route fixtures,
 // never evidence of a live model call. Go adapter tests cover the HTTP contract.
 import { createRequire } from 'node:module';
@@ -41,8 +42,8 @@ try {
 
   await page.goto(`${base}/#activities`,{waitUntil:'networkidle'});await action('import-open').click();
   await page.locator('#import-preview-form input[type=file]').setInputFiles({name:'pace-fixture.csv',mimeType:'text/csv',buffer:Buffer.from(`id,date,kind,minutes,distance\npace-known,${today},running,20,3000\npace-unknown,${today},running,30,\n`)});
-  await page.locator('#import-preview-form button[type=submit]').click();await page.locator('#import-save-form').waitFor();
-  await page.locator('#import-save-form button[type=submit]').click();await closed();
+  await page.locator('#import-preview-form button[value=preview]').click();await page.locator('#import-save-form').waitFor();
+  await confirmImport(page);
   assert.equal((await snapshot()).workouts.length,2);
   await page.getByRole('region',{name:'Записанные пробежки за последние 30 дней'}).waitFor();
   assert.equal(await page.locator('.stats .stat-value').allTextContents().then(values=>values[2]),'6:40');

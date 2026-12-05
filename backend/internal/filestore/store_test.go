@@ -188,6 +188,34 @@ func TestCorruptionUnavailableAndTraversal(t *testing.T) {
 	}
 }
 
+func TestFavoriteRecipeStorageRejectsInvalidReferences(t *testing.T) {
+	s, err := New(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	owner := principal("a")
+	p := profile()
+	r := rhythm.Record{Revision: 1, Profile: &p, FavoriteRecipeIDs: []string{"unknown"}}
+	ctx := t.Context()
+	if _, err := s.Update(ctx, owner, func(rhythm.Record) (rhythm.Record, error) { return r, nil }); err == nil {
+		t.Fatal("wrote an unrecognized favorite")
+	}
+	if record, err := s.Read(ctx, owner); err != nil || record.Revision != 0 {
+		t.Fatalf("failed write changed the diary: %v", err)
+	}
+	data, err := json.Marshal(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(s.dir, recordFile(owner)), data, 0600); err != nil {
+		t.Fatal(err)
+	}
+	var validation *rhythm.ValidationError
+	if _, err := s.Read(ctx, owner); err == nil || errors.As(err, &validation) {
+		t.Fatalf("corrupted private data must be a storage failure: %v", err)
+	}
+}
+
 func TestSecretSurvivesRestart(t *testing.T) {
 	dir := t.TempDir()
 	s, err := New(dir)

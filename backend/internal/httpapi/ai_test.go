@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
@@ -284,7 +285,7 @@ func TestAIContextMinimizesIdentityHistoryAndCheckinFacts(t *testing.T) {
 		}
 		facts := string(encoded)
 		if task == aicoach.TaskCheckin {
-			if len(got.Facts) != 2 || strings.Contains(facts, "сон 7.5") || strings.Contains(facts, "сон 6.4") || strings.Contains(facts, "Импорт за") || strings.Contains(facts, "Цель:") {
+			if len(got.Facts) != 2 || strings.Contains(facts, "сон 7.5") || strings.Contains(facts, "сон 6.4") || strings.Contains(facts, "Тренировки за") || strings.Contains(facts, "Цель:") {
 				t.Fatal("checkin sent unrelated diary facts")
 			}
 		} else if !strings.Contains(facts, "сон 6.4") || !strings.Contains(facts, "сон 7.5") || !strings.Contains(facts, "1 активност") || !strings.Contains(facts, "25.0 фактических минут") || !strings.Contains(facts, "2000") {
@@ -638,4 +639,127 @@ func TestAIResponseRejectsDateRolloverDuringProviderCall(t *testing.T) {
 	if after.Revision != before.Revision || len(after.Entries) != 0 {
 		t.Fatal("date rollover response changed diary")
 	}
+}
+
+func TestWeeklyReviewUsesGoalTotalsWithoutHabitNamesOrHistory(t *testing.T) {
+	now := time.Date(2026, 11, 18, 12, 0, 0, 0, time.UTC)
+	r := rhythm.Record{
+		MovementGoals: []rhythm.MovementGoalPeriod{{WeekStart: "2026-11-16", Goal: rhythm.MovementGoal{Metric: "distance", Target: 10, Kind: "run"}}},
+		Workouts: []rhythm.Workout{
+			{Date: "2026-11-15", Kind: "walk", Minutes: 30},
+			{Date: "2026-11-16", Kind: "run", Minutes: 15, DistanceMeters: floatPointer(2250)},
+			{Date: "2026-11-17", Kind: "run", Minutes: 20},
+			{Date: "2026-11-17", Kind: "walk", Minutes: 10, DistanceMeters: floatPointer(500)},
+		},
+		Habits: []rhythm.Habit{
+			{HabitSettings: rhythm.HabitSettings{ID: "private-id", Name: "личное название", StartDate: "2026-11-10", WeeklyTarget: 2}, Dates: []string{"2026-11-15", "2026-11-16", "2026-11-18"}},
+			{HabitSettings: rhythm.HabitSettings{Name: "другая привычка", StartDate: "2026-11-17", WeeklyTarget: 3}},
+			{HabitSettings: rhythm.HabitSettings{StartDate: "2026-11-10", WeeklyTarget: 1, Archived: true}, Dates: []string{"2026-11-17"}},
+		},
+	}
+	for _, task := range []aicoach.Task{aicoach.TaskReview, aicoach.TaskCheckin, aicoach.TaskAsk} {
+		context := buildAIContext(r, task, now)
+		var lines []string
+		for _, fact := range context.Facts {
+			lines = append(lines, fact.Text)
+		}
+		facts := strings.Join(lines, "\n")
+		for _, wanted := range []string{"Цель движения на неделю с 2026-11-16 (бег): 10 км.", "2.25 км.", "Тренировок без дистанции: 1", "сохранено отметок: 3", "недельной частотой: 1 из 2", "записано тренировок: 3, минут: 45.0"} {
+			if strings.Contains(facts, wanted) != (task == aicoach.TaskReview) {
+				t.Errorf("%s: unexpected presence or absence of %q", task, wanted)
+			}
+		}
+		for _, private := range []string{"личное название", "другая привычка", "private-id"} {
+			if strings.Contains(facts, private) {
+				t.Errorf("%s: private habit text in facts", task)
+			}
+		}
+	}
+}
+
+func TestWeeklyReviewCountsRecordedMovementEvenWithoutTarget(t *testing.T) {
+	now := time.Date(2026, 11, 16, 7, 0, 0, 0, time.UTC)
+	record := rhythm.Record{Workouts: []rhythm.Workout{
+		{Date: "2026-11-15", Minutes: 90},
+		{Date: "2026-11-16", Minutes: 12.5},
+	}}
+	var facts []string
+	addWeeklyGoalFacts(record, now, func(text string) { facts = append(facts, text) })
+	if len(facts) != 1 || !strings.Contains(facts[0], "записано тренировок: 1, минут: 12.5") {
+		t.Errorf("unexpected weekly facts: %v", facts)
+	}
+}
+
+func TestAIConsentUsesSavedNextWeekAfterAcceptanceAndRecalculation(t *testing.T) {
+	var sent aicoach.Context
+	s, cookie, st := setupAI(t, aiGeneratorFunc(func(_ context.Context, req aicoach.Request) (aicoach.Result, error) {
+		sent = req.Context
+		return aiValidResult(req), nil
+	}))
+	if st.NextPlan == nil {
+		t.Fatal("fixture must start with a next-week proposal")
+	}
+	week := st.NextPlan.WeekStart
+	verify := func(label string, plan *rhythm.Plan, accepted bool) {
+		t.Helper()
+		for _, task := range []aicoach.Task{aicoach.TaskAsk, aicoach.TaskReview} {
+			view := aiView(t, s, cookie, task)
+			var weekFacts, adaptationFacts int
+			facts := make([]string, 0, len(view.Context.Facts))
+			for _, f := range view.Context.Facts {
+				facts = append(facts, f.Text)
+				if strings.Contains(f.Text, "неделя "+week+",") {
+					weekFacts++
+					want := fmt.Sprintf("%s: неделя %s, %d занятий, сумма известных плановых минут %d ", label, week, len(plan.Sessions), plan.TotalMinutes)
+					if !strings.HasPrefix(f.Text, want) {
+						t.Fatalf("%s: incorrect next-week status or volume: %q, want %q", task, f.Text, want)
+					}
+				}
+				if strings.HasPrefix(f.Text, "Правила адаптации:") {
+					adaptationFacts++
+				}
+			}
+			wantAdaptationFacts := 1
+			if accepted {
+				wantAdaptationFacts = 0
+			}
+			if weekFacts != 1 || adaptationFacts != wantAdaptationFacts {
+				t.Fatalf("%s: week facts=%d, live adaptation facts=%d, accepted=%t", task, weekFacts, adaptationFacts, accepted)
+			}
+			joined := strings.Join(facts, "\n")
+			for _, session := range plan.Sessions {
+				want := fmt.Sprintf("%s: %s, %s, %d плановых минут;", label, session.Date, session.Title, session.Minutes)
+				if !strings.Contains(joined, want) {
+					t.Fatalf("%s: missing scheduled session %q", task, want)
+				}
+			}
+			if accepted && strings.Contains(joined, "ещё не принятое") {
+				t.Fatalf("%s: accepted week still marked as unaccepted", task)
+			}
+			sent = aicoach.Context{}
+			w := request(t, s, http.MethodPost, "/api/ai/respond", aiBody(view, task, "Какой план на следующую неделю?"), cookie)
+			if w.Code != http.StatusOK || !reflect.DeepEqual(sent, view.Context) {
+				t.Fatalf("%s: provider context differs from consent preview, HTTP %d", task, w.Code)
+			}
+		}
+	}
+	verify("Предложение, ещё не принятое", st.NextPlan, false)
+	accept := map[string]any{"revision": st.Revision, "weekStart": week, "nextPlanToken": st.NextPlanToken}
+	st = requireState(t, request(t, s, http.MethodPost, "/api/plan/accept", accept, cookie), http.StatusOK)
+	saved := st.AcceptedNextPlan
+	if saved == nil {
+		t.Fatal("expected a saved next week")
+	}
+	verify("Принятый план на следующую неделю", saved, true)
+	fatigue := 9
+	entry := rhythm.Entry{ID: "new-wellbeing", Status: "wellbeing", Date: st.Today, Fatigue: &fatigue}
+	st = requireState(t, request(t, s, http.MethodPost, "/api/entries", map[string]any{"revision": st.Revision, "entry": entry}, cookie), http.StatusOK)
+	if st.NextPlan == nil || st.NextPlan.TotalMinutes == saved.TotalMinutes {
+		t.Fatal("new observation must change the hypothetical proposal")
+	}
+	replay := requireState(t, request(t, s, http.MethodPost, "/api/plan/accept", accept, cookie), http.StatusOK)
+	if replay.Revision != st.Revision || !reflect.DeepEqual(replay.AcceptedNextPlan, saved) {
+		t.Fatal("replaying the original acceptance must preserve its snapshot")
+	}
+	verify("Принятый план на следующую неделю", saved, true)
 }

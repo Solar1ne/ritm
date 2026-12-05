@@ -1,0 +1,90 @@
+{
+  "scope": "Populated synthetic guest diary, local Go frontend; mobile OS preference; automated Lighthouse accessibility snapshot",
+  "tool": "chrome-devtools-mcp",
+  "origin": "http://127.0.0.1:18740",
+  "routes": {
+    "lab": {
+      "accessibility": 100,
+      "automatedFailures": [],
+      "darkMetaVerified": true
+    },
+    "overview": {
+      "accessibility": 100,
+      "automatedFailures": [],
+      "darkMetaVerified": true
+    },
+    "week": {
+      "accessibility": 100,
+      "automatedFailures": [],
+      "darkMetaVerified": true
+    },
+    "journal": {
+      "accessibility": 100,
+      "automatedFailures": [],
+      "darkMetaVerified": true,
+      "verifiedPopulatedEntryHeading": "h2"
+    },
+    "habits": {
+      "accessibility": 100,
+      "automatedFailures": [],
+      "darkMetaVerified": true
+    },
+    "insights": {
+      "accessibility": 100,
+      "automatedFailures": [],
+      "darkMetaVerified": true
+    },
+    "activities": {
+      "accessibility": 100,
+      "automatedFailures": [],
+      "darkMetaVerified": true
+    },
+    "exercises": {
+      "accessibility": 100,
+      "automatedFailures": [],
+      "darkMetaVerified": true
+    },
+    "wellness": {
+      "accessibility": 100,
+      "automatedFailures": [],
+      "darkMetaVerified": true
+    },
+    "nutrition": {
+      "accessibility": 100,
+      "automatedFailures": [],
+      "darkMetaVerified": true
+    },
+    "assistant": {
+      "accessibility": 100,
+      "automatedFailures": [],
+      "darkMetaVerified": true
+    },
+    "about": {
+      "accessibility": 100,
+      "automatedFailures": [],
+      "darkMetaVerified": true
+    }
+  },
+  "darkMetaThemeColor": "#18251f",
+  "theme": "dark",
+  "fixtureRun": "paired-20261129T161756Z",
+  "mobileViewportWidth": 390,
+  "labButton": {
+    "label": "Проверить 5 сценариев",
+    "fg": "rgb(24, 37, 31)",
+    "bg": "rgb(192, 211, 181)",
+    "contrastRatio": 10.0,
+    "minimum": 4.5
+  },
+  "lighthouseVersion": "13.4.1",
+  "browser": "158.0.0.0",
+  "capturedAt": "2026-11-29T16:17:57.777Z",
+  "supplementalLightJournal": {
+    "heading": "H2",
+    "theme": "light",
+    "metaThemeColor": "#f5f3ed",
+    "width": 390,
+    "accessibility": 100,
+    "automatedFailures": []
+  }
+}

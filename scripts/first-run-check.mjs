@@ -17,8 +17,28 @@ try {
  await page.goto(base,{waitUntil:'networkidle'});
  const health=await (await ctx.request.get(`${base}/api/health`)).json();assert.equal(health.storage,'postgresql');
  await page.locator('.welcome').waitFor();assert.equal(await page.locator('.stats').count(),0);assert.equal(await page.getByRole('button',{name:'Создать мой план',exact:true}).count(),1);
+ const photo = page.locator('.welcome-photo img');
+ const photoPath = () => photo.evaluate(async image => {
+   await image.decode();
+   return new URL(image.currentSrc).pathname;
+ });
+ assert.equal(await photoPath(), '/forest-run.webp');
+ assert.equal(await page.locator('.example-days li').count(), 7);
+ assert.equal(await page.locator('.example-days .training-day').count(), 3);
+ for (const link of await page.locator('.bottom-note a').all()) {
+   const response = await ctx.request.get(new URL(await link.getAttribute('href'), base).href);
+   assert.equal(response.status(), 200);
+ }
  await noOverflow();await page.screenshot({path:resolve(output,'welcome-desktop.png'),fullPage:true});check('PostgreSQL health and first visit with one primary action and no invented personal metrics');
  await page.getByRole('link',{name:'Посмотреть пример',exact:false}).click();await page.locator('.session-row').first().waitFor();assert.match(await page.locator('#main').innerText(),/Это пример недели/);check('Week example is explicitly labelled and opened separately');
+ const weekURL = page.url();
+ const historyBeforeSkip = await page.evaluate(() => history.length);
+ await page.getByRole('link', {name: 'Перейти к содержимому'}).focus();
+ await page.keyboard.press('Enter');
+ assert.equal(page.url(), weekURL);
+ assert.equal(await page.evaluate(() => history.length), historyBeforeSkip);
+ assert.equal(await page.locator('#main').evaluate(main => main === document.activeElement), true);
+ check('Keyboard skip link focuses the current week and preserves navigation history');
  await page.goto(base,{waitUntil:'networkidle'});await page.getByRole('button',{name:'Создать мой план',exact:true}).click();
  await page.getByLabel('Как к вам обращаться?').fill('UI fixture Первый запуск');
  await page.locator('[name=days][value="4"]').uncheck();await page.locator('#minutes').fill('30');
@@ -29,28 +49,33 @@ try {
  check('Live profile preview agrees with the plan actually saved in PostgreSQL');
  for(const width of [390,320]) {
   await page.setViewportSize({width,height:900});await noOverflow();
-  await page.getByRole('button',{name:'Все разделы',exact:true}).click();await page.getByRole('navigation',{name:'Все разделы Ритма'}).waitFor();
+  await page.getByRole('button',{name:'Ещё, все разделы',exact:true}).click();await page.getByRole('navigation',{name:'Все разделы Ритма'}).waitFor();
   assert.equal(await page.locator('dialog').evaluate(e=>e.scrollWidth>e.clientWidth+1),false);
   for(const link of await page.locator('.section-menu a').all()){assert.ok((await link.boundingBox()).height>=44);}
   if(width===390) await page.screenshot({path:resolve(output,'mobile-menu.png'),fullPage:true});
   await page.locator('.section-menu a[href="#nutrition"]').click();await page.locator('dialog').waitFor({state:'hidden'});assert.equal(new URL(page.url()).hash,'#nutrition');
-  await page.getByRole('button',{name:'Все разделы',exact:true}).click();await page.locator('.section-menu a[href="#nutrition"]').click();await page.locator('dialog').waitFor({state:'hidden'});
-  await page.getByRole('button',{name:'Все разделы',exact:true}).click();await page.locator('.section-menu a[href="#assistant"]').click();assert.equal(new URL(page.url()).hash,'#assistant');
+  await page.getByRole('button',{name:'Ещё, все разделы',exact:true}).click();await page.locator('.section-menu a[href="#nutrition"]').click();await page.locator('dialog').waitFor({state:'hidden'});
+  await page.getByRole('button',{name:'Ещё, все разделы',exact:true}).click();await page.locator('.section-menu a[href="#assistant"]').click();assert.equal(new URL(page.url()).hash,'#assistant');
   await noOverflow();
  }
  check('320/390px menu exposes nutrition and assistant, closes on same-route navigation, and has 44px targets');
- await page.getByRole('button',{name:'Все разделы',exact:true}).click();await page.keyboard.press('Escape');await page.locator('dialog').waitFor({state:'hidden'});assert.equal(await page.getByRole('button',{name:'Все разделы',exact:true}).evaluate(e=>e===document.activeElement),true);
+ await page.getByRole('button',{name:'Ещё, все разделы',exact:true}).click();await page.keyboard.press('Escape');await page.locator('dialog').waitFor({state:'hidden'});assert.equal(await page.getByRole('button',{name:'Ещё, все разделы',exact:true}).evaluate(e=>e===document.activeElement),true);
  check('Keyboard escape restores focus to the mobile menu trigger');
  await page.reload({waitUntil:'networkidle'});state=await (await ctx.request.get(`${base}/api/state`)).json();assert.equal(state.profile.name,'UI fixture Первый запуск');assert.equal(state.plan.totalMinutes,60);
  check('Reload preserves the new profile and selected schedule');
  const response=await ctx.request.delete(`${base}/api/data`,{headers:{'X-Rhythm-Session':state.sessionBinding},data:{revision:state.revision}});assert.equal(response.status(),200);
- await page.goto(base,{waitUntil:'networkidle'});await page.locator('.welcome').waitFor();await page.screenshot({path:resolve(output,'welcome-mobile.png'),fullPage:true});
+ await page.goto(base,{waitUntil:'networkidle'});await page.locator('.welcome').waitFor();
+ assert.equal(await photoPath(), '/forest-run-small.webp');
+ const createPlan = page.getByRole('button',{name:'Создать мой план',exact:true});
+ const createBox = await createPlan.boundingBox(), navBox = await page.locator('.mobile-nav').boundingBox();
+ assert.ok(createBox.y >= 0 && createBox.y + createBox.height <= navBox.y);
+ await page.screenshot({path:resolve(output,'welcome-mobile.png'),fullPage:true});
  const themeFixture={...await (await ctx.request.get(`${base}/api/state`)).json(),identity:'telegram'};
  const dark=await browser.newContext({viewport:{width:390,height:900},reducedMotion:'reduce'});
  await dark.addInitScript(()=>{window.Telegram={WebApp:{initData:'synthetic-theme-only',colorScheme:'dark',ready(){},expand(){},isVersionAtLeast(){return false;},onEvent(){},BackButton:{onClick(){},show(){},hide(){}}}};});
  const darkPage=await dark.newPage();await darkPage.route('**/api/auth/telegram',r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify(themeFixture)}));
  await darkPage.goto(`${base}/mini`,{waitUntil:'networkidle'});await darkPage.locator('.welcome').waitFor();assert.equal(await darkPage.locator('html').getAttribute('data-theme'),'dark');
- await darkPage.getByRole('button',{name:'Все разделы',exact:true}).click();
+ await darkPage.getByRole('button',{name:'Ещё, все разделы',exact:true}).click();
  assert.equal(await darkPage.locator('.section-menu a').first().evaluate(e=>getComputedStyle(e).color),'rgb(241, 236, 223)');
  assert.equal(await darkPage.evaluate(()=>document.documentElement.scrollWidth>innerWidth),false);
  await darkPage.screenshot({path:resolve(output,'mobile-menu-dark-fixture.png'),fullPage:true});await dark.close();check('Dark Telegram SDK fixture keeps the new welcome and section menu readable');

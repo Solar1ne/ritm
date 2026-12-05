@@ -8,6 +8,7 @@ import { resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { addDays } from '../frontend/static/format.js';
+import { breakfastID, changeBreakfastFavorite, selectRecipeList, showFavoriteBreakfast } from './recipe-favorites-check.mjs';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
@@ -31,7 +32,7 @@ async function snapshot(context) {
   return response.json();
 }
 function collections(value) {
-  return { hrvEntries: value.hrvEntries, bodyEntries: value.bodyEntries, mealSelections: value.mealSelections };
+  return { hrvEntries: value.hrvEntries, bodyEntries: value.bodyEntries, mealSelections: value.mealSelections, favoriteRecipeIds: value.favoriteRecipeIds };
 }
 async function mutate(context, path, data, status = 200, method = 'POST') {
   const current = await snapshot(context);
@@ -56,7 +57,7 @@ async function makeContext() {
   });
   const empty = await snapshot(context);
   assert.equal(empty.profile, null, 'Fresh context must have no profile');
-  for (const key of ['entries', 'workouts', 'hrvEntries', 'bodyEntries', 'mealSelections']) {
+  for (const key of ['entries', 'workouts', 'hrvEntries', 'bodyEntries', 'mealSelections', 'favoriteRecipeIds']) {
     assert.ok(Array.isArray(empty[key]) && empty[key].length === 0, `Server readiness and fresh account: ${key}=[]`);
   }
   record.owned = true;
@@ -205,6 +206,31 @@ try {
   assert.equal(catalogResponse.status(), 200);
   const catalog = await catalogResponse.json();
   assert.equal(catalog.recipes.length, 18);
+  await changeBreakfastFavorite(page, true);
+  await showFavoriteBreakfast(page);
+  for (const [width, height] of [[320, 568], [390, 844], [1440, 1100]]) {
+    await page.setViewportSize({width, height});
+    const toggle = page.locator('.recipe-card [data-action="nutrition-favorite"]');
+    const title = page.locator('.recipe-card h3');
+    assert.ok((await toggle.getAttribute('aria-label')).includes(await title.innerText()));
+    const controls = page.locator('[data-action=nutrition-catalog-filter], .recipe-card [data-action=nutrition-favorite]');
+    const reachable = await controls.evaluateAll(items => items.every(item => {
+      const rect = item.getBoundingClientRect();
+      return rect.left >= 0 && rect.right <= innerWidth && rect.width >= 44 && rect.height >= 44;
+    }));
+    assert.ok(reachable, 'Favorites controls should fit at ' + width + 'px with 44px touch targets');
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+    await page.locator('[data-filter=favorites]').evaluate(item => item.scrollIntoView({block:'start'}));
+    await screenshot('favorite-recipes-' + width + '.png', false);
+  }
+  await applyFilters({ excluded: ['soy'] });
+  await page.locator('#recipe-list-empty').waitFor();
+  assert.equal(await page.locator('.recipe-card').count(), 0);
+  assert.deepEqual((await snapshot(ctx)).favoriteRecipeIds, [breakfastID]);
+  await applyFilters();
+  await showFavoriteBreakfast(page);
+  await selectRecipeList(page, 'all');
+  check('Favorites remain personal and honor ingredient filters; touch targets and layout fit 320, 390 and 1440px');
   await applyFilters({ diet: 'vegan', maxMinutes: 15, meal: 'breakfast', excluded: ['gluten'] });
   assert.equal(await page.locator('.recipe-card').count(), 0);
   await page.getByText('Таких сочетаний пока нет в каталоге', { exact: true }).waitFor();
@@ -278,17 +304,67 @@ try {
 
   await action('nutrition-shopping').click();
   assert.ok(await page.locator('.shopping-list input[type=checkbox]').count() > 0);
-  await page.locator('.shopping-list input[type=checkbox]').first().check();
+  const firstItem = page.locator('.shopping-list input[type=checkbox]').first();
+  const purchasedName = await firstItem.getAttribute('data-shopping-item');
+  const savedPurchase = page.waitForResponse(response => new URL(response.url()).pathname === '/api/nutrition/shopping' && response.request().method() === 'PUT');
+  await firstItem.check();
+  assert.equal((await savedPurchase).status(), 200);
+  await page.locator('.shopping-list [data-saved="true"]').waitFor();
+  await page.reload({ waitUntil: 'networkidle' });
+  await action('nutrition-shopping').click();
+  assert.equal(await page.locator('.shopping-list input:checked').getAttribute('data-shopping-item'), purchasedName);
+  await page.getByRole('button', { name: 'Купить', exact: true }).click();
+  assert.equal(await page.locator('.shopping-list input:checked').count(), 0);
+  await page.getByRole('button', { name: 'Все продукты', exact: true }).click();
+  assert.equal(await page.locator('.shopping-list input:checked').count(), 1);
+  check('Purchases survive reload, can be filtered out, and remain in the owner diary');
+
   const shoppingDownload = page.waitForEvent('download');
   await action('nutrition-download').click();
   const shoppingText = await downloadText(await shoppingDownload);
   assert.match(shoppingText, /Ритм · продукты/);
+  assert.ok(shoppingText.includes(`☑ ${purchasedName}:`));
   assert.match(shoppingText, /Натуральный йогурт без сахара: 150 г/);
   assert.match(shoppingText, /\d+ × /);
   assert.match(shoppingText, /не гарантирует отсутствие следов аллергенов/);
   await writeFile(resolve(output, 'shopping-list.txt'), shoppingText);
   await action('close').click();
   check('Shopping download reflects the saved replacement and retains quantity multiplicity and allergen notice');
+
+  await action('nutrition-repeat').click();
+  const repeat = page.locator('#nutrition-repeat-form'), tomorrow = addDays(today, 1);
+  await repeat.locator('[name=source]').selectOption(tomorrow);
+  await repeat.locator('[name=destination]').fill(today);
+  assert.equal(await repeat.locator('[value=breakfast]').isDisabled(), true);
+  assert.equal(await repeat.locator('[value=dinner]').isDisabled(), true);
+  assert.equal(await repeat.locator('[value=lunch]').isChecked(), true);
+  await repeat.locator('[value=lunch]').uncheck();
+  assert.equal(await repeat.locator('[type=submit]').isDisabled(), true);
+  await repeat.locator('[value=lunch]').check();
+  const beforeRepeat = await snapshot(ctx);
+  await repeat.locator('[type=submit]').click();
+  await closed();
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.locator('#nutrition-filter-form').waitFor();
+  const repeated = await snapshot(ctx);
+  const sourceLunch = beforeRepeat.mealSelections.find(meal => meal.date === tomorrow && meal.slot === 'lunch');
+  const newLunch = { date: today, slot: 'lunch', recipeId: sourceLunch.recipeId };
+  assert.equal(repeated.revision, beforeRepeat.revision + 1);
+  const mealOrder = (a, b) => a.date.localeCompare(b.date) || a.slot.localeCompare(b.slot);
+  assert.deepEqual([...repeated.mealSelections].sort(mealOrder), [...beforeRepeat.mealSelections, newLunch].sort(mealOrder));
+  check('Repeat menu survives reload and fills the selected free slot without overwriting occupied meals');
+
+  await action('nutrition-repeat').click();
+  const horizon = addDays(today, 14);
+  await repeat.locator('[name=source]').selectOption(today);
+  await repeat.locator('[name=destination]').fill(horizon);
+  await repeat.locator('[value=lunch]').uncheck();
+  await repeat.locator('[value=dinner]').uncheck();
+  await repeat.locator('[type=submit]').click();
+  await closed();
+  assert.equal(await page.locator('#meal-week-start').inputValue(), addDays(today, 8));
+  assert.equal(await page.locator(`.nutrition-plan [data-action=nutrition-remove][data-date="${horizon}"]`).count(), 1);
+  check('Copying a single dish at the planning horizon reveals its destination week');
 
   await page.getByRole('button', { name: 'Настройки и данные', exact: true }).click();
   const exportDownload = page.waitForEvent('download');
@@ -312,7 +388,7 @@ try {
   await mutate(restored.context, '/api/body', { revision: recovered.revision, id: recovered.bodyEntries[0].id }, 200, 'DELETE');
   assert.deepEqual(collections(await snapshot(ctx)), collections(data), 'Deleting from the restored copy cannot alter the source account');
   await action('close').click();
-  finalCounts = { hrv: data.hrvEntries.length, body: data.bodyEntries.length, meals: data.mealSelections.length };
+  finalCounts = { hrv: data.hrvEntries.length, body: data.bodyEntries.length, meals: data.mealSelections.length, favorites: data.favoriteRecipeIds.length };
   await writeFile(resolve(output, 'backup-summary.json'), JSON.stringify({ exportVersion: backup.exportVersion, restoredInIndependentContext: true, sourceUnchanged: true, ...finalCounts }, null, 2) + '\n');
   check('Real browser export/restore preserves all new collections under a separate identity');
 
@@ -366,7 +442,7 @@ try {
         assert.ok(data.profile === null || data.profile.name === marker, 'Cleanup only owns this run\'s synthetic profile');
         const cleared = await mutate(context, '/api/data', { revision: data.revision }, 200, 'DELETE');
         assert.equal(cleared.profile, null);
-        for (const key of ['entries', 'workouts', 'weeks', 'sessionAdjustments', 'hrvEntries', 'bodyEntries', 'mealSelections']) assert.equal((cleared[key] || []).length, 0, `Cleanup: ${key}`);
+        for (const key of ['entries', 'workouts', 'weeks', 'sessionAdjustments', 'hrvEntries', 'bodyEntries', 'mealSelections', 'favoriteRecipeIds']) assert.equal((cleared[key] || []).length, 0, `Cleanup: ${key}`);
         teardown.push({ account: teardown.length + 1, passed: true });
       }
     } catch (error) {

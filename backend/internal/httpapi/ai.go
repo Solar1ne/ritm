@@ -51,7 +51,7 @@ func (s *Server) aiContext(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, 400, "validation", "Выберите вопрос, разбор недели или запись в дневник.")
 		return
 	}
-	record, err := s.repo.Update(r.Context(), id, func(record rhythm.Record) (rhythm.Record, error) { return rhythm.EnsureWeeks(record, s.now()) })
+	record, err := s.diaryCommands.AdvanceCalendar(r.Context(), id)
 	if err != nil {
 		s.failure(w, r, err)
 		return
@@ -228,6 +228,9 @@ func buildAIContext(record rhythm.Record, task aicoach.Task, now time.Time) aico
 		goals := map[string]string{"tone": "тонус", "strength": "сила", "endurance": "выносливость"}
 		add(fmt.Sprintf("Цель: %s. Опыт: %s. Желаемая длительность занятия: %d мин.", goals[record.Profile.Goal], record.Profile.Experience, record.Profile.Minutes))
 	}
+	if task == aicoach.TaskReview {
+		addWeeklyGoalFacts(record, now, add)
+	}
 	projection := rhythm.Project(record, now)
 	planFact := func(label string, plan *rhythm.Plan) {
 		if plan == nil {
@@ -249,10 +252,14 @@ func buildAIContext(record rhythm.Record, task aicoach.Task, now time.Time) aico
 		}
 	}
 	planFact("Текущий план", projection.Plan)
-	planFact("Предложение, ещё не принятое", projection.NextPlan)
-	planFact("Отдельно принятый следующий план", rhythm.AcceptedNextPlan(record, now))
-	if d := projection.Decision; d != nil {
-		add(fmt.Sprintf("Правила адаптации: %s. %s Новый недельный объём %d минут, исходная сумма известных плановых минут %d. Модель не меняет этот расчёт.", d.Title, strings.Join(d.Reasons, " "), d.AfterMinutes, d.BeforeMinutes))
+	if saved := rhythm.AcceptedNextPlan(record, now); saved != nil {
+		planFact("Принятый план на следующую неделю", saved)
+		add("Для принятия другого предложения на эту неделю требуется отмена сохранённого плана.")
+	} else {
+		planFact("Предложение, ещё не принятое", projection.NextPlan)
+		if d := projection.Decision; d != nil {
+			add(fmt.Sprintf("Правила адаптации: %s. %s Новый недельный объём %d минут, исходная сумма известных плановых минут %d. Модель не меняет этот расчёт.", d.Title, strings.Join(d.Reasons, " "), d.AfterMinutes, d.BeforeMinutes))
+		}
 	}
 	// Latest non-null values per date match diary graph semantics. Do not double
 	// count a night when both a workout and wellbeing entry mention it.
@@ -310,7 +317,7 @@ func buildAIContext(record rhythm.Record, task aicoach.Task, now time.Time) aico
 		if knownDistances > 0 {
 			distance = fmt.Sprintf("%.0f метров известной дистанции у %d из %d активностей", meters, knownDistances, count)
 		}
-		add(fmt.Sprintf("Импорт за 14 дней: %d активностей, %.1f фактических минут; %s. Может совпадать с выполнением плана; не складывай как разные занятия.", count, minutes, distance))
+		add(fmt.Sprintf("Тренировки за 14 дней: %d активностей, %.1f фактических минут; %s. Может совпадать с выполнением плана; не складывай как разные занятия.", count, minutes, distance))
 	}
 	addWellnessFacts(record, start, out.Today, add)
 	for n := 0; n < 7; n++ {
@@ -329,6 +336,52 @@ func buildAIContext(record rhythm.Record, task aicoach.Task, now time.Time) aico
 		}
 	}
 	return out
+}
+
+// A weekly review can use counts and the configured target. Habit names and
+// individual check-in dates are excluded from the provider context.
+func addWeeklyGoalFacts(record rhythm.Record, now time.Time, add func(string)) {
+	week := rhythm.MovementGoalProgress(record, now)
+	today := now.Format(time.DateOnly)
+	workouts := 0
+	var minutes float64
+	for _, workout := range record.Workouts {
+		if workout.Date >= week.WeekStart && workout.Date <= today {
+			workouts++
+			minutes += workout.Minutes
+		}
+	}
+	add(fmt.Sprintf("Журнал движения с %s по %s: записано тренировок: %d, минут: %.1f. Запись тренировки может совпадать с отметкой выполнения плана.", week.WeekStart, today, workouts, minutes))
+	if goal := week.Goal; goal != nil {
+		unit := map[string]string{"minutes": "мин", "distance": "км", "count": "тренировок"}[goal.Metric]
+		kind := map[string]string{"": "все виды", "run": "бег", "walk": "ходьба", "cycling": "велосипед", "swimming": "плавание", "strength": "силовые", "mobility": "мобильность", "other": "другое"}[goal.Kind]
+		text := fmt.Sprintf("Цель движения на неделю с %s (%s): %g %s. По записанным тренировкам: %s %s.", week.WeekStart, kind, goal.Target, unit, strconv.FormatFloat(week.Actual, 'f', 2, 64), unit)
+		if week.MissingDistance > 0 {
+			text += fmt.Sprintf(" Тренировок без дистанции: %d. Фактическая дистанция может быть больше.", week.MissingDistance)
+		}
+		add(text)
+	}
+
+	active, marks, reached := 0, 0, 0
+	for _, habit := range record.Habits {
+		count := 0
+		for _, date := range habit.Dates {
+			if date >= week.WeekStart && date <= today {
+				count++
+			}
+		}
+		marks += count
+		if habit.Archived || habit.StartDate > today {
+			continue
+		}
+		active++
+		if count >= habit.WeeklyTarget {
+			reached++
+		}
+	}
+	if active > 0 || marks > 0 {
+		add(fmt.Sprintf("Активных привычек: %d. С %s по %s сохранено отметок: %d, включая архивные привычки. Активных привычек с достигнутой недельной частотой: %d из %d. Пустая дата означает отсутствие отметки.", active, week.WeekStart, today, marks, reached, active))
+	}
 }
 
 // Only a bounded projection crosses the consent boundary. Source is free text

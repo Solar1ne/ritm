@@ -1,0 +1,15 @@
+.movement-goal { display: grid; gap: 1rem; margin: 1rem 0; min-width: 0; }
+.movement-goal-head, .movement-goal-metrics { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+.movement-goal-head p, .movement-goal-note, .movement-goal-muted { margin-top: .25rem; color: var(--muted); font-size: .82rem; }
+.movement-goal-metrics strong { font-size: 2rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.movement-goal-metrics span { font-weight: 550; color: var(--green); }
+.movement-goal progress { appearance: none; width: 100%; height: .55rem; border: 0; border-radius: 1rem; overflow: hidden; background: var(--green-soft); color: var(--green); }
+.movement-goal progress::-webkit-progress-bar { background: var(--green-soft); }
+.movement-goal progress::-webkit-progress-value { background: var(--green); border-radius: 1rem; }
+.movement-goal progress::-moz-progress-bar { background: var(--green); border-radius: 1rem; }
+.movement-goal-history { border-top: 1px solid var(--line); padding-top: .75rem; }
+.movement-goal-history summary { cursor: pointer; font-weight: 550; }
+.movement-goal-history summary:focus-visible { outline: 3px solid var(--green); outline-offset: 3px; }
+.movement-goal-history ul { padding: 0; margin: .6rem 0 0; list-style: none; }
+.movement-goal-history li { display: flex; align-items: baseline; flex-wrap: wrap; gap: .2rem .8rem; margin-top: .5rem; }
+.movement-goal-history li > :first-child { min-width: 8.5rem; }

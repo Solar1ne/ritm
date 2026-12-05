@@ -1,0 +1,8 @@
+# Install as /etc/rhythm/app.yml on a native PostgreSQL 16 host.
+database:
+  url: "postgresql:///rhythm?host=/var/run/postgresql&sslmode=disable"
+
+server:
+  # Set to the HTTPS origin served by the local reverse proxy.
+  public_url: ""
+  trusted_proxy_cidrs: "127.0.0.1/32"

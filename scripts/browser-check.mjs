@@ -28,8 +28,23 @@ async function cleanup(context) {
   assert.equal(response.status(), 200, 'fixture cleanup');
 }
 try {
+  await page.goto(base + '/api-docs.html#importWorkouts');
+  await page.locator('#importWorkouts[open]').waitFor();
+  const specification = await (await ctx.request.get(base + '/docs/openapi.json')).json();
+  const documented = Object.values(specification.paths).flatMap(path =>
+    Object.values(path).map(operation => operation.operationId).filter(Boolean));
+  const rendered = await page.locator('details.operation').evaluateAll(elements => elements.map(element => element.id));
+  assert.deepEqual(rendered.sort(), documented.sort());
+  assert.ok(rendered.includes('setRecipeFavorite'), 'The recipe bookmark is documented');
+  const receipt = page.locator('#importWorkouts').getByRole('link', { name: 'Схема ImportJob', exact: true });
+  await receipt.click();
+  await page.locator('#schema-ImportJob[open]').waitFor();
+  assert.equal(await page.getByRole('link', { name: 'Скачать OpenAPI' }).getAttribute('href'), '/docs/openapi.json');
+  assert.equal((await ctx.cookies()).some(cookie => cookie.name === 'rhythm_session'), false);
+  check('Public API reference renders the contract and links to receipt schema without creating a diary');
+
   await page.goto(base, { waitUntil: 'networkidle' });
-  await page.getByRole('heading', { name: 'Начните с малого. Найдите свой ритм.', exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'Ваша неделя в движении.', exact: true }).waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   await page.screenshot({ path: new URL('desktop.png', output).pathname, fullPage: true });
   check('Desktop 1440px: explicit example, no horizontal overflow');
@@ -87,7 +102,7 @@ try {
   await page.locator('dialog dd').filter({ hasText: /^9 \/ 10$/ }).waitFor();
   await page.getByRole('button', { name: 'Закрыть просмотр', exact: true }).click();
   assert.equal((await snapshot(ctx)).revision, beforeHistory.revision);
-  await page.getByRole('button', { name: '7 дней', exact: true }).focus();
+  await page.getByRole('group', { name: 'Период истории', exact: true }).getByRole('button', { name: '7 дней', exact: true }).focus();
   await page.keyboard.press('Enter');
   assert.equal(await page.locator('.history-point').count(), 14);
   await page.keyboard.press('Tab');
@@ -97,7 +112,7 @@ try {
 
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
-    await page.getByRole('button', { name: '7 дней', exact: true }).click();
+    await page.getByRole('group', { name: 'Период истории', exact: true }).getByRole('button', { name: '7 дней', exact: true }).click();
     await page.getByRole('group', { name: 'Период истории', exact: true }).getByRole('button', { name: '30 дней', exact: true }).click();
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false, `history overflow at ${width}`);
     assert.equal(await page.locator('.history-panel').evaluateAll(panels => panels.some(panel => panel.scrollWidth > panel.clientWidth + 1)), false, `history panel overflow at ${width}`);
@@ -105,7 +120,7 @@ try {
   }
   await page.locator('#toast').waitFor({ state: 'hidden' });
   await page.screenshot({ path: new URL('progress-month.png', output).pathname, fullPage: true });
-  await page.getByRole('button', { name: '7 дней', exact: true }).click();
+  await page.getByRole('group', { name: 'Период истории', exact: true }).getByRole('button', { name: '7 дней', exact: true }).click();
   await page.screenshot({ path: new URL('progress-week.png', output).pathname, fullPage: true });
   check('Progress fits320/390/768/1024/1440px, including30-day scrollable charts');
 

@@ -27,7 +27,7 @@ test('calendar exposes the selected 30 or 90 server days as readable day buttons
     assert.doesNotMatch(html, /data-id="2026-10-23"/);
     assert.match(html, new RegExp(`data-action="activity-period" data-days="${days}" aria-pressed="true"`));
     assert.match(buttons.at(-1), /aria-current="date"/);
-    assert.match(buttons.at(-1), /aria-label="[^"]*22 октября[^"]*По плану сегодня/);
+    assert.match(buttons.at(-1), /title="[^"]*22 октября[^"]*По плану сегодня/);
     assert.match(buttons[0], />23<|>25</);
   }
 });
@@ -36,7 +36,7 @@ test('calendar distinguishes completed, missed, unlogged, rest and unknown witho
   const html = consistencyView(state());
   for (const [date, label] of [['2026-10-12', 'Выполнено'], ['2026-10-14', 'Пропущено'], ['2026-10-16', 'Нет отметки'], ['2026-10-13', 'Отдых по плану'], ['2026-09-23', 'Расписание неизвестно']]) {
     const button = dayButtons(html).find(value => value.includes(`data-id="${date}"`));
-    assert.match(button, new RegExp(`aria-label="[^"]*${label}`));
+    assert.match(button, new RegExp(`class="sr-only"> · ${label}`));
     assert.match(button, /class="consistency-day-symbol" aria-hidden="true">[^<]+</);
     assert.ok(html.includes(label), `visible legend explains ${label}`);
   }
@@ -86,7 +86,7 @@ test('read-only day details escape titles and keep imported activity separate fr
   assert.match(html, /&lt;svg onload=alert\(2\)&gt;/);
   assert.doesNotMatch(html, /<img|<svg onload|<form|data-action=/);
   assert.match(html, /45[\s\S]*план|план[\s\S]*45/);
-  assert.match(html, /Импортированные активности/);
+  assert.match(html, /Тренировки/);
   assert.match(html, /52[\s\S]*мин/);
   assert.match(html, /Сон[\s\S]*0 ч/);
   assert.match(html, /Усталость[\s\S]*Нет данных/);

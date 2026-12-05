@@ -15,10 +15,12 @@ import (
 
 	"rhythm/internal/accounts"
 	"rhythm/internal/rhythm"
+	"rhythm/internal/social"
 )
 
 // ImportData is an offline adapter input, intentionally separate from HTTP backup.
 type ImportData struct {
+	Social      *social.Archive
 	Records     map[string]rhythm.Record
 	Accounts    accounts.Ledger
 	Secret      []byte
@@ -71,6 +73,15 @@ func validateImport(data ImportData, now time.Time) error {
 	}
 	if err := data.Accounts.Validate(); err != nil {
 		return err
+	}
+	if data.Social != nil {
+		keys := make(map[string]bool, len(data.Records))
+		for owner := range data.Records {
+			keys[diaryKey(owner)] = true
+		}
+		if err := data.Social.Validate(func(key string) bool { return keys[key] }); err != nil {
+			return err
+		}
 	}
 	for principal, record := range data.Records {
 		if !accounts.ValidPrincipal(principal) || record.Revision > math.MaxInt64 {
@@ -171,6 +182,21 @@ func (s *Store) Import(ctx context.Context, data ImportData, now time.Time) (Imp
 			var roundtrip, expected rhythm.Record
 			if json.Unmarshal(saved, &roundtrip) != nil || json.Unmarshal(body, &expected) != nil || !reflect.DeepEqual(expected, roundtrip) {
 				return errors.New("diary import read-back mismatch")
+			}
+		}
+		if data.Social != nil {
+			g := social.Graph{Links: data.Social.Links, Meetings: data.Social.Meetings}
+			for id := range g.Links {
+				if err := saveSocial(ctx, tx, g, social.Change{LinkID: id}); err != nil {
+					return err
+				}
+			}
+			for id, meeting := range g.Meetings {
+				if meeting.StartsAt.After(now) {
+					if err := saveSocial(ctx, tx, g, social.Change{MeetingID: id}); err != nil {
+						return err
+					}
+				}
 			}
 		}
 		if err := saveLedgerDiff(ctx, tx, accounts.EmptyLedger(), data.Accounts); err != nil {

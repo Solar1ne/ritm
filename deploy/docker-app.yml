@@ -1,0 +1,4 @@
+# Settings for docker run. The published container port is 8080.
+server:
+  address: ":8080"
+  data_dir: /data

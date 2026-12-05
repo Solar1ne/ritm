@@ -6,6 +6,7 @@ import (
 	"time"
 
 	"rhythm/internal/nutrition"
+	"rhythm/internal/rhythm"
 )
 
 func (s *Server) nutritionCatalog(w http.ResponseWriter, r *http.Request) {
@@ -22,6 +23,33 @@ func (s *Server) nutritionCatalog(w http.ResponseWriter, r *http.Request) {
 		AllergenNotice string             `json:"allergenNotice"`
 		RecipeNotice   string             `json:"recipeNotice"`
 	}{nutrition.Catalog(), nutrition.Allergens(), nutrition.Diets(), nutrition.Meals(), nutrition.Sources(), nutrition.PlateGuidance, nutrition.AllergenNotice, nutrition.RecipeNotice})
+}
+
+func (s *Server) saveFavoriteRecipe(w http.ResponseWriter, r *http.Request) {
+	owner, ok := s.authenticated(w, r)
+	if !ok {
+		return
+	}
+	var input struct {
+		Revision *uint64 `json:"revision"`
+		RecipeID string  `json:"recipeId"`
+		Favorite *bool   `json:"favorite"`
+	}
+	if !s.decode(w, r, &input) {
+		return
+	}
+	if input.Revision == nil || input.Favorite == nil {
+		s.fail(w, http.StatusBadRequest, "validation", "Укажите revision и состояние избранного.")
+		return
+	}
+	updated, err := s.repo.Update(r.Context(), owner, func(current rhythm.Record) (rhythm.Record, error) {
+		return rhythm.SetRecipeFavorite(current, *input.Revision, input.RecipeID, *input.Favorite)
+	})
+	if err != nil {
+		s.failure(w, r, err)
+		return
+	}
+	s.json(w, http.StatusOK, s.state(updated, owner))
 }
 
 func (s *Server) nutritionPreview(w http.ResponseWriter, r *http.Request) {
@@ -69,4 +97,32 @@ func (s *Server) nutritionPreview(w http.ResponseWriter, r *http.Request) {
 		Selections   []nutrition.Selection    `json:"selections"`
 		ShoppingList []nutrition.ShoppingItem `json:"shoppingList"`
 	}{selections, shopping})
+}
+
+func (s *Server) saveShopping(w http.ResponseWriter, r *http.Request) {
+	owner, ok := s.authenticated(w, r)
+	if !ok {
+		return
+	}
+	var input struct {
+		Revision   *uint64 `json:"revision"`
+		StartDate  string  `json:"startDate"`
+		Ingredient string  `json:"ingredient"`
+		Purchased  *bool   `json:"purchased"`
+	}
+	if !s.decode(w, r, &input) {
+		return
+	}
+	if input.Revision == nil || input.Purchased == nil {
+		s.fail(w, http.StatusBadRequest, "validation", "Нужны revision и состояние покупки.")
+		return
+	}
+	updated, err := s.repo.Update(r.Context(), owner, func(current rhythm.Record) (rhythm.Record, error) {
+		return rhythm.SetShoppingPurchased(current, *input.Revision, input.StartDate, input.Ingredient, *input.Purchased, s.now())
+	})
+	if err != nil {
+		s.failure(w, r, err)
+		return
+	}
+	s.json(w, http.StatusOK, s.state(updated, owner))
 }

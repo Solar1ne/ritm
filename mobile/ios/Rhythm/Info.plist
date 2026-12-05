@@ -22,8 +22,27 @@
 	<string>$(CURRENT_PROJECT_VERSION)</string>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>По вашему выбору Ритм показывает друзьям приблизительную точку на время встречи.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<!--
+#if RHYTHM_SIMULATOR_LOOPBACK
+	-->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSExceptionDomains</key>
+		<dict>
+			<key>127.0.0.1</key>
+			<dict>
+				<key>NSExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+			</dict>
+		</dict>
+	</dict>
+	<!--
+#endif
+	-->
 	<key>RhythmBaseURL</key>
 	<string>$(RHYTHM_BASE_URL)</string>
 	<key>UIApplicationSceneManifest</key>

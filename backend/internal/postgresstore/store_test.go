@@ -235,6 +235,49 @@ func TestCancellationFreesTransaction(t *testing.T) {
 		t.Fatalf("leaked %d connections", n)
 	}
 }
+
+func TestFavoriteRecipeConcurrentRetriesAndCorruption(t *testing.T) {
+	s, _ := testDatabase(t, true)
+	ctx := t.Context()
+	owner := guest("a")
+	if err := writeProfile(s, owner, 0); err != nil {
+		t.Fatal(err)
+	}
+	const recipe = "oat-berry-soy-v1"
+	results := make(chan error, 2)
+	for range 2 {
+		go func() {
+			_, err := s.Update(ctx, owner, func(r rhythm.Record) (rhythm.Record, error) {
+				return rhythm.SetRecipeFavorite(r, 1, recipe, true)
+			})
+			results <- err
+		}()
+	}
+	for range 2 {
+		if err := <-results; err != nil {
+			t.Error(err)
+		}
+	}
+	if t.Failed() {
+		return
+	}
+	_, err := s.Update(ctx, owner, func(r rhythm.Record) (rhythm.Record, error) {
+		r.Revision++
+		r.FavoriteRecipeIDs = []string{"unknown"}
+		return r, nil
+	})
+	if err == nil {
+		t.Fatal("wrote an unrecognized favorite")
+	}
+	got, err := s.Read(ctx, owner)
+	if err != nil || got.Revision != 2 || len(got.FavoriteRecipeIDs) != 1 || got.FavoriteRecipeIDs[0] != recipe {
+		t.Fatalf("concurrent retries or failed write changed the favorite: %v", err)
+	}
+	mustExec(t, s, `UPDATE rhythm_diaries SET document=jsonb_set(document, '{favoriteRecipeIds}', '["unknown"]') WHERE diary_key=$1`, diaryKey(owner))
+	if _, err := s.Read(ctx, owner); !errors.Is(err, accounts.ErrUnavailable) {
+		t.Fatalf("invalid persisted recipe must fail as unavailable: %v", err)
+	}
+}
 func TestAccountClaimRecoveryAndScopedReads(t *testing.T) {
 	s, raw := testDatabase(t, true)
 	ctx := context.Background()

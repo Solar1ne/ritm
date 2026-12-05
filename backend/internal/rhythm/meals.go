@@ -18,6 +18,8 @@ type MealSelection struct {
 	Date     string `json:"date"`
 	Slot     string `json:"slot"`
 	RecipeID string `json:"recipeId"`
+	// Purchases describe ingredients acquired for this specific planned portion.
+	PurchasedIngredients []string `json:"purchasedIngredients,omitempty"`
 }
 
 func validMeal(item MealSelection, now time.Time) error {
@@ -57,7 +59,12 @@ func SetMeals(r Record, revision uint64, selections []MealSelection, now time.Ti
 			return Record{}, invalid("В одном запросе повторяется дата и приём пищи.")
 		}
 		seen[key] = true
-		if !slices.Contains(r.MealSelections, item) {
+		if len(item.PurchasedIngredients) != 0 {
+			return Record{}, invalid("Отмечайте продукты в списке покупок.")
+		}
+		if !slices.ContainsFunc(r.MealSelections, func(old MealSelection) bool {
+			return old.Date == item.Date && old.Slot == item.Slot && old.RecipeID == item.RecipeID
+		}) {
 			changed = true
 		}
 	}
@@ -76,7 +83,9 @@ func SetMeals(r Record, revision uint64, selections []MealSelection, now time.Ti
 	for _, item := range selections {
 		index := slices.IndexFunc(r.MealSelections, func(old MealSelection) bool { return old.Date == item.Date && old.Slot == item.Slot })
 		if index >= 0 {
-			r.MealSelections[index] = item
+			if r.MealSelections[index].RecipeID != item.RecipeID {
+				r.MealSelections[index] = item
+			}
 		} else {
 			if len(r.MealSelections) >= MaxMealSelections {
 				return Record{}, ErrCapacity
@@ -114,6 +123,9 @@ func validateMeals(r Record, now time.Time) error {
 		key := [2]string{item.Date, item.Slot}
 		if seen[key] {
 			return invalid("Приём пищи повторяется в резервной копии.")
+		}
+		if err := validatePurchases(item); err != nil {
+			return err
 		}
 		seen[key] = true
 	}

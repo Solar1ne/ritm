@@ -9,6 +9,7 @@ type collectionLimits struct {
 	Workouts       int `json:"workouts"`
 	HRVEntries     int `json:"hrvEntries"`
 	BodyEntries    int `json:"bodyEntries"`
+	Habits         int `json:"habits"`
 	MealSelections int `json:"mealSelections"`
 	Weeks          int `json:"weeks"`
 }
@@ -19,6 +20,7 @@ func currentCollectionLimits() collectionLimits {
 		Workouts:       rhythm.MaxWorkouts,
 		HRVEntries:     rhythm.MaxWellnessEntries,
 		BodyEntries:    rhythm.MaxWellnessEntries,
+		Habits:         rhythm.MaxHabits,
 		MealSelections: rhythm.MaxMealSelections,
 		Weeks:          rhythm.MaxWeeks,
 	}

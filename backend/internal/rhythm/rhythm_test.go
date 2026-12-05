@@ -344,3 +344,33 @@ func TestPartialCorrectionRemainsIdempotent(t *testing.T) {
 		t.Fatal("retry removed recovery")
 	}
 }
+
+func TestCorrectionOwnsMetricsAndPreservesOtherFacts(t *testing.T) {
+	r := createTimed(t, now())
+	first := rhythm.Entry{ID: "sleep", Date: "2026-10-16", Status: "wellbeing", Sleep: ptr(7.0)}
+	session := rhythm.Entry{ID: "workout", Date: first.Date, SessionID: first.Date, Status: "done"}
+	for _, e := range []rhythm.Entry{first, session} {
+		var err error
+		r, err = rhythm.AddEntry(r, r.Revision, e, now())
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	command := rhythm.Entry{ID: "correction", Date: first.Date, Status: "wellbeing", Fatigue: ptr(4)}
+	updated, err := rhythm.AddEntry(r, r.Revision, command, now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(updated.Entries) != 2 || updated.Entries[0].ID != session.ID || updated.Entries[1].ID != command.ID {
+		t.Fatalf("unexpected facts after correction: %+v", updated.Entries)
+	}
+	*updated.Entries[1].Sleep = 9
+	*updated.Entries[1].Fatigue = 6
+	if r.Entries[0].ID != first.ID || *r.Entries[0].Sleep != 7 || *updated.Receipts[0].Sleep != 7 || *command.Fatigue != 4 {
+		t.Fatal("corrected fact shares state with the previous diary, receipt or command")
+	}
+	replayed, err := rhythm.AddEntry(updated, r.Revision, command, now())
+	if err != nil || replayed.Revision != updated.Revision {
+		t.Fatalf("mutating a fact changed its retry receipt: %v", err)
+	}
+}

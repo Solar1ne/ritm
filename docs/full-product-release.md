@@ -26,7 +26,7 @@
 
 | Проверка | Результат | Доказательство |
 |---|---|---|
-| Go unit/integration + race | PASS, все пакеты; core 87.8%, HTTP 83.7%, import 93.8%, calendar 99.0%, assistant 95.4% statement coverage | [Полный вывод](evidence/full-product/go-test.txt), [coverage](evidence/full-product/coverage.out) |
+| Go unit/integration + race | PASS, все пакеты; core 87.8%, HTTP 83.7%, import 93.8%, calendar 99.0%, assistant 95.4% statement coverage | [Полный вывод](evidence/full-product/go-test.txt) |
 | Форматирование, vet, staticcheck, сборка | PASS | [Команды и exit codes](evidence/full-product/checks.json) |
 | JavaScript | 19/19, включая запоздалые ответы прежнего аккаунта, согласие на уведомления, переход воскресенье→понедельник и актуальность помощника | [Вывод](evidence/full-product/frontend-tests.txt) |
 | Базовые браузерные сценарии | 20/20, 0 необработанных ошибок JavaScript | [Отчёт](evidence/full-product/browser.json) |

@@ -46,7 +46,7 @@ export function createWellness(ctx) {
   }
 
   function openEntry(existing = null) {
-    if (!state().profile) { ctx.profileDialog(); return; }
+    if (!state().profile) { ctx.profileDialog(() => openEntry(existing)); return; }
     const hrv = kind === 'hrv', today = state().today;
     recovery = replacement = null;
     command = { kind, id: crypto.randomUUID(), revision: state().revision, binding: state().sessionBinding, existing };

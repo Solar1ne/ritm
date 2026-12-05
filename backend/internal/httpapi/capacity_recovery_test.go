@@ -51,6 +51,17 @@ func TestReadAndExportRemainAvailableAtWeekCapacity(t *testing.T) {
 				t.Fatal(err)
 			}
 			s.clock = func() time.Time { return testNow().AddDate(0, 0, tc.advanceDays) }
+			week := request(t, s, "GET", "/api/weeks?weekStart=2026-10-12", nil, cookie)
+			if week.Code != 200 {
+				t.Fatalf("opening saved week at capacity: HTTP %d: %s", week.Code, week.Body)
+			}
+			var history rhythm.WeekView
+			if err := json.Unmarshal(week.Body.Bytes(), &history); err != nil {
+				t.Fatal(err)
+			}
+			if history.WeekStart != "2026-10-12" || len(history.Entries) != 1 || history.Entries[0].ID != "saved-fact" {
+				t.Fatalf("lost archived week or its entries: %+v", history)
+			}
 			for _, path := range []string{"/api/state", "/api/export"} {
 				w := request(t, s, "GET", path, nil, cookie)
 				got := requireState(t, w, 200)
@@ -98,7 +109,13 @@ type capacityReadRepository struct {
 	updateErr    error
 	readErr      error
 	reads        int
+	updates      int
 	beforeUpdate func(context.Context, string) error
+}
+
+func (r *capacityReadRepository) attach(c *Config) {
+	r.Repository = c.Repository
+	c.Repository = r
 }
 
 func (r *capacityReadRepository) Read(ctx context.Context, id string) (rhythm.Record, error) {
@@ -109,7 +126,11 @@ func (r *capacityReadRepository) Read(ctx context.Context, id string) (rhythm.Re
 	return r.Repository.Read(ctx, id)
 }
 
-func (r *capacityReadRepository) Update(ctx context.Context, id string, _ func(rhythm.Record) (rhythm.Record, error)) (rhythm.Record, error) {
+func (r *capacityReadRepository) Update(ctx context.Context, id string, change func(rhythm.Record) (rhythm.Record, error)) (rhythm.Record, error) {
+	r.updates++
+	if r.updateErr == nil {
+		return r.Repository.Update(ctx, id, change)
+	}
 	if r.beforeUpdate != nil {
 		if err := r.beforeUpdate(ctx, id); err != nil {
 			return rhythm.Record{}, err
@@ -121,20 +142,18 @@ func (r *capacityReadRepository) Update(ctx context.Context, id string, _ func(r
 func TestStateCapacityFallbackReadsLatestPersistedState(t *testing.T) {
 	for _, path := range []string{"/api/state", "/api/export"} {
 		t.Run(path, func(t *testing.T) {
-			s, _ := setup(t, "")
+			var repo capacityReadRepository
+			s, _ := setup(t, "", repo.attach)
 			cookie := guest(t, s)
 			before := saveProfile(t, s, cookie, 0)
-			original := s.repo
-			s.repo = &capacityReadRepository{
-				Repository: original,
-				updateErr:  rhythm.ErrCapacity,
-				beforeUpdate: func(ctx context.Context, id string) error {
-					// Another request resets the diary after the initial read.
-					_, err := original.Update(ctx, id, func(current rhythm.Record) (rhythm.Record, error) {
-						return rhythm.Reset(current, current.Revision)
-					})
-					return err
-				},
+			s.clock = func() time.Time { return testNow().AddDate(0, 0, 7) }
+			repo.updateErr = rhythm.ErrCapacity
+			repo.beforeUpdate = func(ctx context.Context, id string) error {
+				// Another request resets the diary after the initial read.
+				_, err := repo.Repository.Update(ctx, id, func(current rhythm.Record) (rhythm.Record, error) {
+					return rhythm.Reset(current, current.Revision)
+				})
+				return err
 			}
 			got := requireState(t, request(t, s, "GET", path, nil, cookie), 200)
 			if got.Revision != before.Revision+1 || got.Profile != nil || got.Plan != nil || len(got.Weeks) != 0 {
@@ -154,14 +173,15 @@ func TestStateCapacityFallbackPropagatesStorageFailures(t *testing.T) {
 		{name: "fallback_read_failed", updateErr: rhythm.ErrCapacity, readErr: errors.New("storage unavailable")},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			s, _ := setup(t, "")
+			var repo capacityReadRepository
+			s, _ := setup(t, "", repo.attach)
 			cookie := guest(t, s)
 			saveProfile(t, s, cookie, 0)
+			s.clock = func() time.Time { return testNow().AddDate(0, 0, 7) }
+			repo.updateErr, repo.readErr = tc.updateErr, tc.readErr
 			for _, path := range []string{"/api/state", "/api/export"} {
-				original := s.repo
-				s.repo = &capacityReadRepository{Repository: original, updateErr: tc.updateErr, readErr: tc.readErr}
+				repo.reads = 0
 				w := request(t, s, "GET", path, nil, cookie)
-				s.repo = original
 				if w.Code != 503 {
 					t.Fatalf("%s status=%d want=503: %s", path, w.Code, w.Body.String())
 				}

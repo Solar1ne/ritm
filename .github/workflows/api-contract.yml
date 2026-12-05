@@ -1,0 +1,177 @@
+name: CI
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    outputs:
+      artifact-id:
+        description: ID of the rehearsed Linux archive and checksum
+        value: ${{ jobs.delivery.outputs.artifact-id }}
+      commit:
+        description: Commit used to build and test the archive
+        value: ${{ jobs.delivery.outputs.commit }}
+
+permissions:
+  contents: read
+
+env:
+  CI_GO_VERSION: '1.25.x'
+  CI_NODE_VERSION: '24'
+
+jobs:
+  lint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: ${{ env.CI_GO_VERSION }}
+          cache-dependency-path: backend/go.sum
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: ${{ env.CI_NODE_VERSION }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: make lint
+
+  verify:
+    name: OpenAPI · file and PostgreSQL
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: ${{ env.CI_GO_VERSION }}
+          cache-dependency-path: backend/go.sum
+      - name: Install contract and database tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql-16 python3-venv
+          make api-contract-setup
+      - run: make api-contract-check CONTRACT_ARGS="--pg-bin /usr/lib/postgresql/16/bin"
+
+  product:
+    name: Go race, PostgreSQL and browser tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: ${{ env.CI_GO_VERSION }}
+          cache-dependency-path: backend/go.sum
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: ${{ env.CI_NODE_VERSION }}
+          cache: npm
+      - name: Install test dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql-16
+          npm ci --ignore-scripts
+          google-chrome --version
+          go -C backend mod download
+      - name: Run isolated release tests
+        run: make qa-release QA_ARGS="--pg-bin /usr/lib/postgresql/16/bin --evidence-dir $RUNNER_TEMP/ritm-qa"
+      - name: Exercise the Compose stack over local HTTPS
+        run: make compose-check COMPOSE_CHECK_ARGS="--result $RUNNER_TEMP/ritm-qa/compose-check.json"
+      - name: Save test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: product-test-results
+          path: |
+            ${{ runner.temp }}/ritm-qa/result.json
+            ${{ runner.temp }}/ritm-qa/compose-check.json
+            ${{ runner.temp }}/ritm-qa/go-race.log
+            ${{ runner.temp }}/ritm-qa/frontend-tests.log
+            ${{ runner.temp }}/ritm-qa/python-tests.log
+            ${{ runner.temp }}/ritm-qa/*/browser.json
+            ${{ runner.temp }}/ritm-qa/full-product-check/full-product-browser.json
+            ${{ runner.temp }}/ritm-qa/exercises-check/result.json
+            ${{ runner.temp }}/ritm-qa/telegram-mini-check/surface-parity/results.json
+            ${{ runner.temp }}/ritm-qa/telegram-mini-check/surface-parity/*.png
+            ${{ runner.temp }}/ritm-qa/gym-map-check/gym-map.json
+            ${{ runner.temp }}/ritm-qa/social-map-check/social-map.json
+            ${{ runner.temp }}/ritm-qa/server-day-check.log
+          if-no-files-found: ignore
+          retention-days: 7
+
+  ios:
+    name: iOS · Swift tests and iPhone Simulator
+    runs-on: macos-15
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: ${{ env.CI_GO_VERSION }}
+          cache-dependency-path: backend/go.sum
+      - name: Verify XCTest result checks
+        run: python3 -m unittest discover -s scripts -p test_ios_check.py
+      - name: Test RhythmCore
+        run: swift test --package-path mobile/ios/RhythmCore
+      - name: Test the app against its local API
+        run: python3 scripts/ios_check.py --evidence-dir "$RUNNER_TEMP/ritm-ios"
+      - name: Save simulator logs and XCTest result bundle
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ios-test-results
+          path: ${{ runner.temp }}/ritm-ios
+          if-no-files-found: error
+          retention-days: 7
+
+  delivery:
+    name: Rehearse native deployment on Ubuntu
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      commit: ${{ steps.build.outputs.commit }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version: ${{ env.CI_GO_VERSION }}
+          cache-dependency-path: backend/go.sum
+      - name: Build the Linux archive
+        id: build
+        run: |
+          tag=v0.1.0
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then tag="$GITHUB_REF_NAME"; fi
+          go -C backend mod download
+          GOMODCACHE="$(go env GOMODCACHE)" python3 scripts/release.py \
+            --archive-tag "$tag" --output "$RUNNER_TEMP/assets"
+          echo "archive=$RUNNER_TEMP/assets/ritm-$tag-linux-amd64.tar.gz" >> "$GITHUB_OUTPUT"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Rehearse backup, migration, cutover and health checks
+        env:
+          ARCHIVE: ${{ steps.build.outputs.archive }}
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y postgresql-16
+          sudo --preserve-env=GITHUB_ACTIONS,RUNNER_ENVIRONMENT bash scripts/rehearse-deployment.sh "$ARCHIVE"
+      - name: Stage the tested assets for a version tag
+        id: upload
+        if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: linux-amd64-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/assets/
+          if-no-files-found: error
+          compression-level: 0

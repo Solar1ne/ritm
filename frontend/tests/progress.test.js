@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { dailyHistory, historySummary } from '../static/progress.js';
-import { overview, insights } from '../static/views.js';
+import { overview, insights, week } from '../static/views.js';
 import { isoDate, monday, addDays } from '../static/format.js';
 
 const today = '2026-10-17';
@@ -87,4 +87,37 @@ test('month history never invents historical duration using the current profile'
   const html = insights({ entries: [{ date: oldDate, status: 'done', sessionId: oldDate }], profile: { minutes: 90 }, plan: null }, 30);
   assert.match(html, /1<span>за 30 дней/);
   assert.doesNotMatch(html, /90 минут/);
+});
+
+
+test('recorded rest-day wellbeing opens its saved entry and shows only its own signals', () => {
+  const profile = { name: 'Анна', goal: 'tone' };
+  const plan = { weekStart: monday(today), totalMinutes: 0, sessions: [] };
+  for (const signals of [{ sleep: 7.5 }, { fatigue: 3 }, { sleep: 0, fatigue: 5 }]) {
+    const entry = { id: 'saved-wellbeing', date: today, status: 'wellbeing', ...signals };
+    const html = overview({ profile, today, plan, entries: [entry] });
+    const focus = html.match(/<section class="today-focus"[\s\S]*?<\/section>/)[0];
+    assert.match(focus, /Самочувствие записано/);
+    assert.match(focus, /data-action="entry-edit" data-id="saved-wellbeing"/);
+    assert.doesNotMatch(focus, /Записать самочувствие/);
+    if (signals.sleep != null) assert.ok(focus.includes(`Сон — ${signals.sleep.toLocaleString('ru-RU')} ч`));
+    else assert.doesNotMatch(focus, /Сон —/);
+    if (signals.fatigue != null) assert.ok(focus.includes(`Усталость — ${signals.fatigue} из 10`));
+    else assert.doesNotMatch(focus, /Усталость —/);
+  }
+});
+
+test('missing personal schedules never become sample sessions on the dashboard or week tabs', () => {
+  const currentWeekStart = monday(today);
+  const state = { profile: { name: 'Анна', goal: 'tone' }, today, currentWeekStart, entries: [], plan: null, nextPlan: null };
+  const html = overview(state);
+  assert.match(html, /Расписание недели пока недоступно/);
+  assert.doesNotMatch(html, /Выполнено \d+ из|class="week-strip"|день отдыха|мин \/ нед/);
+  assert.match(week(state), /Расписание выбранной недели пока недоступно/);
+  assert.match(week(state, true), /Предложение на следующую неделю пока недоступно/);
+  assert.doesNotMatch(week(state, true), /data-action="plan-accept"|session-row/);
+  assert.match(week({ ...state, profile: null }), /Это пример недели/);
+  const saved = { weekStart: addDays(currentWeekStart, -7), sessions: [], totalMinutes: 0 };
+  assert.match(week(state, false, { weekStart: saved.weekStart, plan: saved }), /Сохранённое расписание/);
+  assert.match(week({ ...state, acceptedNextPlan: saved }, true), /data-action="plan-cancel"/);
 });

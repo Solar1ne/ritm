@@ -1,0 +1,57 @@
+{
+  "commit": "b3f91fc6044fc34c5b8e212eefade73b1a756119",
+  "runURL": "https://github.com/Solar1ne/ritm/actions/runs/46288026935",
+  "jobs": {
+    "lint": {
+      "url": "https://github.com/Solar1ne/ritm/actions/runs/46288026935/job/141425019455",
+      "result": "passed"
+    },
+    "verify": {
+      "url": "https://github.com/Solar1ne/ritm/actions/runs/46288026935/job/141425019530",
+      "result": "passed"
+    },
+    "product": {
+      "url": "https://github.com/Solar1ne/ritm/actions/runs/46288026935/job/141425019398",
+      "result": "passed"
+    },
+    "ios": {
+      "url": "https://github.com/Solar1ne/ritm/actions/runs/46288026935/job/141425019316",
+      "result": "passed"
+    },
+    "delivery": {
+      "url": "https://github.com/Solar1ne/ritm/actions/runs/46288026935/job/141425019458",
+      "result": "passed"
+    }
+  },
+  "xctest": {
+    "artifactName": "ios-test-results",
+    "archiveSHA256": "7dbb030a2271189146aa3c6dc08f5df86285522597b27dd859b56464bd4af728",
+    "device": {
+      "architecture": "arm64",
+      "modelName": "iPhone SE (3rd generation)",
+      "osVersion": "18.5",
+      "platform": "iOS Simulator"
+    },
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "cases": [
+      {
+        "identifier": "SharedDiaryTests/testAllDiarySectionsAreReachable()",
+        "result": "Passed"
+      },
+      {
+        "identifier": "SharedDiaryTests/testAssistantAnswersWithoutAIProvider()",
+        "result": "Passed"
+      },
+      {
+        "identifier": "SharedDiaryTests/testOpensSharedDiaryAndExerciseTechnique()",
+        "result": "Passed"
+      },
+      {
+        "identifier": "SharedDiaryTests/testProfileAndCheckInSurviveRelaunch()",
+        "result": "Passed"
+      }
+    ]
+  }
+}

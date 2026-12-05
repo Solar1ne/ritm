@@ -221,13 +221,16 @@ func decodeRecord(body []byte, revision int64) (rhythm.Record, error) {
 	if err := decoder.Decode(&record); err != nil || record.Revision != uint64(revision) {
 		return rhythm.Record{}, accounts.ErrUnavailable
 	}
-	if len(record.Entries) > rhythm.MaxEntries || len(record.Receipts) > rhythm.MaxEntries || len(record.Weeks) > rhythm.MaxWeeks || len(record.Workouts) > rhythm.MaxWorkouts || len(record.HRVEntries) > rhythm.MaxWellnessEntries || len(record.HRVReceipts) > rhythm.MaxWellnessEntries || len(record.BodyEntries) > rhythm.MaxWellnessEntries || len(record.BodyReceipts) > rhythm.MaxWellnessEntries || len(record.MealSelections) > rhythm.MaxMealSelections {
+	if len(record.Entries) > rhythm.MaxEntries || len(record.Receipts) > rhythm.MaxEntries || len(record.Weeks) > rhythm.MaxWeeks || len(record.Workouts) > rhythm.MaxWorkouts || len(record.HRVEntries) > rhythm.MaxWellnessEntries || len(record.HRVReceipts) > rhythm.MaxWellnessEntries || len(record.BodyEntries) > rhythm.MaxWellnessEntries || len(record.BodyReceipts) > rhythm.MaxWellnessEntries || len(record.MealSelections) > rhythm.MaxMealSelections || len(record.Habits) > rhythm.MaxHabits {
 		return rhythm.Record{}, accounts.ErrUnavailable
 	}
 	if record.Profile != nil {
 		if err := rhythm.ValidateProfile(*record.Profile); err != nil {
 			return rhythm.Record{}, accounts.ErrUnavailable
 		}
+	}
+	if err := record.ValidateFavoriteRecipes(); err != nil {
+		return rhythm.Record{}, accounts.ErrUnavailable
 	}
 	if record.Entries == nil {
 		record.Entries = []rhythm.Entry{}
@@ -250,26 +253,15 @@ func (s *Store) Update(ctx context.Context, principal string, apply func(rhythm.
 			result = rhythm.Clone(current)
 			return nil
 		}
-		if next.Revision > math.MaxInt64 {
-			return rhythm.ErrCapacity
+		if err := writeDiary(ctx, tx, diaryKey(principal), next); err != nil {
+			return err
 		}
-		body, err := json.Marshal(next)
-		if err != nil {
-			return fmt.Errorf("encode diary: %w", err)
-		}
-		if len(body) > maxRecordBytes {
-			return rhythm.ErrCapacity
-		}
-		// JSONB's canonical representation may be slightly larger than compact JSON.
-		var size int
-		if err := tx.QueryRow(ctx, "SELECT octet_length($1::jsonb::text)", body).Scan(&size); err != nil {
-			return dbError(err)
-		}
-		if size > maxRecordBytes {
-			return rhythm.ErrCapacity
-		}
-		if _, err := tx.Exec(ctx, "UPDATE rhythm_diaries SET revision=$2, document=$3, updated_at=CURRENT_TIMESTAMP WHERE diary_key=$1", diaryKey(principal), int64(next.Revision), body); err != nil {
-			return dbError(err)
+		// Clearing the diary also erases pending uploads, leases and receipts.
+		// Workers take the same diary lock before applying any job.
+		if current.Profile != nil && next.Profile == nil {
+			if _, err := tx.Exec(ctx, "DELETE FROM rhythm_workout_import_jobs WHERE diary_key=$1", diaryKey(principal)); err != nil {
+				return dbError(err)
+			}
 		}
 		result = rhythm.Clone(next)
 		return nil
@@ -278,6 +270,34 @@ func (s *Store) Update(ctx context.Context, principal string, apply func(rhythm.
 		return rhythm.Record{}, err
 	}
 	return result, nil
+}
+
+func writeDiary(ctx context.Context, tx pgx.Tx, key string, next rhythm.Record) error {
+	if err := next.ValidateFavoriteRecipes(); err != nil {
+		return err
+	}
+	if next.Revision > math.MaxInt64 {
+		return rhythm.ErrCapacity
+	}
+	body, err := json.Marshal(next)
+	if err != nil {
+		return fmt.Errorf("encode diary: %w", err)
+	}
+	if len(body) > maxRecordBytes {
+		return rhythm.ErrCapacity
+	}
+	// JSONB's canonical representation may be slightly larger than compact JSON.
+	var size int
+	if err := tx.QueryRow(ctx, "SELECT octet_length($1::jsonb::text)", body).Scan(&size); err != nil {
+		return dbError(err)
+	}
+	if size > maxRecordBytes {
+		return rhythm.ErrCapacity
+	}
+	if _, err := tx.Exec(ctx, "UPDATE rhythm_diaries SET revision=$2, document=$3, updated_at=CURRENT_TIMESTAMP WHERE diary_key=$1", key, int64(next.Revision), body); err != nil {
+		return dbError(err)
+	}
+	return nil
 }
 
 func (s *Store) SessionSecret(ctx context.Context, configured string) ([]byte, error) {

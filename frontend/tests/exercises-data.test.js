@@ -1,9 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EXERCISES, MUSCLE_GROUPS, EQUIPMENT } from '../static/exercises-data.js';
+import { exercisePose } from '../static/exercise-demo.js';
 
 test('catalogue covers every demonstration exactly once with usable filter tags', () => {
-  const ids = ['squat', 'reverse-lunge', 'glute-bridge', 'push-up', 'wall-push-up', 'plank', 'bird-dog', 'dead-bug', 'calf-raise', 'dumbbell-row', 'biceps-curl', 'hip-hinge'];
+  const ids = [
+    'squat', 'reverse-lunge', 'glute-bridge', 'push-up', 'wall-push-up', 'plank',
+    'bird-dog', 'dead-bug', 'calf-raise', 'dumbbell-row', 'biceps-curl', 'hip-hinge',
+    'sit-to-stand', 'step-up', 'goblet-squat', 'single-leg-bridge', 'knee-push-up', 'mountain-climber',
+    'standing-march', 'seated-knee-extension', 'shoulder-press', 'triceps-kickback', 'cat-cow', 'wall-sit',
+  ];
   assert.deepEqual(EXERCISES.map(exercise => exercise.id).sort(), ids.sort());
   for (const exercise of EXERCISES) {
     for (const [field, labels] of [['muscles', MUSCLE_GROUPS], ['equipment', EQUIPMENT]]) {
@@ -29,6 +35,12 @@ test('every movement links directly to a named primary publisher over HTTPS', ()
     ['www.newcastle-hospitals.nhs.uk', 'Newcastle Hospitals NHS Foundation Trust'],
     ['www.southtees.nhs.uk', 'South Tees Hospitals NHS Foundation Trust'],
     ['www.mayoclinic.org', 'Mayo Clinic'],
+    ['www.uclh.nhs.uk', 'University College London Hospitals NHS Foundation Trust'],
+    ['ruh.nhs.uk', 'Royal United Hospitals Bath NHS Foundation Trust'],
+    ['www.uhliverpool.nhs.uk', 'NHS University Hospitals of Liverpool Group'],
+    ['www.nasm.org', 'National Academy of Sports Medicine (NASM)'],
+    ['www.puregym.com', 'PureGym'],
+    ['www.crossfit.com', 'CrossFit'],
   ]);
   for (const exercise of EXERCISES) {
     assert.ok(exercise.sources.length > 0, `${exercise.id}: missing sources`);
@@ -46,12 +58,36 @@ test('every movement links directly to a named primary publisher over HTTPS', ()
 
 test('equipment filters distinguish optional floor padding from required support or weights', () => {
   const byID = new Map(EXERCISES.map(exercise => [exercise.id, exercise]));
-  for (const id of ['glute-bridge', 'push-up', 'plank', 'bird-dog', 'dead-bug']) {
+  for (const id of ['glute-bridge', 'push-up', 'plank', 'bird-dog', 'dead-bug', 'single-leg-bridge', 'knee-push-up', 'mountain-climber', 'cat-cow']) {
     assert.deepEqual(byID.get(id).equipment, ['none', 'mat']);
     assert.match(byID.get(id).summary, /Коврик необязателен/);
   }
-  for (const id of ['wall-push-up', 'calf-raise']) assert.deepEqual(byID.get(id).equipment, ['wall']);
-  for (const id of ['dumbbell-row', 'biceps-curl']) assert.deepEqual(byID.get(id).equipment, ['dumbbells']);
+  for (const id of ['wall-push-up', 'calf-raise', 'wall-sit']) assert.deepEqual(byID.get(id).equipment, ['wall']);
+  for (const id of ['dumbbell-row', 'biceps-curl', 'goblet-squat', 'shoulder-press', 'triceps-kickback']) assert.deepEqual(byID.get(id).equipment, ['dumbbells']);
+  for (const id of ['sit-to-stand', 'seated-knee-extension']) assert.deepEqual(byID.get(id).equipment, ['chair']);
+  assert.deepEqual(byID.get('step-up').equipment, ['step']);
+  assert.deepEqual(byID.get('standing-march').equipment, ['none']);
+});
+
+test('each coaching checkpoint describes a distinct focus and references joints in its actual pose', () => {
+  for (const { id, checkpoints } of EXERCISES) {
+    assert.ok(checkpoints.length >= 2, id);
+    assert.equal(new Set(checkpoints.map(point => point.title)).size, checkpoints.length, id);
+    assert.equal(new Set(checkpoints.map(point => point.cue)).size, checkpoints.length, id);
+    for (const point of checkpoints) {
+      assert.ok(point.title.trim() && point.cue.trim(), id);
+      assert.doesNotMatch(point.title + point.cue, /[<>]/);
+      assert.ok(Number.isFinite(point.progress) && point.progress >= 0 && point.progress <= 1, id);
+      const pose = exercisePose(id, point.progress);
+      assert.ok(pose, id);
+      assert.ok(point.joints.length > 0, id);
+      assert.equal(new Set(point.joints).size, point.joints.length, id);
+      for (const joint of point.joints) {
+        assert.ok(Object.hasOwn(pose, joint), `${id}: ${joint} missing from pose`);
+        assert.ok(pose[joint].every(Number.isFinite), `${id}: ${joint} coordinates`);
+      }
+    }
+  }
 });
 
 test('consumers cannot change shared instructions, tags or source destinations', () => {
@@ -62,6 +98,9 @@ test('consumers cannot change shared instructions, tags or source destinations',
   assert.throws(() => { first.steps[0] = 'changed'; }, TypeError);
   assert.throws(() => first.equipment.push('wall'), TypeError);
   assert.throws(() => { first.sources[0].url = 'https://example.com/'; }, TypeError);
+  assert.throws(() => { first.checkpoints[0].progress = .3; }, TypeError);
+  assert.throws(() => first.checkpoints[0].joints.push('hip'), TypeError);
+  assert.throws(() => first.checkpoints.pop(), TypeError);
   assert.throws(() => { MUSCLE_GROUPS.core = 'changed'; }, TypeError);
   assert.throws(() => { EQUIPMENT.none = 'changed'; }, TypeError);
   assert.equal(first.name, name);

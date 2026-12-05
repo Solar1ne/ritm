@@ -29,7 +29,8 @@ async function deleteFixture(fixture){
   const deleted=await fixture.ctx.request.delete(`${base}/api/account`,{headers:{'X-Rhythm-Session':value.sessionBinding},data:{password:fixture.password,revision:value.revision,confirmDelete:true}});
   assert.equal(deleted.status(),200,'Synthetic account cleanup must succeed');assert.deepEqual(await deleted.json(),{accountDeleted:true});fixture.deleted=true;
 }
-let a,b,primaryFixture,runError;
+let a,b,primaryFixture;
+const cleanupErrors = [];
 try {
   a=await client();
   await a.page.getByRole('button',{name:'Создать мой план',exact:true}).click();
@@ -108,14 +109,22 @@ try {
   assert.deepEqual(errors,[]);
   await writeFile(resolve(output,'browser.json'),JSON.stringify({generatedAt:new Date().toISOString(),scope:'Isolated local Go server; synthetic credentials and diary; no external identity provider',checks,pageErrors:errors},null,2)+'\n');
 } catch(error) {
-  runError=error;
   await a?.page.screenshot({path:resolve(output,'failure.png'),fullPage:true}).catch(()=>{});
   await writeFile(resolve(output,'browser-failure.json'),JSON.stringify({checks,pageErrors:errors,error:String(error)},null,2)+'\n');throw error;
 } finally {
-  const cleanupErrors=[];
-  for(const fixture of fixtures.filter(value=>!value.deleted)){
-    try{await deleteFixture(fixture);}catch(error){cleanupErrors.push(String(error));}
+  for (const fixture of fixtures.filter(value => !value.deleted)) {
+    try { await deleteFixture(fixture); } catch (error) { cleanupErrors.push(error); }
   }
-  for(const ctx of contexts)await ctx.close();await browser.close();
-  if(cleanupErrors.length){await writeFile(resolve(output,'cleanup-failure.json'),JSON.stringify({errors:cleanupErrors},null,2)+'\n');if(!runError)throw new Error('Synthetic account cleanup failed; see cleanup-failure.json');}
+  for (const resource of [...contexts, browser]) {
+    try { await resource.close(); } catch (error) { cleanupErrors.push(error); }
+  }
+  if (cleanupErrors.length) {
+    const report = { errors: cleanupErrors.map(String) };
+    try {
+      await writeFile(resolve(output, 'cleanup-failure.json'), JSON.stringify(report, null, 2) + '\n');
+    } catch (error) {
+      cleanupErrors.push(error);
+    }
+  }
 }
+if (cleanupErrors.length) throw new AggregateError(cleanupErrors, 'Synthetic account cleanup failed');

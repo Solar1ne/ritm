@@ -1,0 +1,510 @@
+{
+  "passed": true,
+  "openapiSha256": "69a387e2b36e82a75f4f04d2ab774979346f9f2ee6d11bb3fb912aabde17dc90",
+  "operations": 8,
+  "exchanges": [
+    {
+      "storage": "file",
+      "method": "GET",
+      "path": "/api/health",
+      "status": 200
+    },
+    {
+      "storage": "file",
+      "method": "GET",
+      "path": "/api/import/jobs",
+      "status": 401,
+      "error": "session"
+    },
+    {
+      "storage": "file",
+      "method": "GET",
+      "path": "/api/state",
+      "status": 200
+    },
+    {
+      "storage": "file",
+      "method": "GET",
+      "path": "/api/import/jobs",
+      "status": 401,
+      "error": "session"
+    },
+    {
+      "storage": "file",
+      "method": "GET",
+      "path": "/api/state",
+      "status": 409,
+      "error": "session_changed"
+    },
+    {
+      "storage": "file",
+      "method": "POST",
+      "path": "/api/profile",
+      "status": 409,
+      "error": "session_changed"
+    },
+    {
+      "storage": "file",
+      "method": "POST",
+      "path": "/api/profile",
+      "status": 415,
+      "error": "content_type"
+    },
+    {
+      "storage": "file",
+      "method": "POST",
+      "path": "/api/profile",
+      "status": 403,
+      "error": "origin"
+    },
+    {
+      "storage": "file",
+      "method": "POST",
+      "path": "/api/profile",
+      "status": 200
+    },
+    {
+      "storage": "file",
+      "method": "PUT",
+      "path": "/api/nutrition/favorite",
+      "status": 409,
+      "error": "session_changed"
+    },
+    {
+      "storage": "file",
+      "method": "PUT",
+      "path": "/api/nutrition/favorite",
+      "status": 200
+    },
+    {
+      "storage": "file",
+      "method": "PUT",
+      "path": "/api/nutrition/favorite",
+      "status": 200
+    },
+    {
+      "storage": "file",
+      "method": "PUT",
+      "path": "/api/nutrition/favorite",
+      "status": 409,
+      "error": "revision_conflict"
+    },
+    {
+      "storage": "file",
+      "method": "PUT",
+      "path": "/api/nutrition/favorite",
+      "status": 200
+    },
+    {
+      "storage": "file",
+      "method": "POST",
+      "path": "/api/import/preview",
+      "status": 200
+    },
+    {
+      "storage": "file",
+      "method": "POST",
+      "path": "/api/import/preview",
+      "status": 200
+    },
+    {
+      "storage": "file",
+      "method": "POST",
+      "path": "/api/import/preview",
+      "status": 200
+    },
+    {
+      "storage": "file",
+      "method": "POST",
+      "path": "/api/import",
+      "status": 400,
+      "error": "validation"
+    },
+    {
+      "storage": "file",
+      "method": "POST",
+      "path": "/api/import",
+      "status": 400,
+      "error": "json"
+    },
+    {
+      "storage": "file",
+      "method": "POST",
+      "path": "/api/import/preview",
+      "status": 400,
+      "error": "import_invalid"
+    },
+    {
+      "storage": "file",
+      "method": "POST",
+      "path": "/api/import",
+      "status": 409,
+      "error": "revision_conflict"
+    },
+    {
+      "storage": "file",
+      "method": "POST",
+      "path": "/api/import",
+      "status": 200
+    },
+    {
+      "storage": "file",
+      "method": "GET",
+      "path": "/api/import/jobs",
+      "status": 404,
+      "error": "not_found"
+    },
+    {
+      "storage": "file",
+      "method": "GET",
+      "path": "/api/import/jobs/{jobId}",
+      "status": 404,
+      "error": "not_found"
+    },
+    {
+      "storage": "file",
+      "method": "POST",
+      "path": "/api/import/preview",
+      "status": 200
+    },
+    {
+      "storage": "postgresql",
+      "method": "GET",
+      "path": "/api/health",
+      "status": 200
+    },
+    {
+      "storage": "postgresql",
+      "method": "GET",
+      "path": "/api/import/jobs",
+      "status": 401,
+      "error": "session"
+    },
+    {
+      "storage": "postgresql",
+      "method": "GET",
+      "path": "/api/state",
+      "status": 200
+    },
+    {
+      "storage": "postgresql",
+      "method": "GET",
+      "path": "/api/import/jobs",
+      "status": 401,
+      "error": "session"
+    },
+    {
+      "storage": "postgresql",
+      "method": "GET",
+      "path": "/api/state",
+      "status": 409,
+      "error": "session_changed"
+    },
+    {
+      "storage": "postgresql",
+      "method": "POST",
+      "path": "/api/profile",
+      "status": 409,
+      "error": "session_changed"
+    },
+    {
+      "storage": "postgresql",
+      "method": "POST",
+      "path": "/api/profile",
+      "status": 415,
+      "error": "content_type"
+    },
+    {
+      "storage": "postgresql",
+      "method": "POST",
+      "path": "/api/profile",
+      "status": 403,
+      "error": "origin"
+    },
+    {
+      "storage": "postgresql",
+      "method": "POST",
+      "path": "/api/profile",
+      "status": 200
+    },
+    {
+      "storage": "postgresql",
+      "method": "PUT",
+      "path": "/api/nutrition/favorite",
+      "status": 409,
+      "error": "session_changed"
+    },
+    {
+      "storage": "postgresql",
+      "method": "PUT",
+      "path": "/api/nutrition/favorite",
+      "status": 200
+    },
+    {
+      "storage": "postgresql",
+      "method": "PUT",
+      "path": "/api/nutrition/favorite",
+      "status": 200
+    },
+    {
+      "storage": "postgresql",
+      "method": "PUT",
+      "path": "/api/nutrition/favorite",
+      "status": 409,
+      "error": "revision_conflict"
+    },
+    {
+      "storage": "postgresql",
+      "method": "PUT",
+      "path": "/api/nutrition/favorite",
+      "status": 200
+    },
+    {
+      "storage": "postgresql",
+      "method": "POST",
+      "path": "/api/import/preview",
+      "status": 200
+    },
+    {
+      "storage": "postgresql",
+      "method": "POST",
+      "path": "/api/import/preview",
+      "status": 200
+    },
+    {
+      "storage": "postgresql",
+      "method": "POST",
+      "path": "/api/import/preview",
+      "status": 200
+    },
+    {
+      "storage": "postgresql",
+      "method": "POST",
+      "path": "/api/import",
+      "status": 400,
+      "error": "validation"
+    },
+    {
+      "storage": "postgresql",
+      "method": "POST",
+      "path": "/api/import",
+      "status": 400,
+      "error": "json"
+    },
+    {
+      "storage": "postgresql",
+      "method": "POST",
+      "path": "/api/import/preview",
+      "status": 400,
+      "error": "import_invalid"
+    },
+    {
+      "storage": "postgresql",
+      "method": "POST",
+      "path": "/api/import",
+      "status": 409,
+      "error": "revision_conflict"
+    },
+    {
+      "storage": "postgresql",
+      "method": "GET",
+      "path": "/api/import/jobs",
+      "status": 200
+    },
+    {
+      "storage": "postgresql",
+      "method": "POST",
+      "path": "/api/import",
+      "status": 202,
+      "jobId": "25b8a7ee-074e-4515-8d78-0b3a7a27bfbd",
+      "jobStatus": "pending",
+      "processCount": 0
+    },
+    {
+      "storage": "postgresql",
+      "method": "POST",
+      "path": "/api/import",
+      "status": 202,
+      "jobId": "25b8a7ee-074e-4515-8d78-0b3a7a27bfbd",
+      "jobStatus": "pending",
+      "processCount": 0
+    },
+    {
+      "storage": "postgresql",
+      "method": "GET",
+      "path": "/api/state",
+      "status": 200
+    },
+    {
+      "storage": "postgresql",
+      "method": "GET",
+      "path": "/api/import/jobs/{jobId}",
+      "status": 404,
+      "error": "not_found"
+    },
+    {
+      "storage": "postgresql",
+      "method": "GET",
+      "path": "/api/import/jobs/{jobId}",
+      "status": 200,
+      "jobId": "25b8a7ee-074e-4515-8d78-0b3a7a27bfbd",
+      "jobStatus": "queued",
+      "processCount": 0
+    },
+    {
+      "storage": "postgresql",
+      "method": "GET",
+      "path": "/api/import/jobs/{jobId}",
+      "status": 200,
+      "jobId": "25b8a7ee-074e-4515-8d78-0b3a7a27bfbd",
+      "jobStatus": "processing",
+      "processCount": 0
+    },
+    {
+      "storage": "postgresql",
+      "method": "GET",
+      "path": "/api/import/jobs/{jobId}",
+      "status": 200,
+      "jobId": "25b8a7ee-074e-4515-8d78-0b3a7a27bfbd",
+      "jobStatus": "done",
+      "processCount": 1
+    },
+    {
+      "storage": "postgresql",
+      "method": "POST",
+      "path": "/api/import",
+      "status": 202,
+      "jobId": "25b8a7ee-074e-4515-8d78-0b3a7a27bfbd",
+      "jobStatus": "done",
+      "processCount": 1
+    },
+    {
+      "storage": "postgresql",
+      "method": "POST",
+      "path": "/api/import",
+      "status": 409,
+      "error": "revision_conflict"
+    },
+    {
+      "storage": "postgresql",
+      "method": "GET",
+      "path": "/api/import/jobs",
+      "status": 200
+    },
+    {
+      "storage": "postgresql",
+      "method": "GET",
+      "path": "/api/state",
+      "status": 200
+    },
+    {
+      "storage": "postgresql",
+      "method": "POST",
+      "path": "/api/import",
+      "status": 202,
+      "jobId": "33888c17-b84b-458b-aa2b-df4dfe62bd2c",
+      "jobStatus": "pending",
+      "processCount": 0
+    },
+    {
+      "storage": "postgresql",
+      "method": "GET",
+      "path": "/api/import/jobs/{jobId}",
+      "status": 200,
+      "jobId": "33888c17-b84b-458b-aa2b-df4dfe62bd2c",
+      "jobStatus": "failed",
+      "processCount": 0
+    },
+    {
+      "storage": "postgresql",
+      "method": "POST",
+      "path": "/api/import",
+      "status": 202,
+      "jobId": "f7b2a5cf-4aa1-42b0-9505-e83ccce7fd36",
+      "jobStatus": "pending",
+      "processCount": 0
+    },
+    {
+      "storage": "postgresql",
+      "method": "POST",
+      "path": "/api/import",
+      "status": 202,
+      "jobId": "54e7081f-1f90-4112-8854-06af494dcf9f",
+      "jobStatus": "pending",
+      "processCount": 0
+    },
+    {
+      "storage": "postgresql",
+      "method": "POST",
+      "path": "/api/import",
+      "status": 202,
+      "jobId": "1a310533-8433-4572-b499-2d3cb6c5b718",
+      "jobStatus": "pending",
+      "processCount": 0
+    },
+    {
+      "storage": "postgresql",
+      "method": "POST",
+      "path": "/api/import",
+      "status": 202,
+      "jobId": "43d56116-e612-44bf-832c-0380a28ea3cd",
+      "jobStatus": "pending",
+      "processCount": 0
+    },
+    {
+      "storage": "postgresql",
+      "method": "POST",
+      "path": "/api/import",
+      "status": 202,
+      "jobId": "2dc4e612-8208-432f-b4c5-e1e6367ae755",
+      "jobStatus": "pending",
+      "processCount": 0
+    },
+    {
+      "storage": "postgresql",
+      "method": "POST",
+      "path": "/api/import",
+      "status": 202,
+      "jobId": "79c41d7c-f77c-40e6-bd8c-e96243e9ccb9",
+      "jobStatus": "pending",
+      "processCount": 0
+    },
+    {
+      "storage": "postgresql",
+      "method": "POST",
+      "path": "/api/import",
+      "status": 202,
+      "jobId": "ca08a5c4-f1e5-47bb-b937-a352684d5185",
+      "jobStatus": "pending",
+      "processCount": 0
+    },
+    {
+      "storage": "postgresql",
+      "method": "POST",
+      "path": "/api/import",
+      "status": 202,
+      "jobId": "8349080a-ab48-4f5c-92d0-50543e1579d6",
+      "jobStatus": "pending",
+      "processCount": 0
+    },
+    {
+      "storage": "postgresql",
+      "method": "POST",
+      "path": "/api/import",
+      "status": 413,
+      "error": "capacity"
+    },
+    {
+      "storage": "postgresql",
+      "method": "GET",
+      "path": "/api/import/jobs",
+      "status": 200
+    },
+    {
+      "storage": "postgresql",
+      "method": "POST",
+      "path": "/api/import/preview",
+      "status": 200
+    }
+  ]
+}

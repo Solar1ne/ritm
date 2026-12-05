@@ -79,7 +79,7 @@ func Sources() []Source {
 }
 
 func Diets() []Option {
-	return []Option{{"balanced", "Без ограничения животных продуктов"}, {"vegetarian", "Вегетарианский"}, {"vegan", "Растительный"}}
+	return []Option{{"balanced", "Любой рацион"}, {"vegetarian", "Вегетарианский"}, {"vegan", "Растительный"}}
 }
 
 func Meals() []Option {
@@ -129,6 +129,16 @@ func Find(id string) (Recipe, bool) {
 
 func ValidRecipeID(id string) bool {
 	return slices.ContainsFunc(recipes, func(recipe Recipe) bool { return recipe.ID == id })
+}
+
+// HasIngredient matches the exact catalogue name used to group shopping quantities.
+func HasIngredient(recipeID, name string) bool {
+	for _, recipe := range recipes {
+		if recipe.ID == recipeID {
+			return slices.ContainsFunc(recipe.Ingredients, func(item Ingredient) bool { return item.Name == name })
+		}
+	}
+	return false
 }
 
 func AllowsSlot(id, slot string) bool {

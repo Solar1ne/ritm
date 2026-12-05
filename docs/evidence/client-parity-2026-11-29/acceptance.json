@@ -1,0 +1,259 @@
+{
+  "date": "2026-11-29",
+  "portableSourceSHA256": "a0df64d452327ce5c4e294eb612c283679f91869094bedc242272d3a342d1453",
+  "portableSourceUnchangedDuringQA": true,
+  "commands": {
+    "make lint": "passed",
+    "make qa-release": "passed",
+    "make api-contract-check": "passed",
+    "make quest-7-check": "passed",
+    "make quest-8-check": "passed",
+    "swift test --package-path mobile/ios/RhythmCore": "passed",
+    "make compose-check": "passed (isolated Linux engine, local HTTPS)"
+  },
+  "go": {
+    "raceWithPostgreSQL16": true,
+    "vet": true,
+    "staticcheck": true,
+    "ratPassed": 16,
+    "ratTotal": 16
+  },
+  "frontend": {
+    "nodeTestsPassed": 191,
+    "browserSuites": [
+      "browser-check.mjs",
+      "full-product-check.mjs",
+      "ai-product-check.mjs",
+      "wellness-nutrition-check.mjs",
+      "accounts-check.mjs",
+      "first-run-check.mjs",
+      "server-day-check.mjs",
+      "consistency-check.mjs",
+      "v1-product-check.mjs",
+      "exercises-check.mjs",
+      "telegram-mini-check.mjs",
+      "habits-check.mjs",
+      "movement-goal-check.mjs",
+      "trends-check.mjs",
+      "weekly-report-check.mjs"
+    ]
+  },
+  "parity": {
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "routes": [
+      {
+        "route": "overview",
+        "controls": 17,
+        "differences": []
+      },
+      {
+        "route": "week",
+        "controls": 12,
+        "differences": []
+      },
+      {
+        "route": "journal",
+        "controls": 8,
+        "differences": []
+      },
+      {
+        "route": "habits",
+        "controls": 11,
+        "differences": []
+      },
+      {
+        "route": "insights",
+        "controls": 58,
+        "differences": []
+      },
+      {
+        "route": "activities",
+        "controls": 14,
+        "differences": []
+      },
+      {
+        "route": "exercises",
+        "controls": 26,
+        "differences": []
+      },
+      {
+        "route": "wellness",
+        "controls": 9,
+        "differences": []
+      },
+      {
+        "route": "nutrition",
+        "controls": 65,
+        "differences": []
+      },
+      {
+        "route": "assistant",
+        "controls": 9,
+        "differences": []
+      },
+      {
+        "route": "about",
+        "controls": 1,
+        "differences": []
+      },
+      {
+        "route": "lab",
+        "controls": 6,
+        "differences": []
+      }
+    ],
+    "darkRoutes": [
+      {
+        "route": "overview",
+        "controls": 17,
+        "differences": []
+      },
+      {
+        "route": "week",
+        "controls": 12,
+        "differences": []
+      },
+      {
+        "route": "journal",
+        "controls": 8,
+        "differences": []
+      },
+      {
+        "route": "habits",
+        "controls": 11,
+        "differences": []
+      },
+      {
+        "route": "insights",
+        "controls": 58,
+        "differences": []
+      },
+      {
+        "route": "activities",
+        "controls": 14,
+        "differences": []
+      },
+      {
+        "route": "exercises",
+        "controls": 26,
+        "differences": []
+      },
+      {
+        "route": "wellness",
+        "controls": 9,
+        "differences": []
+      },
+      {
+        "route": "nutrition",
+        "controls": 65,
+        "differences": []
+      },
+      {
+        "route": "assistant",
+        "controls": 9,
+        "differences": []
+      },
+      {
+        "route": "about",
+        "controls": 1,
+        "differences": []
+      },
+      {
+        "route": "lab",
+        "controls": 6,
+        "differences": []
+      }
+    ],
+    "interactions": [
+      "One JSON export restored independently in the website and a new Telegram identity",
+      "Next-week plan preview",
+      "Prior weekly report",
+      "Body measurement form",
+      "Diary question answered via rules",
+      "Five laboratory scenarios via API",
+      "Same AI context, opt-in and answer with an isolated synthetic provider on both clients",
+      "Privacy and help readers preserve the route and native Back",
+      "Telegram theme and safe-area change"
+    ],
+    "importReceipts": "one completed receipt visible to its submitting owner; both restored identities have empty queues and receive 404 for that receipt",
+    "screenshots": 51,
+    "hostDifferences": [
+      "Independent identity and account controls",
+      "Telegram native Back and safe-area insets",
+      "Browser download or Telegram file save dialog"
+    ]
+  },
+  "pythonWithComposeCLI": {
+    "passed": 80,
+    "skipped": 0
+  },
+  "integrations": {
+    "telegram": "Official SDK in Chromium and WebKit, simulated native bridge, local signatures checked by Go. See telegram-sdk.json.",
+    "ai": "Three live synthetic DeepSeek calls against PostgreSQL. See deepseek-live.json. Accepted-plan regression tested subsequently through the Go API with a local provider."
+  },
+  "swift": {
+    "testsPassed": 17,
+    "webKitOS": "macOS",
+    "verifiedRoutes": 12,
+    "iOSSimulatorRun": false,
+    "physicalIPhoneRun": false
+  },
+  "api": {
+    "operations": 8,
+    "liveLocalHTTPExchanges": 71
+  },
+  "backup": {
+    "postgresMajor": 16,
+    "repeatMigrationUnchanged": true,
+    "restoreVerified": true,
+    "pruneApplied": true
+  },
+  "outboxAndWorker": [
+    "normal",
+    "crash",
+    "stale",
+    "outbox",
+    "exhausted",
+    "relay_fault"
+  ],
+  "linuxStage": {
+    "archive": "ritm-v0.1.4-linux-amd64.tar.gz",
+    "sha256": "00549678cc1cafb34f67641e5cc96aa5389f35a91625d52e86b42dd0c48c0b3f",
+    "linuxExecutables": [
+      "rhythm",
+      "rhythm-bot",
+      "rhythm-db",
+      "rhythm-workout-worker"
+    ],
+    "stagedRelease": "v0.1.4"
+  },
+  "compose": {
+    "configProfiles": [
+      "default",
+      "telegram"
+    ],
+    "runtimeStarted": true,
+    "runtimeProfiles": [
+      "default"
+    ],
+    "result": "compose.json"
+  },
+  "deviceReleasePending": [
+    "hosted HTTPS / live Telegram host",
+    "real iOS build and Simulator or device",
+    "new VPS deployment"
+  ],
+  "ciAtLocalAcceptance": {
+    "previousVerifiedCommit": "b2358efc",
+    "previousRun": "https://github.com/Solar1ne/ritm/actions/runs/46086413178",
+    "previousPassedJobs": 4,
+    "branchWorkflow": "https://github.com/Solar1ne/ritm/actions/workflows/api-contract.yml?query=branch%3Aquest-9-api-contract"
+  },
+  "accessibility": {
+    "mobileDark": "lighthouse-dark.json",
+    "mobileLight": "lighthouse-light.json"
+  }
+}

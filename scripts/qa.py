@@ -4,6 +4,7 @@ import argparse
 import hashlib
 import json
 import os
+import secrets
 from pathlib import Path
 import shutil
 import signal
@@ -19,18 +20,19 @@ BROWSER_SUITES = (
     'browser-check.mjs', 'full-product-check.mjs', 'ai-product-check.mjs',
     'wellness-nutrition-check.mjs', 'accounts-check.mjs', 'first-run-check.mjs',
     'server-day-check.mjs', 'consistency-check.mjs', 'v1-product-check.mjs',
-    'exercises-check.mjs',
+    'exercises-check.mjs', 'telegram-mini-check.mjs', 'habits-check.mjs', 'movement-goal-check.mjs',
+    'trends-check.mjs', 'weekly-report-check.mjs', 'gym-map-check.mjs', 'social-map-check.mjs',
 )
-PLAYWRIGHT = '/Users/alexlepekhov/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright'
 
 
 SOURCE_DIRS = ('backend', 'database', 'frontend', 'scripts', 'deploy')
 SOURCE_FILES = ('go.work', 'go.work.sum', 'backend/go.mod', 'backend/go.sum',
                 'database/go.mod', 'frontend/go.mod', 'package.json', 'package-lock.json',
-                'Makefile', 'Dockerfile', 'compose.yaml', 'Caddyfile')
+                'Makefile', 'Dockerfile', 'compose.yaml', 'Caddyfile', 'eslint.config.js',
+                '.github/workflows/api-contract.yml', '.github/workflows/release.yml')
 SOURCE_SUFFIXES = {'.go', '.sql', '.js', '.mjs', '.json', '.html', '.css', '.svg',
                    '.ttf', '.woff', '.woff2', '.py', '.sh', '.service', '.timer',
-                   '.template', '.png', '.ico', '.webmanifest', '.md', '.txt'}
+                   '.template', '.png', '.ico', '.webmanifest', '.md', '.txt', '.yml', '.yaml'}
 
 
 def source_manifest(root):
@@ -147,10 +149,13 @@ class Runner:
 
 def available_port(port):
     with socket.socket() as probe:
+        # Match server sockets: a completed run can leave connections in TIME_WAIT.
+        probe.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
         probe.bind(('127.0.0.1', port))
+        probe.listen(1)
 
 
-def wait_ready(child, url, timeout=30):
+def wait_ready(child, url, timeout=30, *, storage='postgresql'):
     deadline = time.monotonic() + timeout
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     while time.monotonic() < deadline:
@@ -158,7 +163,7 @@ def wait_ready(child, url, timeout=30):
             raise RuntimeError('QA server exited before readiness; inspect server.log')
         try:
             with opener.open(url + '/api/health', timeout=1) as response:
-                if response.status == 200 and json.load(response).get('storage') == 'postgresql':
+                if response.status == 200 and json.load(response).get('storage') == storage:
                     return
         except (OSError, ValueError, urllib.error.URLError):
             pass
@@ -218,19 +223,31 @@ def run_gate(args, evidence, fixture):
             runner.run('python-tests', ['python3', '-m', 'unittest', 'discover', '-s', 'scripts', '-p', 'test_*.py'])
             runner.run('rat', ['go', 'run', './backend/cmd/rat', '-json'])
             runner.run('build-server', ['go', 'build', '-o', str(fixture / 'rhythm'), './backend/cmd/server'])
-            env['DATABASE_URL'] = f'postgres://rhythm_qa@127.0.0.1:{args.pg_port}/rhythm_application_test?sslmode=disable'
-            env.update(ADDR='127.0.0.1:18081', DATA_DIR=str(fixture / 'unused-file-store'),
-                       TIME_ZONE='Europe/Moscow', RHYTHM_URL='http://127.0.0.1:18081',
+            runner.run('build-worker', ['go', 'build', '-o', str(fixture / 'workout-worker'), './backend/cmd/workout-worker'])
+            app_config = fixture / 'app.yml'
+            app_config.write_text(
+                'server:\n  address: "127.0.0.1:18081"\n'
+                f'  data_dir: {json.dumps(str(fixture / "unused-file-store"))}\n'
+                'database:\n'
+                f'  url: "postgres://rhythm_qa@127.0.0.1:{args.pg_port}/rhythm_application_test?sslmode=disable"\n'
+            )
+            env.update(RHYTHM_CONFIG=str(app_config), RHYTHM_URL='http://127.0.0.1:18081',
                        PLAYWRIGHT_MODULE=args.playwright_module)
             runner.run('migrate', ['go', 'run', './backend/cmd/db', 'migrate'])
-            server = runner.start('server', [str(fixture / 'rhythm')])
+            # This token is generated solely for signed local Telegram launches. No bot is contacted.
+            qa_signing_key = 'qa-only-' + secrets.token_hex(32)
+            server = runner.start('server', [str(fixture / 'rhythm')], env=dict(env, TELEGRAM_BOT_TOKEN=qa_signing_key))
             wait_ready(server, env['RHYTHM_URL'])
+            worker = runner.start('import-worker', [str(fixture / 'workout-worker')])
             for suite in BROWSER_SUITES:
                 label = suite.removesuffix('.mjs')
                 suite_env = dict(env, RHYTHM_EVIDENCE_DIR=str(evidence / label))
-                runner.run(label, ['node', 'scripts/' + suite], timeout=300, env=suite_env)
-                if server.poll() is not None:
-                    raise RuntimeError('QA server exited during browser checks')
+                if suite == 'telegram-mini-check.mjs':
+                    suite_env['RHYTHM_QA_TELEGRAM_SIGNING_KEY'] = qa_signing_key
+                engine = ['chromium'] if suite in ('gym-map-check.mjs', 'social-map-check.mjs') else []
+                runner.run(label, ['node', 'scripts/' + suite, *engine], timeout=300, env=suite_env)
+                if server.poll() is not None or worker.poll() is not None:
+                    raise RuntimeError('QA server or import worker exited during browser checks')
         finally:
             # Stop application before its database. Only this invocation's process is touched.
             for child in reversed(runner.children):
@@ -243,7 +260,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--pg-bin', help='PostgreSQL 16 binary directory')
     parser.add_argument('--pg-port', type=int, default=55440)
-    parser.add_argument('--playwright-module', default=os.environ.get('PLAYWRIGHT_MODULE', PLAYWRIGHT))
+    parser.add_argument('--playwright-module', default=os.environ.get('PLAYWRIGHT_MODULE', 'playwright'))
     parser.add_argument('--evidence-dir', type=Path, help='New directory; defaults to a unique /tmp directory')
     args = parser.parse_args()
     if args.evidence_dir:

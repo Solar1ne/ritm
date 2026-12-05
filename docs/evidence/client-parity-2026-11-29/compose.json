@@ -1,0 +1,23 @@
+{
+  "https": "verified",
+  "idempotentReplay": true,
+  "importHTTP": 202,
+  "imported": 1,
+  "migrations": [
+    "20261018090000",
+    "20261018090100",
+    "20261128090000"
+  ],
+  "processCount": 1,
+  "publishedEvents": 1,
+  "services": {
+    "app": "running",
+    "db": "running",
+    "migrate": "exited",
+    "proxy": "running",
+    "worker": "running"
+  },
+  "status": "passed",
+  "storage": "postgresql",
+  "workerStatus": "done"
+}

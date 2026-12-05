@@ -1,3 +1,4 @@
+import { importedState } from './import-check-helpers.mjs';
 // Real local Go/PostgreSQL acceptance with synthetic accounts; no AI or Telegram.
 import { createRequire } from 'node:module';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -24,6 +25,7 @@ async function mutate(context, path, current, fields) {
     headers: { Origin: base, 'X-Rhythm-Session': current.sessionBinding },
     data: { revision: current.revision, ...fields },
   });
+  if (path === '/api/import') return importedState(context, base, current, response);
   assert.equal(response.status(), 200, await response.text());
   return response.json();
 }
@@ -56,7 +58,7 @@ try {
   let restored = await mutate(target, '/api/restore', await snapshot(target), { backup });
   restored = await mutate(target, '/api/import', restored, { format: 'csv', content: `id,date,kind,minutes\ncalendar-linked,${previous},walking,20\ncalendar-other,${addDays(previous, 1)},walking,25\n`, completePlanned: false });
   // Changing future defaults must not invent historical 90-minute completions.
-  restored = await mutate(target, '/api/profile', restored, { profile: { ...restored.profile, minutes: 90 } });
+  await mutate(target, '/api/profile', restored, { profile: { ...restored.profile, minutes: 90 } });
   const before = await snapshot(target);
   page.on('request', request => {
     if (new URL(request.url()).origin === base && !['GET', 'HEAD'].includes(request.method())) writes.push({ method: request.method(), url: request.url() });
@@ -74,16 +76,34 @@ try {
   assert.match(await page.locator('dialog').innerText(), /Занятие с заменой/);
   assert.match(await page.locator('dialog').innerText(), /15 мин по плану/);
   assert.match(await page.locator('dialog').innerText(), /0 ч/);
-  assert.match(await page.locator('dialog').innerText(), /20 мин из файла/);
-  await close();
+  assert.match(await page.locator('dialog').innerText(), /20 мин · CSV/);
   check('Day detail preserves zero sleep and separates imported duration from completed plan minutes');
+  await page.getByRole('button', { name: 'Открыть отметки за день' }).click();
+  const journalDate = page.getByLabel('Дата отметки');
+  await journalDate.waitFor();
+  assert.equal(await journalDate.inputValue(), previous);
+  assert.deepEqual(await page.locator('.journal-entry time').evaluateAll(nodes => nodes.map(node => node.dateTime)), [previous]);
+  await page.getByRole('button', { name: 'Самочувствие', exact: true }).click();
+  await page.getByRole('heading', { name: 'Нет отметок по фильтрам' }).waitFor();
+  await journalDate.fill(addDays(previous, 6));
+  await page.getByRole('button', { name: 'Показать', exact: true }).click();
+  assert.deepEqual(await page.locator('.journal-entry time').evaluateAll(nodes => nodes.map(node => node.dateTime)), [addDays(previous, 6)]);
+  await page.getByRole('button', { name: 'Все даты', exact: true }).click();
+  assert.equal(await journalDate.inputValue(), '');
+  assert.equal(await page.getByRole('button', { name: 'Самочувствие', exact: true }).getAttribute('aria-pressed'), 'true');
+  await page.getByRole('button', { name: 'Все отметки', exact: true }).click();
+  assert.equal(await page.locator('.journal-entry').count(), backup.entries.length);
+  await page.goto(`${base}/#insights`);
+  check('Day from the activity calendar opens the journal filtered by date, including combined filters and reset');
 
   await page.locator(`[data-action=activity-day][data-id="${addDays(previous, 4)}"]`).click();
   assert.match(await page.locator('dialog').innerText(), /Нет отметки/);
   assert.doesNotMatch(await page.locator('dialog').innerText(), /Пропущено/);
   await close();
-  assert.match(await page.locator(`[data-action=activity-day][data-id="${addDays(previous, 6)}"]`).getAttribute('aria-label'), /Отдых по плану/);
-  assert.match(await page.locator(`[data-action=activity-day][data-id="${addDays(previous, 1)}"]`).getAttribute('aria-label'), /Импортированная активность/);
+  for (const [offset, status] of [[6, /Отдых по плану/], [1, /Записанная тренировка/]]) {
+    const day = page.locator(`[data-action=activity-day][data-id="${addDays(previous, offset)}"]`);
+    await day.and(page.getByRole('button', {name:status})).waitFor();
+  }
   check('Rest, unmarked scheduled days and imported activity keep distinct accessible states');
 
   const ninety = page.locator('[data-action=activity-period][data-days="90"]');
@@ -110,7 +130,8 @@ try {
     if (width === 390) await page.locator('.consistency-layout').screenshot({ path: resolve(output, 'calendar-mobile.png') });
   }
   await page.locator('.consistency-layout').screenshot({ path: resolve(output, 'calendar-desktop.png') });
-  await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+  await page.emulateMedia({colorScheme:'dark'});
+  await page.locator('html[data-theme=dark]').waitFor();
   await page.locator('.consistency-layout').screenshot({ path: resolve(output, 'calendar-dark.png') });
   check('Calendar fits 320/390/768/1440px with 44px targets, internal scrolling and dark-theme CSS');
 

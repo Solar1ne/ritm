@@ -10,23 +10,26 @@ import (
 // Backup contains only portable user data. Authentication, aggregate revisions,
 // and operation receipts belong to the destination and are never imported.
 type Backup struct {
-	ExportVersion      int                 `json:"exportVersion"`
-	Profile            *Profile            `json:"profile"`
-	Entries            []Entry             `json:"entries"`
-	Weeks              []WeekSnapshot      `json:"weeks"`
-	Workouts           []Workout           `json:"workouts"`
-	Reminder           ReminderSettings    `json:"reminder"`
-	SessionAdjustments []SessionAdjustment `json:"sessionAdjustments,omitempty"`
-	HRVEntries         []HRVEntry          `json:"hrvEntries,omitempty"`
-	BodyEntries        []BodyEntry         `json:"bodyEntries,omitempty"`
-	MealSelections     []MealSelection     `json:"mealSelections,omitempty"`
+	ExportVersion      int                  `json:"exportVersion"`
+	Profile            *Profile             `json:"profile"`
+	Entries            []Entry              `json:"entries"`
+	Weeks              []WeekSnapshot       `json:"weeks"`
+	Workouts           []Workout            `json:"workouts"`
+	MovementGoals      []MovementGoalPeriod `json:"movementGoals,omitempty"`
+	Reminder           ReminderSettings     `json:"reminder"`
+	SessionAdjustments []SessionAdjustment  `json:"sessionAdjustments,omitempty"`
+	HRVEntries         []HRVEntry           `json:"hrvEntries,omitempty"`
+	BodyEntries        []BodyEntry          `json:"bodyEntries,omitempty"`
+	Habits             []Habit              `json:"habits,omitempty"`
+	MealSelections     []MealSelection      `json:"mealSelections,omitempty"`
+	FavoriteRecipeIDs  []string             `json:"favoriteRecipeIds,omitempty"`
 }
 
 func Restore(target Record, revision uint64, backup Backup, now time.Time) (Record, error) {
 	if revision != target.Revision {
 		return Record{}, ErrConflict
 	}
-	if target.Profile != nil || len(target.Entries) > 0 || len(target.Weeks) > 0 || len(target.Workouts) > 0 || len(target.SessionAdjustments) > 0 || len(target.HRVEntries) > 0 || len(target.BodyEntries) > 0 || len(target.MealSelections) > 0 {
+	if target.Profile != nil || len(target.Entries) > 0 || len(target.Weeks) > 0 || len(target.MovementGoals) > 0 || len(target.Workouts) > 0 || len(target.SessionAdjustments) > 0 || len(target.HRVEntries) > 0 || len(target.BodyEntries) > 0 || len(target.MealSelections) > 0 || len(target.FavoriteRecipeIDs) > 0 || len(target.Habits) > 0 {
 		return Record{}, invalid("Восстановление доступно только в пустом аккаунте. Текущие данные не будут заменены.")
 	}
 	if backup.ExportVersion != ExportVersion {
@@ -35,7 +38,7 @@ func Restore(target Record, revision uint64, backup Backup, now time.Time) (Reco
 	if backup.Profile == nil {
 		return Record{}, invalid("В резервной копии нет профиля.")
 	}
-	r := Clone(Record{Version: RecordVersion, Profile: backup.Profile, Entries: backup.Entries, Weeks: backup.Weeks, Workouts: backup.Workouts, Reminder: backup.Reminder, SessionAdjustments: backup.SessionAdjustments, HRVEntries: backup.HRVEntries, BodyEntries: backup.BodyEntries, MealSelections: backup.MealSelections})
+	r := Clone(Record{Version: RecordVersion, Profile: backup.Profile, Entries: backup.Entries, Weeks: backup.Weeks, Workouts: backup.Workouts, Reminder: backup.Reminder, MovementGoals: backup.MovementGoals, SessionAdjustments: backup.SessionAdjustments, HRVEntries: backup.HRVEntries, BodyEntries: backup.BodyEntries, MealSelections: backup.MealSelections, FavoriteRecipeIDs: backup.FavoriteRecipeIDs, Habits: backup.Habits})
 	if err := ValidateArchive(r, now); err != nil {
 		return Record{}, err
 	}

@@ -14,7 +14,7 @@ import (
 
 func TestHTTPBootstrapDoesNotPersistEmptyDiaries(t *testing.T) {
 	s, _ := testDatabase(t, true)
-	h, err := httpapi.New(httpapi.Config{Repository: s, Accounts: service(t, s), Storage: "postgresql", Secret: []byte(strings.Repeat("x", 32)), Location: time.UTC})
+	h, err := httpapi.New(httpapi.Config{ImportJobs: s, Repository: s, Accounts: service(t, s), Storage: "postgresql", Secret: []byte(strings.Repeat("x", 32)), Location: time.UTC})
 	if err != nil {
 		t.Fatal(err)
 	}

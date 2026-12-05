@@ -1,0 +1,8 @@
+# Settings shared by the Compose API, migration command, and workout worker.
+# Copy this file when customizing the Compose profile.
+server:
+  address: ":8080"
+  data_dir: /data
+
+database:
+  url: "postgres://rhythm_app@db:5432/rhythm?sslmode=disable"
