@@ -690,6 +690,62 @@ func TestWeeklyReviewCountsRecordedMovementEvenWithoutTarget(t *testing.T) {
 	}
 }
 
+func TestCoachShortSessionOptionsMatchAcceptedScheduleAndRecovery(t *testing.T) {
+	now := time.Date(2026, 12, 5, 12, 0, 0, 0, time.UTC)
+	profile := rhythm.Profile{Name: "Пример", Goal: "tone", Experience: "beginner", Days: []int{0, 2, 5}, Minutes: 45}
+	record, err := rhythm.SetProfileAt(rhythm.Blank(), 0, profile, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fatigue := 9
+	record, err = rhythm.AddEntry(record, record.Revision, rhythm.Entry{ID: "last-session", Date: "2026-12-05", SessionID: "2026-12-05", Status: "done", Fatigue: &fatigue}, now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	options := func(task aicoach.Task) []string {
+		t.Helper()
+		view := buildAIContext(record, task, now)
+		if err := aicoach.ValidateRequest(aicoach.Request{Task: task, Message: "Что выбрать?", Context: view}); err != nil {
+			t.Fatal(err)
+		}
+		var found []string
+		for _, fact := range view.Facts {
+			if strings.Contains(fact.Text, "Подстроить занятие") {
+				found = append(found, fact.Text)
+			}
+		}
+		return found
+	}
+	if got := options(aicoach.TaskAsk); len(got) != 0 {
+		t.Fatalf("offered an unaccepted or completed session: %v", got)
+	}
+	proposal := rhythm.Project(record, now)
+	record, err = rhythm.AcceptNextPlan(record, record.Revision, proposal.NextPlan.WeekStart, rhythm.ProposalToken(proposal), now)
+	if err != nil {
+		t.Fatal(err)
+	}
+	before, err := json.Marshal(record)
+	if err != nil {
+		t.Fatal(err)
+	}
+	found := options(aicoach.TaskAsk)
+	if len(found) != 3 {
+		t.Fatalf("wanted alternatives for three environments: %v", found)
+	}
+	for i, title := range []string{"Мягкая подвижность дома", "Спокойная прогулка", "Спокойная ходьба в зале"} {
+		if !strings.Contains(found[i], "2026-12-07") || !strings.Contains(found[i], "«"+title+"» (20 мин)") || strings.Contains(found[i], "силовая тренировка") {
+			t.Errorf("invalid recovery choice for environment %d: %s", i, found[i])
+		}
+	}
+	if len(options(aicoach.TaskCheckin))+len(options(aicoach.TaskReview)) != 0 {
+		t.Fatal("sent unnecessary variant data for another task")
+	}
+	after, err := json.Marshal(record)
+	if err != nil || !bytes.Equal(after, before) {
+		t.Fatal("generating coaching facts changed the saved schedule")
+	}
+}
+
 func TestAIConsentUsesSavedNextWeekAfterAcceptanceAndRecalculation(t *testing.T) {
 	var sent aicoach.Context
 	s, cookie, st := setupAI(t, aiGeneratorFunc(func(_ context.Context, req aicoach.Request) (aicoach.Result, error) {
