@@ -44,7 +44,7 @@ try {
   check('Public API reference renders the contract and links to receipt schema without creating a diary');
 
   await page.goto(base, { waitUntil: 'networkidle' });
-  await page.getByRole('heading', { name: 'Ваша неделя в движении.', exact: true }).waitFor();
+  await page.getByRole('heading', { name: 'План тренировок на неделю', exact: true }).waitFor();
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
   await page.screenshot({ path: new URL('desktop.png', output).pathname, fullPage: true });
   check('Desktop 1440px: explicit example, no horizontal overflow');

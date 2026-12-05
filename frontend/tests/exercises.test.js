@@ -26,6 +26,17 @@ test('muscle, equipment and text filters intersect without mutating their inputs
   assert.deepEqual(fixture, before);
 });
 
+test('gym selection, equipment and common Russian and English names intersect', () => {
+  const gym = filterExercises(EXERCISES, { scope: 'gym' });
+  assert.equal(gym.length, 7);
+  assert.ok(gym.every(item => item.equipment.includes('barbell') || item.equipment.includes('cable')));
+  for (const query of ['армейский жим', 'жим штанги над головой', 'OHP']) {
+    assert.deepEqual(filterExercises(EXERCISES, { scope: 'gym', equipment: 'barbell', query }).map(item => item.id), ['barbell-overhead-press']);
+  }
+  assert.deepEqual(filterExercises(EXERCISES, { scope: 'gym', equipment: 'cable', query: 'тяга нижнего блока' }).map(item => item.id), ['seated-cable-row']);
+  assert.deepEqual(filterExercises(EXERCISES, { scope: 'gym', query: 'планка' }), []);
+});
+
 function harness() {
   const dialogs = [], results = { innerHTML: '' }, count = { textContent: '' };
   let focused = '';
@@ -309,7 +320,8 @@ test('mobile filter disclosure preserves selections across render and clears its
 test('exercise variants link directly to other members of the same family', () => {
   const byID = id => EXERCISES.find(exercise => exercise.id === id);
   const linked = id => [...exerciseDetailView(byID(id)).matchAll(/data-action="exercise-open" data-id="([^"]+)"/g)].map(match => match[1]).sort();
-  assert.deepEqual(linked('squat'), ['goblet-squat','sit-to-stand']);
+  assert.deepEqual(linked('squat'), ['barbell-back-squat','goblet-squat','sit-to-stand']);
+  assert.deepEqual(linked('barbell-overhead-press'), ['shoulder-press']);
   assert.deepEqual(linked('knee-push-up'), ['push-up','wall-push-up']);
   assert.deepEqual(linked('single-leg-bridge'), ['glute-bridge']);
   assert.deepEqual(linked('dead-bug'), []);

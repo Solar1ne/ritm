@@ -8,6 +8,26 @@ import { EXERCISES } from '../static/exercises-data.js';
 const ids = EXERCISES.map(exercise => exercise.id);
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 
+test('gym demonstrations keep the two hands on one implement and preserve planted supports', () => {
+  for (const { id, equipment } of EXERCISES.filter(item => item.venue === 'gym')) {
+    const type = equipment.includes('barbell') ? 'barbell' : 'cable';
+    assert.ok(exerciseIllustration(id).includes(`data-apparatus="${type}"`), id);
+    const start = exercisePose(id, 0), end = exercisePose(id, 1);
+    assert.ok(distance(start.wrist, end.wrist) > 25, id);
+    for (const time of [0, .25, .5, .75, 1]) {
+      const current = exercisePose(id, time);
+      assert.deepEqual(current.ankle, start.ankle, id);
+      assert.deepEqual(current.ankleFar, start.ankleFar, id);
+      assert.ok(Math.abs(distance(current.wrist, current.wristFar) - Math.hypot(13, 3)) < .001, id);
+    }
+  }
+  const press = exercisePose('barbell-overhead-press', 1);
+  assert.ok(press.wrist[1] < press.head[1] - 25);
+  assert.ok(Math.abs(press.wrist[0] - press.ankle[0]) < 5);
+  assert.deepEqual(press.knee, exercisePose('barbell-overhead-press', 0).knee);
+  assert.deepEqual(exercisePose('cable-triceps-pushdown', 1).elbow, exercisePose('cable-triceps-pushdown', 0).elbow);
+});
+
 class Target {
   listeners = new Map();
   addEventListener(type, fn) { if (!this.listeners.has(type)) this.listeners.set(type, new Set()); this.listeners.get(type).add(fn); }

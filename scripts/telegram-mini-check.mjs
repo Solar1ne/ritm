@@ -173,11 +173,25 @@ try {
     assert.equal(await screen.locator('.exercise-card').count(), chairExercises.length);
     await filters.click();
     await screen.getByLabel('Инвентарь', {exact:true}).selectOption('');
+    await filters.click();
+    const gym = screen.getByRole('button', {name:'В зале', exact:true});
+    await gym.click();
+    assert.equal(await screen.locator('.exercise-card').count(), 7);
+    await screen.getByRole('searchbox', {name:'Найти упражнение'}).fill('армейский');
+    await screen.locator('.exercise-card [data-id="barbell-overhead-press"]').click();
+    await inspectCheckpoints(screen, EXERCISES.find(item => item.id === 'barbell-overhead-press'));
+    await screen.evaluate(() => window.qaHost.back());
+    await modal.waitFor({state:'hidden'});
+    assert.equal(await gym.getAttribute('aria-pressed'), 'true');
+    assert.equal(await screen.locator('.exercise-card').count(), 1);
+    await screen.getByRole('searchbox', {name:'Найти упражнение'}).fill('');
+    await screen.getByRole('button', {name:'Все упражнения', exact:true}).click();
     await openSquat.click();
     assert.equal(await screen.locator('.exercise-detail video').evaluate(video => video.paused && video.currentTime === 0), true);
     assert.equal((await state(exercises.ctx)).revision, withWorkouts.revision);
     check('Signed exercise deep link plays and seeks inline at 390px; at 320px it opens its GIF and native Back returns to the catalog');
     check('A Telegram user can filter exercises by chair, inspect annotated positions and return to the same results');
+    check('Signed Telegram opens the gym collection and all three barbell press checkpoints; native Back preserves the selection');
   } finally { await exercises.ctx.close(); }
 
   const second = await openMini(initData(user), '8.0', 'journal');

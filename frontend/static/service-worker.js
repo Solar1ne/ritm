@@ -1,5 +1,5 @@
 // Only this explicit list of public resources may enter the cache.
-const CACHE = 'rhythm-public-v1';
+const CACHE = 'rhythm-public-v2';
 const PUBLIC_ASSETS = ['/offline.html', '/app-icon.svg'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(PUBLIC_ASSETS)));

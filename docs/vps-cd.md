@@ -74,12 +74,12 @@ python3 scripts/ios_check.py --evidence-dir /tmp/ritm-ios-check
    )
    ```
 
-   **Архив сборки защиты v0.0.4 из исходников.** Выполните шаги 1 и 2. Затем соберите пакет по инструкции защиты и перенесите файл `ritm-v0.0.4-linux-amd64.tar.gz` на новый сервер. Следующие команды выполняются в каталоге с архивом и завершают шаг 3. Установщик сверит SHA-256 и внутренний манифест перед созданием `/opt/rhythm/current`. После этого выполните шаг 4. [Сборка пакета](prototype/README.md#как-собрать-тот-же-linux-пакет) · [Контрольная сумма на рабочем VPS](prototype/tests/evidence/release-v4.json)
+   **Сборка защиты v0.0.5 из исходников.** Выполните шаги 1 и 2. Соберите пакет и перенесите `ritm-v0.0.5-linux-amd64.tar.gz` на новый сервер. В каталоге с архивом выполните команды ниже. Установщик сверит SHA-256 и внутренний манифест перед созданием `/opt/rhythm/current`. Затем переходите к шагу 4. [Сборка пакета](prototype/README.md#как-собрать-v005-для-ubuntu) · [Контрольная сумма пакета](prototype/tests/evidence/gym-v5.json)
 
    ```bash
-   TAG=v0.0.4
+   TAG=v0.0.5
    name="ritm-${TAG}-linux-amd64.tar.gz"
-   digest=f634d0507646b8076939893d969091f1c33c9e67f24b98d4cded3b46636bc898
+   digest=7761c5b0dee7f5143b1b39dcff9f6e030f97b172bb3c18ff3d7c4e671fe18854
    sudo install -d -m 0700 /var/lib/rhythm-update
    sudo install -o root -g root -m 0600 "$name" "/var/lib/rhythm-update/$name"
    sudo /usr/local/sbin/rhythm-install-release --stage-initial --tag "$TAG" \

@@ -56,7 +56,7 @@ async function checkDiary(fixture) {
     assert.equal(planned.profile.goal, fixture.goal);
     assert.equal(planned.profile.experience, fixture.exp);
     await page.locator('nav').getByRole('link', { name: 'План недели', exact: true }).click();
-    const weekHeading = await page.locator('.section-title h2').filter({ hasText: /\d/ }).first().innerText();
+    const weekHeading = await page.locator('main[data-section="week"] .section-title h2').innerText();
     const first = new Date(planned.currentWeekStart + 'T12:00:00Z');
     const last = new Date(first);
     last.setUTCDate(last.getUTCDate() + 6);
