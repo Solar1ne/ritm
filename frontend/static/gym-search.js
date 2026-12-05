@@ -1,3 +1,5 @@
+import { gymDetailsFromTags } from './gym-details.js';
+
 // Public worldwide Overpass instance listed by OpenStreetMap. Only an explicit
 // area search calls it; application cookies and diary headers stay on our origin.
 const endpoint = 'https://maps.vk.com/osm/tools/overpass/api/interpreter';
@@ -36,7 +38,8 @@ function readGyms(payload, centre) {
     const name = tag('name:ru') || tag('name') || 'Спортзал без названия';
     const address = tag('addr:full') || [tag('addr:street') || tag('addr:place'), tag('addr:housenumber')].filter(Boolean).join(', ');
     const city = tag('addr:city'), country = tag('addr:country');
-    const gym = {id, name, lat:point.lat, lon:point.lon, source:'https://www.openstreetmap.org/' + id};
+    const gym = {id, name, lat:point.lat, lon:point.lon, source:'https://www.openstreetmap.org/' + id,
+      ...gymDetailsFromTags(element.tags)};
     if (address) gym.address = address;
     if (city) gym.city = city;
     if (country) gym.country = country;

@@ -1,0 +1,39 @@
+{
+  "sdkURL": "https://telegram.org/js/telegram-web-app.js?65",
+  "sha256": "baa788a6f686f4238db1b82ce8e76470930af7411b18b521ebb95a2c1480a267",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "bridge": "simulated native transport",
+  "engines": {
+    "chromium": {
+      "version": "158.0.8127.108",
+      "checks": [
+        "Ordinary preview does not request the SDK",
+        "Signed startapp=meetings opens My Meetings and native Back returns to Today",
+        "Verified raw launch, native ready/expand and BackButton events",
+        "Native theme, viewport and safe-area events update the app; Back dismisses the form",
+        "A Telegram identity saves a real profile and diary entry at 390px",
+        "Signed Telegram opens the private friends map, starts hidden and returns to Today with native Back",
+        "New cookie-free WebView reopens the diary through a signed section link",
+        "A missing signature and a forged signature cannot expose a cached diary",
+        "A failed SDK download and changed route recover using the original signed launch"
+      ]
+    },
+    "webkit": {
+      "version": "26.5",
+      "checks": [
+        "Ordinary preview does not request the SDK",
+        "Signed startapp=meetings opens My Meetings and native Back returns to Today",
+        "Verified raw launch, native ready/expand and BackButton events",
+        "Native theme, viewport and safe-area events update the app; Back dismisses the form",
+        "A Telegram identity saves a real profile and diary entry at 390px",
+        "Signed Telegram opens the private friends map, starts hidden and returns to Today with native Back",
+        "New cookie-free WebView reopens the diary through a signed section link",
+        "A missing signature and a forged signature cannot expose a cached diary",
+        "A failed SDK download and changed route recover using the original signed launch"
+      ]
+    }
+  }
+}

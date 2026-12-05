@@ -3,6 +3,7 @@
 limit_req_zone $binary_remote_addr zone=rhythm_api:10m rate=10r/s;
 limit_req_zone $binary_remote_addr zone=rhythm_auth:1m rate=10r/m;
 limit_conn_zone $binary_remote_addr zone=rhythm_conn:1m;
+limit_conn_zone $binary_remote_addr zone=rhythm_public:1m;
 log_format rhythm '$time_iso8601 $request_method $uri $status $body_bytes_sent $request_time';
 
 server {
@@ -37,7 +38,8 @@ server {
     client_body_timeout 15s;
     client_header_timeout 10s;
     keepalive_timeout 30s;
-    limit_conn rhythm_conn 20;
+    # Browsers queue additional public assets when all HTTP/2 streams are busy.
+    http2_max_concurrent_streams 32;
     limit_conn_status 429;
     limit_req_status 429;
 
@@ -56,12 +58,17 @@ server {
     proxy_next_upstream off;
 
     location /api/auth/ {
+        limit_conn rhythm_conn 20;
         limit_req zone=rhythm_auth burst=10 nodelay;
         proxy_pass http://127.0.0.1:8080;
     }
     location /api/ {
+        limit_conn rhythm_conn 20;
         limit_req zone=rhythm_api burst=30 nodelay;
         proxy_pass http://127.0.0.1:8080;
     }
-    location / { proxy_pass http://127.0.0.1:8080; }
+    location / {
+        limit_conn rhythm_public 256;
+        proxy_pass http://127.0.0.1:8080;
+    }
 }

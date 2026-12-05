@@ -1,0 +1,59 @@
+{
+  "inspectedAt": "2026-12-05T08:23:36+00:00",
+  "healthCheckedAt": "2026-12-05T08:31:36+00:00",
+  "origin": "https://83.141.100.252",
+  "release": "/opt/rhythm/releases/v0.0.3",
+  "machine": "Linux x86_64",
+  "health": {
+    "status": "ok",
+    "storage": "postgresql",
+    "telegramConfigured": true
+  },
+  "archive": "ritm-v0.0.3-linux-amd64.tar.gz",
+  "archiveSHA256": "49fe0b410fdb54dc30d29e994d163110750c357acfbca246b08c959b637498f1",
+  "verifiedManifestFiles": [
+    "deploy/backup.py",
+    "deploy/backup.sh",
+    "deploy/nginx-bootstrap.conf.template",
+    "deploy/nginx.conf.template",
+    "deploy/rhythm-backup.service",
+    "deploy/rhythm-backup.timer",
+    "deploy/rhythm-bot.service",
+    "deploy/rhythm-certbot.service",
+    "deploy/rhythm-certbot.timer",
+    "deploy/rhythm-migrate.service",
+    "deploy/rhythm-workout-worker.service",
+    "deploy/rhythm.service",
+    "rhythm",
+    "rhythm-bot",
+    "rhythm-db",
+    "rhythm-workout-worker"
+  ],
+  "binariesSHA256": {
+    "rhythm": "28be09cecdf57bcc1a9d81c4cb7b5b87647fcc1f388c125ad048a9079d3998c5",
+    "rhythm-db": "901c628b8babde5bd94ff692695eb5e60274043a58de9e12ed4872878b1aad12",
+    "rhythm-bot": "a62b43f6b9e5152f1476d8d66afce70309c91a0d7a612356e737ee9d4b6373e8",
+    "rhythm-workout-worker": "b1ceb30ba3b52dc7aadc5a1192c038f404da46416389b38e4d9d7146a4c5b01b"
+  },
+  "services": {
+    "rhythm": "active",
+    "rhythm-bot": "active",
+    "rhythm-workout-worker": "active",
+    "nginx": "active",
+    "rhythm-backup.timer": "active",
+    "rhythm-update.timer": "active"
+  },
+  "gooseLatest": 20261201223500,
+  "structurizr": {
+    "version": "2026.09.19",
+    "views": {
+      "Context": "12e9e350420bb5c132a7aa1e7ff9ac3e471b7349faa189925672d200b5af4d1b",
+      "Container": "c624389e1fea11c8b5d4663f0a4eed926ecf7b9fe89ad613bae4230202a515cc"
+    }
+  },
+  "aiConfiguration": {
+    "configured": true,
+    "provider": "DeepSeek",
+    "model": "deepseek-flash"
+  }
+}

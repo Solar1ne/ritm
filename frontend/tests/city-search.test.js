@@ -12,6 +12,8 @@ test('the offline city catalogue accepts alternate spellings and joined compound
     ['St Petersburg', 'Санкт-Петербург'], ['Saint Petersburg', 'Санкт-Петербург'],
     ['Sankt Peterburg', 'Санкт-Петербург'], ['Rostov-na-Donu', 'Ростов-на-Дону'],
     ['NewYork', 'Нью-Йорк'],
+    ['Астана', 'Астана'], ['Nur-Sultan', 'Астана'], ['Нур-Султан', 'Астана'],
+    ['Алматы', 'Алматы'], ['Almaty', 'Алматы'], ['Алма-Ата', 'Алматы'],
   ]) {
     assert.equal(cities[cityMatches(cities, query)[0]]?.[0], expected, query);
   }

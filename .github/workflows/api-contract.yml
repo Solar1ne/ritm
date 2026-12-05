@@ -96,6 +96,8 @@ jobs:
             ${{ runner.temp }}/ritm-qa/go-race.log
             ${{ runner.temp }}/ritm-qa/frontend-tests.log
             ${{ runner.temp }}/ritm-qa/python-tests.log
+            ${{ runner.temp }}/ritm-qa/prototype-scenario/checks.json
+            ${{ runner.temp }}/ritm-qa/prototype-scenario/*.png
             ${{ runner.temp }}/ritm-qa/*/browser.json
             ${{ runner.temp }}/ritm-qa/full-product-check/full-product-browser.json
             ${{ runner.temp }}/ritm-qa/exercises-check/result.json

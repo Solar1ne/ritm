@@ -7,7 +7,10 @@
     "lat": 55.7679081,
     "lon": 37.6065846,
     "source": "https://www.openstreetmap.org/node/7966361477",
-    "address": "улица Малая Дмитровка, 6"
+    "address": "улица Малая Дмитровка, 6",
+    "openingHours": "Mo-Fr 07:00-24:00; Sa-Su 08:00-23:00",
+    "website": "https://lenkom1.xfit.ru/",
+    "phone": "+7 495 1536496"
   },
   {
     "id": "node/4332637893",
@@ -17,7 +20,13 @@
     "lat": 55.7623253,
     "lon": 37.6469231,
     "source": "https://www.openstreetmap.org/node/4332637893",
-    "address": "улица Жуковского, 14 с1"
+    "address": "улица Жуковского, 14 с1",
+    "openingHours": "Mo-Fr 07:00-24:00; Sa,Su 08:00-23:00",
+    "website": "https://chistyeprudy.xfit.ru/",
+    "phone": "+7 495 1548922",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/5518182497",
@@ -26,7 +35,10 @@
     "country": "Россия",
     "lat": 55.7541611,
     "lon": 37.6093434,
-    "source": "https://www.openstreetmap.org/node/5518182497"
+    "source": "https://www.openstreetmap.org/node/5518182497",
+    "openingHours": "Mo-Fr 00:00-01:00,07:00-24:00; Sa,Su 00:00-01:00,09:00-24:00",
+    "website": "https://www.worldclass.ru/",
+    "phone": "+7 495 7279001"
   },
   {
     "id": "node/14367089602",
@@ -35,7 +47,10 @@
     "country": "Россия",
     "lat": 55.766123,
     "lon": 37.611404,
-    "source": "https://www.openstreetmap.org/node/14367089602"
+    "source": "https://www.openstreetmap.org/node/14367089602",
+    "openingHours": "Mo-Su 06:00-24:00",
+    "website": "https://www.ddxfitness.ru/clubs/ddx-strastnoy/",
+    "phone": "+7 495 3745507"
   },
   {
     "id": "node/7042443395",
@@ -44,7 +59,8 @@
     "country": "Россия",
     "lat": 55.7502984,
     "lon": 37.5848682,
-    "source": "https://www.openstreetmap.org/node/7042443395"
+    "source": "https://www.openstreetmap.org/node/7042443395",
+    "website": "https://fit.fit-n-go.ru/"
   },
   {
     "id": "node/5967509282",
@@ -53,7 +69,10 @@
     "country": "Россия",
     "lat": 55.7471765,
     "lon": 37.5870435,
-    "source": "https://www.openstreetmap.org/node/5967509282"
+    "source": "https://www.openstreetmap.org/node/5967509282",
+    "openingHours": "Mo-Su 10:00-22:00",
+    "website": "https://arbatsport.ru/",
+    "phone": "+7 499 2417489"
   },
   {
     "id": "node/5230086722",
@@ -62,7 +81,10 @@
     "country": "Россия",
     "lat": 55.7653262,
     "lon": 37.5807791,
-    "source": "https://www.openstreetmap.org/node/5230086722"
+    "source": "https://www.openstreetmap.org/node/5230086722",
+    "openingHours": "Mo-Su 09:00-22:00",
+    "website": "http://www.fitxbody.ru/",
+    "phone": "+7 495 5327373"
   },
   {
     "id": "node/14388706302",
@@ -71,7 +93,10 @@
     "country": "Россия",
     "lat": 55.74627,
     "lon": 37.58039,
-    "source": "https://www.openstreetmap.org/node/14388706302"
+    "source": "https://www.openstreetmap.org/node/14388706302",
+    "openingHours": "24/7",
+    "website": "https://www.xfit.ru/club/moskva/xfit-point-smolenskaya/",
+    "phone": "+7 495 8451046"
   },
   {
     "id": "node/7914317420",
@@ -81,7 +106,9 @@
     "lat": 55.7621842,
     "lon": 37.6134378,
     "source": "https://www.openstreetmap.org/node/7914317420",
-    "address": "улица Большая Дмитровка, 13"
+    "address": "улица Большая Дмитровка, 13",
+    "openingHours": "Mo-Fr 07:00-24:00; Sa-Su 08:00-23:00",
+    "phone": "+7 495 1865052"
   },
   {
     "id": "node/5375508321",
@@ -117,7 +144,10 @@
     "country": "Россия",
     "lat": 59.9302199,
     "lon": 30.3539211,
-    "source": "https://www.openstreetmap.org/node/13036393318"
+    "source": "https://www.openstreetmap.org/node/13036393318",
+    "openingHours": "Mo-Fr 06:30-00:00; Sa-Su 09:00-22:00",
+    "website": "https://spb.afitness.ru/marata/",
+    "phone": "+7 812 2234605"
   },
   {
     "id": "node/913748052",
@@ -126,7 +156,10 @@
     "country": "Россия",
     "lat": 59.9249625,
     "lon": 30.32248,
-    "source": "https://www.openstreetmap.org/node/913748052"
+    "source": "https://www.openstreetmap.org/node/913748052",
+    "openingHours": "Mo-Fr 7:00-24:00; Sa-Su 9:00-24:00",
+    "website": "https://www.worldclass.ru/clubs/sennaya/detail/",
+    "phone": "+7 812 3130000"
   },
   {
     "id": "node/14374339801",
@@ -135,7 +168,10 @@
     "country": "Россия",
     "lat": 59.92573,
     "lon": 30.31896,
-    "source": "https://www.openstreetmap.org/node/14374339801"
+    "source": "https://www.openstreetmap.org/node/14374339801",
+    "openingHours": "Mo-Su 06:00-24:00",
+    "website": "https://www.ddxfitness.ru/clubs/ddx-sankt-peterburg-sennaya/",
+    "phone": "+7 812 2453950"
   },
   {
     "id": "node/3175490431",
@@ -144,7 +180,13 @@
     "country": "Россия",
     "lat": 59.9325802,
     "lon": 30.3593533,
-    "source": "https://www.openstreetmap.org/node/3175490431"
+    "source": "https://www.openstreetmap.org/node/3175490431",
+    "openingHours": "Mo-Su 07:00-24:00",
+    "website": "https://spiritfit.ru/spb/clubs/nevskiy-pospekt/",
+    "phone": "+7 812 2191883",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/5369203694",
@@ -153,7 +195,8 @@
     "country": "Россия",
     "lat": 59.9206319,
     "lon": 30.356684,
-    "source": "https://www.openstreetmap.org/node/5369203694"
+    "source": "https://www.openstreetmap.org/node/5369203694",
+    "website": "https://alexfitness.ru/ligovskiy/"
   },
   {
     "id": "node/11773635101",
@@ -162,7 +205,11 @@
     "country": "Россия",
     "lat": 59.9329087,
     "lon": 30.3724256,
-    "source": "https://www.openstreetmap.org/node/11773635101"
+    "source": "https://www.openstreetmap.org/node/11773635101",
+    "openingHours": "07:30-22:30",
+    "website": "https://fitwellstation.ru/",
+    "phone": "+7 812 2744440",
+    "wheelchair": "no"
   },
   {
     "id": "node/12147394547",
@@ -171,7 +218,10 @@
     "country": "Россия",
     "lat": 59.9242289,
     "lon": 30.3681571,
-    "source": "https://www.openstreetmap.org/node/12147394547"
+    "source": "https://www.openstreetmap.org/node/12147394547",
+    "openingHours": "24/7",
+    "website": "https://gymweb.ru/",
+    "phone": "+7 981 6874866"
   },
   {
     "id": "node/5632815959",
@@ -180,7 +230,12 @@
     "country": "Россия",
     "lat": 59.9229895,
     "lon": 30.3712939,
-    "source": "https://www.openstreetmap.org/node/5632815959"
+    "source": "https://www.openstreetmap.org/node/5632815959",
+    "website": "https://trifit.ru/",
+    "phone": "+78129568654",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/9918427549",
@@ -190,7 +245,8 @@
     "lat": 59.928694,
     "lon": 30.3462905,
     "source": "https://www.openstreetmap.org/node/9918427549",
-    "address": "Владимирский проспект, 19"
+    "address": "Владимирский проспект, 19",
+    "phone": "+7 (812) 665-80-00"
   },
   {
     "id": "node/14090034756",
@@ -208,7 +264,10 @@
     "country": "Россия",
     "lat": 59.9226128,
     "lon": 30.3072566,
-    "source": "https://www.openstreetmap.org/node/4569655331"
+    "source": "https://www.openstreetmap.org/node/4569655331",
+    "openingHours": "Mo-Sa 08:00-22:00",
+    "website": "https://justfit.ru/",
+    "phone": "+7 812 5096717"
   },
   {
     "id": "node/1442071390",
@@ -217,7 +276,8 @@
     "country": "Россия",
     "lat": 59.9223649,
     "lon": 30.3282813,
-    "source": "https://www.openstreetmap.org/node/1442071390"
+    "source": "https://www.openstreetmap.org/node/1442071390",
+    "website": "https://sportmixspb.ru/"
   },
   {
     "id": "node/14389349001",
@@ -226,7 +286,10 @@
     "country": "Россия",
     "lat": 56.82993,
     "lon": 60.59626,
-    "source": "https://www.openstreetmap.org/node/14389349001"
+    "source": "https://www.openstreetmap.org/node/14389349001",
+    "openingHours": "24/7",
+    "website": "https://spiritfit.ru/ekb/clubs/vaynera/",
+    "phone": "+7 343 2538461"
   },
   {
     "id": "node/6511779811",
@@ -235,7 +298,10 @@
     "country": "Россия",
     "lat": 56.8486181,
     "lon": 60.5916814,
-    "source": "https://www.openstreetmap.org/node/6511779811"
+    "source": "https://www.openstreetmap.org/node/6511779811",
+    "openingHours": "Mo-Fr 06:15-23:00; Sa-Su 09:00-22:00",
+    "website": "https://worldclass-ekb.com/",
+    "phone": "+73432868525"
   },
   {
     "id": "node/14388514501",
@@ -244,7 +310,10 @@
     "country": "Россия",
     "lat": 56.826615,
     "lon": 60.5880815,
-    "source": "https://www.openstreetmap.org/node/14388514501"
+    "source": "https://www.openstreetmap.org/node/14388514501",
+    "openingHours": "Mo-Fr 09:00-18:00; Sa,Su off",
+    "website": "https://mfitness.ru/",
+    "phone": "+7 343 2876161"
   },
   {
     "id": "node/8635410401",
@@ -253,7 +322,10 @@
     "country": "Россия",
     "lat": 56.8276686,
     "lon": 60.5814028,
-    "source": "https://www.openstreetmap.org/node/8635410401"
+    "source": "https://www.openstreetmap.org/node/8635410401",
+    "openingHours": "Mo-Fr 08:00-22:00;Sa-Su 09:00-22:00",
+    "website": "https://xn----jtbiuvdm0g.xn--p1ai/",
+    "phone": "+7 343 3182669"
   },
   {
     "id": "node/14389220701",
@@ -262,7 +334,10 @@
     "country": "Россия",
     "lat": 56.8195,
     "lon": 60.59176,
-    "source": "https://www.openstreetmap.org/node/14389220701"
+    "source": "https://www.openstreetmap.org/node/14389220701",
+    "openingHours": "Mo-Fr 06:45-23:00; Sa,Su 09:00-21:00",
+    "website": "https://antares-xfit.ru/",
+    "phone": "+7 343 2261281"
   },
   {
     "id": "node/9786812749",
@@ -272,7 +347,11 @@
     "lat": 55.7868349,
     "lon": 49.1099596,
     "source": "https://www.openstreetmap.org/node/9786812749",
-    "address": "Московская улица, 48"
+    "address": "Московская улица, 48",
+    "openingHours": "Mo-Fr 06:00-23:00; Sa-Su 07:00-22:00",
+    "website": "https://alfa-gym.ru/",
+    "phone": "+7 843 2334445",
+    "wheelchair": "no"
   },
   {
     "id": "node/7966582646",
@@ -282,7 +361,10 @@
     "lat": 55.8119202,
     "lon": 49.1358948,
     "source": "https://www.openstreetmap.org/node/7966582646",
-    "address": "улица Фатыха Амирхана, 1Г"
+    "address": "улица Фатыха Амирхана, 1Г",
+    "openingHours": "Mo-Fr 06:30-23:00; Sa-Su 08:00-23:00",
+    "website": "https://akbars.xfit.ru/",
+    "phone": "+7 843 2123741"
   },
   {
     "id": "node/14366076801",
@@ -291,7 +373,10 @@
     "country": "Россия",
     "lat": 55.78793,
     "lon": 49.1216,
-    "source": "https://www.openstreetmap.org/node/14366076801"
+    "source": "https://www.openstreetmap.org/node/14366076801",
+    "openingHours": "Mo-Fr 07:00-24:00; Sa,Su 09:00-22:00",
+    "website": "https://kzn.alexfitness.ru/",
+    "phone": "+7 843 5584148"
   },
   {
     "id": "node/13391230409",
@@ -300,7 +385,8 @@
     "country": "Россия",
     "lat": 55.786933,
     "lon": 49.1240366,
-    "source": "https://www.openstreetmap.org/node/13391230409"
+    "source": "https://www.openstreetmap.org/node/13391230409",
+    "openingHours": "07:00-24:00"
   },
   {
     "id": "node/10138229809",
@@ -319,7 +405,10 @@
     "lat": 55.0193978,
     "lon": 82.9393863,
     "source": "https://www.openstreetmap.org/node/7951162676",
-    "address": "улица Кирова, 23"
+    "address": "улица Кирова, 23",
+    "openingHours": "Mo-Fr 07:00-24:00; Sa-Su 08:00-23:00",
+    "website": "https://plaza.xfit.ru/",
+    "phone": "+7 383 2449225"
   },
   {
     "id": "node/14368425601",
@@ -328,7 +417,10 @@
     "country": "Россия",
     "lat": 55.02955,
     "lon": 82.93635,
-    "source": "https://www.openstreetmap.org/node/14368425601"
+    "source": "https://www.openstreetmap.org/node/14368425601",
+    "openingHours": "Mo-Su 06:00-24:00",
+    "website": "https://www.ddxfitness.ru/clubs/ddx-novosibirsk-aura/",
+    "phone": "+7 383 2429059"
   },
   {
     "id": "node/14389350901",
@@ -337,7 +429,10 @@
     "country": "Россия",
     "lat": 55.04386,
     "lon": 82.92242,
-    "source": "https://www.openstreetmap.org/node/14389350901"
+    "source": "https://www.openstreetmap.org/node/14389350901",
+    "openingHours": "24/7",
+    "website": "https://spiritfit.ru/nsk/clubs/galereya/",
+    "phone": "+7 495 1059797"
   },
   {
     "id": "node/7942484139",
@@ -346,7 +441,10 @@
     "country": "Россия",
     "lat": 55.0392903,
     "lon": 82.9545464,
-    "source": "https://www.openstreetmap.org/node/7942484139"
+    "source": "https://www.openstreetmap.org/node/7942484139",
+    "openingHours": "Mo-Fr 07:00-23:00;Sa-Su 09:00-21:00",
+    "website": "https://www.premier-fit.ru/",
+    "phone": "+7 383 3809816"
   },
   {
     "id": "node/11958269286",
@@ -355,7 +453,10 @@
     "country": "Россия",
     "lat": 55.0486976,
     "lon": 82.9117369,
-    "source": "https://www.openstreetmap.org/node/11958269286"
+    "source": "https://www.openstreetmap.org/node/11958269286",
+    "openingHours": "Mo-Su 07:00-22:00",
+    "website": "https://extremefitness.ru/clubs",
+    "phone": "+7 903 9017949"
   },
   {
     "id": "node/4458685389",
@@ -364,7 +465,10 @@
     "country": "Россия",
     "lat": 43.120661,
     "lon": 131.8786817,
-    "source": "https://www.openstreetmap.org/node/4458685389"
+    "source": "https://www.openstreetmap.org/node/4458685389",
+    "openingHours": "Mo-Su 07:00-22:00",
+    "website": "http://worldclass.vl.ru/",
+    "phone": "+74232433212"
   },
   {
     "id": "node/14367151202",
@@ -373,7 +477,10 @@
     "country": "Россия",
     "lat": 43.12736,
     "lon": 131.90901,
-    "source": "https://www.openstreetmap.org/node/14367151202"
+    "source": "https://www.openstreetmap.org/node/14367151202",
+    "openingHours": "Mo-Su 06:00-24:00",
+    "website": "https://www.ddxfitness.ru/clubs/ddx-vladivostok-more/",
+    "phone": "+7 423 2070826"
   },
   {
     "id": "node/14389255701",
@@ -382,7 +489,10 @@
     "country": "Россия",
     "lat": 43.1282,
     "lon": 131.9075,
-    "source": "https://www.openstreetmap.org/node/14389255701"
+    "source": "https://www.openstreetmap.org/node/14389255701",
+    "openingHours": "Mo-Sa 07:00-23:00; Su 09:00-22:00",
+    "website": "https://mastergym.ru/",
+    "phone": "+7 914 3337466"
   },
   {
     "id": "node/4687898716",
@@ -391,7 +501,8 @@
     "country": "Россия",
     "lat": 43.1160726,
     "lon": 131.9042077,
-    "source": "https://www.openstreetmap.org/node/4687898716"
+    "source": "https://www.openstreetmap.org/node/4687898716",
+    "openingHours": "Mo-Sa 09:00-22:00"
   },
   {
     "id": "node/6391515948",
@@ -401,7 +512,10 @@
     "lat": 53.907673,
     "lon": 27.5499094,
     "source": "https://www.openstreetmap.org/node/6391515948",
-    "address": "праспект Пераможцаў, 7А"
+    "address": "праспект Пераможцаў, 7А",
+    "openingHours": "24/7",
+    "website": "https://www.gym24.by/",
+    "phone": "+375447337722"
   },
   {
     "id": "node/5586954022",
@@ -411,7 +525,10 @@
     "lat": 53.9107246,
     "lon": 27.5493861,
     "source": "https://www.openstreetmap.org/node/5586954022",
-    "address": "праспект Пераможцаў, 4"
+    "address": "праспект Пераможцаў, 4",
+    "openingHours": "Mo-Fr 07:00-23:00; Sa,Su 08:00-22:00",
+    "website": "https://www.f1fitness.by/",
+    "phone": "+375 17 226 9276"
   },
   {
     "id": "node/5305407191",
@@ -421,7 +538,18 @@
     "lat": 53.9050407,
     "lon": 27.5397183,
     "source": "https://www.openstreetmap.org/node/5305407191",
-    "address": "Кальварыйская вуліца, 1"
+    "address": "Кальварыйская вуліца, 1",
+    "openingHours": "Mo-Su 09:00-21:00",
+    "website": "https://t-rexstudio.by/",
+    "phone": "+375297730668",
+    "sports": [
+      "fitness",
+      "yoga",
+      "pilates",
+      "trx",
+      "stretching",
+      "zumba"
+    ]
   },
   {
     "id": "node/3943794240",
@@ -431,7 +559,10 @@
     "lat": 53.8804549,
     "lon": 27.5574982,
     "source": "https://www.openstreetmap.org/node/3943794240",
-    "address": "вуліца Ляўкова, 9"
+    "address": "вуліца Ляўкова, 9",
+    "openingHours": "Mo-Fr 07:30-22:30; Sa 09:00-15:00; Su 10:00-19:00",
+    "website": "http://klukvagym.by/",
+    "wheelchair": "no"
   },
   {
     "id": "node/6420498153",
@@ -441,7 +572,15 @@
     "lat": 53.9023616,
     "lon": 27.5219222,
     "source": "https://www.openstreetmap.org/node/6420498153",
-    "address": "Харкаўская вуліца, 15"
+    "address": "Харкаўская вуліца, 15",
+    "openingHours": "Mo-Sa 09:00-22:00",
+    "website": "http://vk.com/club31079804",
+    "phone": "+375 29 991 71 74",
+    "sports": [
+      "crossfit",
+      "gymnastics",
+      "fitness"
+    ]
   },
   {
     "id": "node/11345957656",
@@ -450,7 +589,10 @@
     "country": "Казахстан",
     "lat": 43.2380089,
     "lon": 76.8962067,
-    "source": "https://www.openstreetmap.org/node/11345957656"
+    "source": "https://www.openstreetmap.org/node/11345957656",
+    "openingHours": "Mo-Fr 06:00-23:00; Sa-Su 08:00-21:00",
+    "website": "https://tfit.kz/",
+    "phone": "+7 727 355 1777"
   },
   {
     "id": "node/4357598493",
@@ -459,7 +601,9 @@
     "country": "Казахстан",
     "lat": 43.2481485,
     "lon": 76.9365339,
-    "source": "https://www.openstreetmap.org/node/4357598493"
+    "source": "https://www.openstreetmap.org/node/4357598493",
+    "website": "https://krida.kz/",
+    "phone": "+7 701 971 71 91"
   },
   {
     "id": "node/11925929569",
@@ -468,7 +612,9 @@
     "country": "Казахстан",
     "lat": 43.2353743,
     "lon": 76.8926507,
-    "source": "https://www.openstreetmap.org/node/11925929569"
+    "source": "https://www.openstreetmap.org/node/11925929569",
+    "openingHours": "Mo-Fr 07:00-21:15",
+    "phone": "+7 777 466 0606"
   },
   {
     "id": "node/12534806901",
@@ -477,7 +623,9 @@
     "country": "Грузия",
     "lat": 41.6922076,
     "lon": 44.8211795,
-    "source": "https://www.openstreetmap.org/node/12534806901"
+    "source": "https://www.openstreetmap.org/node/12534806901",
+    "openingHours": "Mo-Su 08:00-01:00",
+    "website": "https://www.gym13.ge/"
   },
   {
     "id": "node/13170542803",
@@ -486,7 +634,9 @@
     "country": "Грузия",
     "lat": 41.7073589,
     "lon": 44.78585,
-    "source": "https://www.openstreetmap.org/node/13170542803"
+    "source": "https://www.openstreetmap.org/node/13170542803",
+    "openingHours": "Tu-Th 07:00-00:00; Sa-Su 09:00-23:00; Mo, Fr 07:00-23:00",
+    "phone": "+995 32 291 48 88"
   },
   {
     "id": "node/11260341967",
@@ -495,7 +645,8 @@
     "country": "Грузия",
     "lat": 41.7000845,
     "lon": 44.7946671,
-    "source": "https://www.openstreetmap.org/node/11260341967"
+    "source": "https://www.openstreetmap.org/node/11260341967",
+    "openingHours": "Mo-Sa 09:00-22:00; Su off"
   },
   {
     "id": "node/4957570222",
@@ -505,7 +656,10 @@
     "lat": 40.1774053,
     "lon": 44.5070996,
     "source": "https://www.openstreetmap.org/node/4957570222",
-    "address": "Զաքյան փողոց, 6"
+    "address": "Զաքյան փողոց, 6",
+    "openingHours": "Mo-Sa 09:00-23:00; Su 09:00-21:00",
+    "phone": "+374 43 131315",
+    "wheelchair": "no"
   },
   {
     "id": "node/5519411726",
@@ -515,7 +669,9 @@
     "lat": 40.1855582,
     "lon": 44.5238202,
     "source": "https://www.openstreetmap.org/node/5519411726",
-    "address": "Ավետիք Իսահակյան փողոց, 14"
+    "address": "Ավետիք Իսահակյան փողոց, 14",
+    "openingHours": "24/7",
+    "phone": "+374 99 71 01 71"
   },
   {
     "id": "node/5287192822",
@@ -525,7 +681,12 @@
     "lat": 40.1766436,
     "lon": 44.5245259,
     "source": "https://www.openstreetmap.org/node/5287192822",
-    "address": "Ալեք Մանուկյանի փողոց, 9"
+    "address": "Ալեք Մանուկյանի փողոց, 9",
+    "openingHours": "Mo-Sat 08:00-22:00; Sun 09:00-20:00",
+    "phone": "+374 (010) 501030",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/11081070113",
@@ -534,7 +695,12 @@
     "country": "Армения",
     "lat": 40.1711462,
     "lon": 44.5098523,
-    "source": "https://www.openstreetmap.org/node/11081070113"
+    "source": "https://www.openstreetmap.org/node/11081070113",
+    "openingHours": "Mo-Sa 08:30-23:00",
+    "phone": "+374 96 410976",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/10248303347",
@@ -553,7 +719,9 @@
     "lat": 51.5162629,
     "lon": -0.1369482,
     "source": "https://www.openstreetmap.org/node/12387679929",
-    "address": "Oxford Street, 120"
+    "address": "Oxford Street, 120",
+    "openingHours": "Mo-Fr 06:00-22:00; Sa,Su 08:00-20:00",
+    "website": "https://www.thegymgroup.com/find-a-gym/north-london-gyms/london-oxford-street/"
   },
   {
     "id": "node/8864517625",
@@ -563,7 +731,9 @@
     "lat": 51.5038647,
     "lon": -0.1095356,
     "source": "https://www.openstreetmap.org/node/8864517625",
-    "address": "Brad Street, 11-15"
+    "address": "Brad Street, 11-15",
+    "openingHours": "24/7",
+    "website": "https://www.puregym.com/gyms/london-waterloo/"
   },
   {
     "id": "node/6175947592",
@@ -573,7 +743,11 @@
     "lat": 51.5195758,
     "lon": -0.141201,
     "source": "https://www.openstreetmap.org/node/6175947592",
-    "address": "Great Titchfield Street, 83"
+    "address": "Great Titchfield Street, 83",
+    "website": "https://www.ten.co.uk/",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/6347782775",
@@ -583,7 +757,8 @@
     "lat": 51.5186275,
     "lon": -0.1561308,
     "source": "https://www.openstreetmap.org/node/6347782775",
-    "address": "Baker Street, 55"
+    "address": "Baker Street, 55",
+    "website": "https://www.dwfitnessfirst.com/find-a-gym/london-baker-street/"
   },
   {
     "id": "node/8008319569",
@@ -593,7 +768,12 @@
     "lat": 51.5001974,
     "lon": -0.1605511,
     "source": "https://www.openstreetmap.org/node/8008319569",
-    "address": "Pavilion Road, 23"
+    "address": "Pavilion Road, 23",
+    "website": "https://www.core-collective.co.uk/",
+    "phone": "+44 20 7235 0608",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/11861571969",
@@ -603,7 +783,10 @@
     "lat": 48.8569417,
     "lon": 2.3731612,
     "source": "https://www.openstreetmap.org/node/11861571969",
-    "address": "Rue Froment, 6"
+    "address": "Rue Froment, 6",
+    "openingHours": "Mo-Su 06:00-22:30",
+    "website": "https://www.basic-fit.com/fr-fr/clubs/basic-fit-paris-rue-froment-f924132d08544d51be26eab0e8d8ad1b.html",
+    "phone": "+33 3 66 33 33 44"
   },
   {
     "id": "node/1790036423",
@@ -613,7 +796,11 @@
     "lat": 48.8667969,
     "lon": 2.3674379,
     "source": "https://www.openstreetmap.org/node/1790036423",
-    "address": "Avenue de la République, 5"
+    "address": "Avenue de la République, 5",
+    "openingHours": "Mo-Su,PH 00:00-00:00",
+    "website": "https://www.fitnesspark.fr/club/paris-republique/",
+    "phone": "+33 1 85 65 19 03",
+    "wheelchair": "yes"
   },
   {
     "id": "node/11207324517",
@@ -623,7 +810,14 @@
     "lat": 48.8583687,
     "lon": 2.3757169,
     "source": "https://www.openstreetmap.org/node/11207324517",
-    "address": "Rue Bréguet, 37"
+    "address": "Rue Bréguet, 37",
+    "website": "https://www.crossfit.com/gym/15611/crossfit-original-addicts",
+    "phone": "+33 9 53 80 59 28",
+    "sports": [
+      "crossfit",
+      "gym",
+      "weightlifting"
+    ]
   },
   {
     "id": "node/530272869",
@@ -633,7 +827,13 @@
     "lat": 48.8510187,
     "lon": 2.3762208,
     "source": "https://www.openstreetmap.org/node/530272869",
-    "address": "Rue Traversière, 80"
+    "address": "Rue Traversière, 80",
+    "openingHours": "Mo-Fr 07:00-22:30; Sa,Su 09:00-19:00",
+    "website": "https://www.cerclesdelaforme.com/",
+    "phone": "+33 1 43 07 09 09",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/3940340862",
@@ -643,7 +843,14 @@
     "lat": 48.8719306,
     "lon": 2.3280816,
     "source": "https://www.openstreetmap.org/node/3940340862",
-    "address": "Rue de Caumartin, 33"
+    "address": "Rue de Caumartin, 33",
+    "openingHours": "Mo-Fr 10:00-21:00; Sa 09:00-14:00",
+    "website": "https://www.elancia.fr/salle-de-sport-paris-opera/",
+    "phone": "+33 1 81 69 72 06",
+    "sports": [
+      "fitness"
+    ],
+    "wheelchair": "yes"
   },
   {
     "id": "node/9728794514",
@@ -653,7 +860,10 @@
     "lat": 52.5209499,
     "lon": 13.4041015,
     "source": "https://www.openstreetmap.org/node/9728794514",
-    "address": "Spandauer Straße, 4"
+    "address": "Spandauer Straße, 4",
+    "openingHours": "Mo-Fr 08:00-22:00; Sa,Su 10:00-20:00",
+    "website": "https://www.ladycompany.de/",
+    "phone": "+493024020677"
   },
   {
     "id": "node/5656522305",
@@ -663,7 +873,10 @@
     "lat": 52.5245352,
     "lon": 13.4102247,
     "source": "https://www.openstreetmap.org/node/5656522305",
-    "address": "Rosa-Luxemburg-Straße, 14"
+    "address": "Rosa-Luxemburg-Straße, 14",
+    "openingHours": "PH,Mo-Su 06:00-23:00",
+    "website": "https://evofitness.de/clubs/berlin-mitte",
+    "wheelchair": "no"
   },
   {
     "id": "node/4420021957",
@@ -673,7 +886,14 @@
     "lat": 52.5230415,
     "lon": 13.4161276,
     "source": "https://www.openstreetmap.org/node/4420021957",
-    "address": "Alexanderstraße, 7"
+    "address": "Alexanderstraße, 7",
+    "openingHours": "24/7",
+    "website": "https://www.fitx.de/studio/berlin-alexanderplatz",
+    "phone": "+49 30 28096453",
+    "sports": [
+      "fitness"
+    ],
+    "wheelchair": "yes"
   },
   {
     "id": "node/11201598334",
@@ -683,7 +903,16 @@
     "lat": 52.5296568,
     "lon": 13.4159391,
     "source": "https://www.openstreetmap.org/node/11201598334",
-    "address": "Saarbrücker Straße, 4"
+    "address": "Saarbrücker Straße, 4",
+    "openingHours": "Mo-Fr 06:00-23:00; Sa-Su 08:00-22:00",
+    "website": "https://johnreed.fitness/clubs/berlin-boetzow",
+    "sports": [
+      "yoga",
+      "fitness",
+      "running",
+      "swimming"
+    ],
+    "wheelchair": "no"
   },
   {
     "id": "node/12799947701",
@@ -693,7 +922,10 @@
     "lat": 52.5262331,
     "lon": 13.384476,
     "source": "https://www.openstreetmap.org/node/12799947701",
-    "address": "Hannoversche Straße, 25"
+    "address": "Hannoversche Straße, 25",
+    "openingHours": "Mo, We, Fr 07:00-12:00, 15:00-21:00; Tu, Th 10:00-21:00; Sa 10:00-14:00; Su 14:00-18:00",
+    "website": "https://www.hochschulsport.hu-berlin.de/de/campusfit-hu-gym",
+    "phone": "+49 30 209346111"
   },
   {
     "id": "node/3946850023",
@@ -703,7 +935,8 @@
     "lat": 40.4191861,
     "lon": -3.7021351,
     "source": "https://www.openstreetmap.org/node/3946850023",
-    "address": "Calle de la Montera, 41"
+    "address": "Calle de la Montera, 41",
+    "website": "https://www.basic-fit.com/es-es/gimnasios/madrid-montera"
   },
   {
     "id": "node/7208234788",
@@ -713,7 +946,13 @@
     "lat": 40.4149431,
     "lon": -3.7091922,
     "source": "https://www.openstreetmap.org/node/7208234788",
-    "address": "Calle Conde de Miranda, 1"
+    "address": "Calle Conde de Miranda, 1",
+    "openingHours": "Mo-Fr 07:00-23:00; Sa 09:00-20:00; Su 09:00-15:00; PH 09:00-15:00",
+    "website": "https://www.vivagym.com/es-es/gimnasios/madrid/capital/plaza-mayor/",
+    "sports": [
+      "fitness",
+      "gymnastics"
+    ]
   },
   {
     "id": "node/4703521772",
@@ -723,7 +962,9 @@
     "lat": 40.4213033,
     "lon": -3.6977601,
     "source": "https://www.openstreetmap.org/node/4703521772",
-    "address": "Calle de San Marcos, 31"
+    "address": "Calle de San Marcos, 31",
+    "website": "https://www.fitclubmadrid.com/",
+    "phone": "+34 915 994 120"
   },
   {
     "id": "node/3112587022",
@@ -733,7 +974,8 @@
     "lat": 40.4212193,
     "lon": -3.7214587,
     "source": "https://www.openstreetmap.org/node/3112587022",
-    "address": "Paseo de la Florida, 11"
+    "address": "Paseo de la Florida, 11",
+    "website": "https://www.basic-fit.com/es-es/gimnasio/basic-fit-madrid-paseo-de-la-florida-f66c2398fcc64556a32115cd10af0db7.html?66c2398fcc64556a32115cd10af0db7"
   },
   {
     "id": "node/13647668841",
@@ -743,7 +985,10 @@
     "lat": 40.3977932,
     "lon": -3.6964115,
     "source": "https://www.openstreetmap.org/node/13647668841",
-    "address": "Calle de la Batalla del Salado, 53"
+    "address": "Calle de la Batalla del Salado, 53",
+    "openingHours": "Mo-Fr 06:45-22:30; Sa-Su 08:45-14:00",
+    "website": "https://jgfitness.es/centros/delicias/",
+    "phone": "+34 672 831 428"
   },
   {
     "id": "node/5884051160",
@@ -753,7 +998,15 @@
     "lat": 41.0469941,
     "lon": 29.009313,
     "source": "https://www.openstreetmap.org/node/5884051160",
-    "address": "Saray Caddesi, 5"
+    "address": "Saray Caddesi, 5",
+    "openingHours": "09:00-22:00",
+    "website": "https://conradhotels3.hilton.com/en/hotels/turkey/conrad-istanbul-bosphorus-ISTHCCI/amenities/spa.html?WT.mc_id=zELWAKN0EMEA1CI2DMH3LocalSearch4DGGenericx6ISTHCCI",
+    "phone": "+90 212 310 26 29",
+    "sports": [
+      "swimming",
+      "fitness",
+      "tennis"
+    ]
   },
   {
     "id": "node/7103717885",
@@ -762,7 +1015,10 @@
     "country": "Турция",
     "lat": 41.0333031,
     "lon": 28.9766848,
-    "source": "https://www.openstreetmap.org/node/7103717885"
+    "source": "https://www.openstreetmap.org/node/7103717885",
+    "openingHours": "Mo-Fr 10:00-22:00; Sa 10:00-21:00",
+    "website": "http://www.taksimflashgym.com/",
+    "phone": "+90 212 249 53 47"
   },
   {
     "id": "node/6848335485",
@@ -771,7 +1027,9 @@
     "country": "Турция",
     "lat": 41.0261338,
     "lon": 28.9761697,
-    "source": "https://www.openstreetmap.org/node/6848335485"
+    "source": "https://www.openstreetmap.org/node/6848335485",
+    "website": "https://www.noagym.com/",
+    "phone": "+902122936969"
   },
   {
     "id": "node/14257186255",
@@ -781,7 +1039,12 @@
     "lat": 41.8889916,
     "lon": 12.5005532,
     "source": "https://www.openstreetmap.org/node/14257186255",
-    "address": "Via Labicana, 29"
+    "address": "Via Labicana, 29",
+    "openingHours": "06:30-20:30",
+    "phone": "+393490027636",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/10285997509",
@@ -800,7 +1063,12 @@
     "lat": 52.3759659,
     "lon": 4.8806807,
     "source": "https://www.openstreetmap.org/node/13397455222",
-    "address": "Egelantiersgracht, 424"
+    "address": "Egelantiersgracht, 424",
+    "website": "https://sculptclub.nl/",
+    "phone": "+31 6 8317 8934",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/13243044042",
@@ -810,7 +1078,12 @@
     "lat": 52.3811546,
     "lon": 4.8912387,
     "source": "https://www.openstreetmap.org/node/13243044042",
-    "address": "Haarlemmer Houttuinen, 37-43"
+    "address": "Haarlemmer Houttuinen, 37-43",
+    "openingHours": "Mo-Fr 07:00-23:00; Sa-Su 08:00-21:00",
+    "website": "https://www.sportcity.nl/amsterdam/hht",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/2736376617",
@@ -820,7 +1093,13 @@
     "lat": 52.3626148,
     "lon": 4.8950798,
     "source": "https://www.openstreetmap.org/node/2736376617",
-    "address": "Kerkstraat, 303A"
+    "address": "Kerkstraat, 303A",
+    "openingHours": "Mo-Fr 06:00-22:00, Sa-Su 07:00-18:00",
+    "website": "https://www.wearebeyond.nl/",
+    "phone": "+31 6 45992378",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/2809441348",
@@ -830,7 +1109,8 @@
     "lat": 52.3630645,
     "lon": 4.877177,
     "source": "https://www.openstreetmap.org/node/2809441348",
-    "address": "Overtoom, 43"
+    "address": "Overtoom, 43",
+    "website": "https://www.basic-fit.com/nl-nl/clubs/basic-fit-amsterdam-overtoom-ladies-870e5b598e4445ef8ede94b2e0c4cb3f.html"
   },
   {
     "id": "node/2817514794",
@@ -840,7 +1120,12 @@
     "lat": 52.3573925,
     "lon": 4.8992569,
     "source": "https://www.openstreetmap.org/node/2817514794",
-    "address": "Van Woustraat, 4-H"
+    "address": "Van Woustraat, 4-H",
+    "openingHours": "Mo-Su 07:00-23:00",
+    "website": "https://trainmore.com/nl-NL/clubs/amsterdam/van-woustraat/",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/3632905505",
@@ -850,7 +1135,10 @@
     "lat": 60.1647632,
     "lon": 24.9329307,
     "source": "https://www.openstreetmap.org/node/3632905505",
-    "address": "Albertinkatu, 29"
+    "address": "Albertinkatu, 29",
+    "openingHours": "24/7",
+    "website": "https://fi.fitness24seven.com/",
+    "phone": "+35893489701"
   },
   {
     "id": "node/8831931929",
@@ -860,7 +1148,9 @@
     "lat": 60.1844734,
     "lon": 24.9607846,
     "source": "https://www.openstreetmap.org/node/8831931929",
-    "address": "Hämeentie, 15"
+    "address": "Hämeentie, 15",
+    "website": "https://www.kallio.ole.fit/",
+    "phone": "+358 9 7733025"
   },
   {
     "id": "node/9508284217",
@@ -870,7 +1160,8 @@
     "lat": 60.1717526,
     "lon": 24.947891,
     "source": "https://www.openstreetmap.org/node/9508284217",
-    "address": "Kaisaniemenkatu, 7"
+    "address": "Kaisaniemenkatu, 7",
+    "openingHours": "Mo-Th 16:00-19:00"
   },
   {
     "id": "node/603811820",
@@ -880,7 +1171,11 @@
     "lat": 60.1791743,
     "lon": 24.9263083,
     "source": "https://www.openstreetmap.org/node/603811820",
-    "address": "Töölönkatu, 21"
+    "address": "Töölönkatu, 21",
+    "openingHours": "Mo-Th 07:00-21:00; Fr 07:00-19:00; Sa 07:00-15:00; Su 10:00-15:00",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/6636633095",
@@ -889,7 +1184,8 @@
     "country": "Финляндия",
     "lat": 60.1775003,
     "lon": 24.9246933,
-    "source": "https://www.openstreetmap.org/node/6636633095"
+    "source": "https://www.openstreetmap.org/node/6636633095",
+    "openingHours": "Mo-Fr 07:00-22:00; Sa 10:00-18:00; Su 10:00-20:00"
   },
   {
     "id": "node/13958820932",
@@ -899,7 +1195,10 @@
     "lat": 40.7518533,
     "lon": -73.9910829,
     "source": "https://www.openstreetmap.org/node/13958820932",
-    "address": "West 35th Street, 220"
+    "address": "West 35th Street, 220",
+    "openingHours": "Mo-Fr 05:00-23:00; Sa-Su 07:00-19:00",
+    "website": "https://www.planetfitness.com/gyms/manhattan-herald-square-ny",
+    "phone": "+1-646-518-0330"
   },
   {
     "id": "node/2714777513",
@@ -909,7 +1208,9 @@
     "lat": 40.7494009,
     "lon": -73.9756955,
     "source": "https://www.openstreetmap.org/node/2714777513",
-    "address": "3rd Avenue, 600"
+    "address": "3rd Avenue, 600",
+    "openingHours": "24/7",
+    "website": "https://www.puregym.com/us/gyms/ny/new-york-600-third-avenue"
   },
   {
     "id": "node/2623873427",
@@ -919,7 +1220,8 @@
     "lat": 40.7445345,
     "lon": -73.9961958,
     "source": "https://www.openstreetmap.org/node/2623873427",
-    "address": "West 23rd Street, 215"
+    "address": "West 23rd Street, 215",
+    "website": "https://www.gymunyc.com/"
   },
   {
     "id": "node/11242273442",
@@ -929,7 +1231,9 @@
     "lat": 40.7571733,
     "lon": -73.9814382,
     "source": "https://www.openstreetmap.org/node/11242273442",
-    "address": "6th Avenue, 1180"
+    "address": "6th Avenue, 1180",
+    "website": "https://www.orangetheory.com/en-us/locations/new-york/new-york/1180-6th-ave",
+    "phone": "+1 646-699-3757"
   },
   {
     "id": "node/10879790521",
@@ -939,7 +1243,9 @@
     "lat": 40.7582186,
     "lon": -73.9917081,
     "source": "https://www.openstreetmap.org/node/10879790521",
-    "address": "West 42nd Street, 345"
+    "address": "West 42nd Street, 345",
+    "website": "https://midcitygym.com/",
+    "phone": "+1-212-757-0850"
   },
   {
     "id": "node/4995551548",
@@ -949,7 +1255,9 @@
     "lat": 34.0492348,
     "lon": -118.2511349,
     "source": "https://www.openstreetmap.org/node/4995551548",
-    "address": "South Broadway, 437"
+    "address": "South Broadway, 437",
+    "website": "https://www.planetfitness.com/gyms/los-angeles-dtla-ca-1225",
+    "phone": "+1-213-699-0030"
   },
   {
     "id": "node/13003903721",
@@ -959,7 +1267,13 @@
     "lat": 34.061439,
     "lon": -118.243994,
     "source": "https://www.openstreetmap.org/node/13003903721",
-    "address": "West Cesar East Chavez Avenue, 701"
+    "address": "West Cesar East Chavez Avenue, 701",
+    "openingHours": "Mo-Th 05:00-23:00; Fr 05:00-22:00; Sa-Su 07:00-22:00",
+    "website": "https://www.eosfitness.com/gym/los-angeles-downtown-la-cesar-chavez",
+    "phone": "+1-213-528-3132",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/13606495387",
@@ -969,7 +1283,12 @@
     "lat": 34.0669562,
     "lon": -118.2371709,
     "source": "https://www.openstreetmap.org/node/13606495387",
-    "address": "North Hill Street, 990"
+    "address": "North Hill Street, 990",
+    "website": "https://fitbodybootcamp.com/locations/chinatown-los-angeles-ca/",
+    "phone": "+1-213-585-7564",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/6488832431",
@@ -989,7 +1308,8 @@
     "lat": 34.0520016,
     "lon": -118.2578992,
     "source": "https://www.openstreetmap.org/node/6488836233",
-    "address": "Figueroa Street, 515"
+    "address": "Figueroa Street, 515",
+    "phone": "+1 213-279-2900"
   },
   {
     "id": "node/4424945989",
@@ -999,7 +1319,10 @@
     "lat": 19.4211677,
     "lon": -99.1698369,
     "source": "https://www.openstreetmap.org/node/4424945989",
-    "address": "Calle Puebla, 289"
+    "address": "Calle Puebla, 289",
+    "openingHours": "Mo-Sa 06:00-22:00;Su 00:00-00:00",
+    "website": "http://romagym.mx/",
+    "phone": "55255323"
   },
   {
     "id": "node/13514879102",
@@ -1018,7 +1341,9 @@
     "country": "Мексика",
     "lat": 19.4250164,
     "lon": -99.1535416,
-    "source": "https://www.openstreetmap.org/node/14341761301"
+    "source": "https://www.openstreetmap.org/node/14341761301",
+    "address": "Av. Cuauhtémoc 16, Doctores, Cuauhtémoc, 06720 Ciudad de México, CDMX",
+    "openingHours": "Mo-Sa 05:30-11:00"
   },
   {
     "id": "node/13530564312",
@@ -1027,7 +1352,8 @@
     "country": "Мексика",
     "lat": 19.4340773,
     "lon": -99.166237,
-    "source": "https://www.openstreetmap.org/node/13530564312"
+    "source": "https://www.openstreetmap.org/node/13530564312",
+    "openingHours": "24/7"
   },
   {
     "id": "node/7393066124",
@@ -1046,7 +1372,12 @@
     "lat": 43.6526916,
     "lon": -79.3738333,
     "source": "https://www.openstreetmap.org/node/4691663364",
-    "address": "Richmond Street East, B1-103"
+    "address": "Richmond Street East, B1-103",
+    "website": "https://www.crossfit6s.com/",
+    "phone": "+1-416-518-5746",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/14294597601",
@@ -1056,7 +1387,10 @@
     "lat": 43.6487238,
     "lon": -79.3917773,
     "source": "https://www.openstreetmap.org/node/14294597601",
-    "address": "Richmond Street West, 267"
+    "address": "Richmond Street West, 267",
+    "openingHours": "Mo-Fr 05:00-23:00; Sa-Su 07:00-20:30",
+    "website": "http://goodlifefitness.com/",
+    "phone": "+1-416-591-1315"
   },
   {
     "id": "node/3778077742",
@@ -1066,7 +1400,9 @@
     "lat": 43.6636031,
     "lon": -79.3842132,
     "source": "https://www.openstreetmap.org/node/3778077742",
-    "address": "Yonge Street, 518"
+    "address": "Yonge Street, 518",
+    "website": "https://www.telomerefitness.com/",
+    "phone": "+1-416-900-9679"
   },
   {
     "id": "node/13046701781",
@@ -1076,7 +1412,8 @@
     "lat": 43.6474858,
     "lon": -79.3980643,
     "source": "https://www.openstreetmap.org/node/13046701781",
-    "address": "Richmond Street West, 477"
+    "address": "Richmond Street West, 477",
+    "website": "https://www.studio-fitness.com/"
   },
   {
     "id": "node/12326896495",
@@ -1086,7 +1423,13 @@
     "lat": 43.6370941,
     "lon": -79.3965277,
     "source": "https://www.openstreetmap.org/node/12326896495",
-    "address": "Queens Quay West, 550"
+    "address": "Queens Quay West, 550",
+    "openingHours": "06:00-11:00",
+    "website": "http://commonground416.com/",
+    "phone": "+16474607880",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/7850807428",
@@ -1096,7 +1439,11 @@
     "lat": -23.5590082,
     "lon": -46.637662,
     "source": "https://www.openstreetmap.org/node/7850807428",
-    "address": "Avenida da Liberdade, 720"
+    "address": "Avenida da Liberdade, 720",
+    "openingHours": "24/7",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/7017272739",
@@ -1106,7 +1453,10 @@
     "lat": -23.54164,
     "lon": -46.6391668,
     "source": "https://www.openstreetmap.org/node/7017272739",
-    "address": "Avenida Ipiranga, 972"
+    "address": "Avenida Ipiranga, 972",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/4690390952",
@@ -1116,7 +1466,10 @@
     "lat": -23.5401145,
     "lon": -46.6368944,
     "source": "https://www.openstreetmap.org/node/4690390952",
-    "address": "Avenida Ipiranga, 1258"
+    "address": "Avenida Ipiranga, 1258",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/4697644928",
@@ -1126,7 +1479,10 @@
     "lat": -23.5414579,
     "lon": -46.6421256,
     "source": "https://www.openstreetmap.org/node/4697644928",
-    "address": "Avenida São João, 869"
+    "address": "Avenida São João, 869",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/10909904291",
@@ -1136,7 +1492,11 @@
     "lat": -23.5514515,
     "lon": -46.6503282,
     "source": "https://www.openstreetmap.org/node/10909904291",
-    "address": "Rua Augusta, 453"
+    "address": "Rua Augusta, 453",
+    "openingHours": "24/7",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/9534521473",
@@ -1146,7 +1506,9 @@
     "lat": -34.620079,
     "lon": -58.3757477,
     "source": "https://www.openstreetmap.org/node/9534521473",
-    "address": "Chacabuco, 1034"
+    "address": "Chacabuco, 1034",
+    "website": "https://bayrescentergym.com.ar/",
+    "phone": "+5491160865400"
   },
   {
     "id": "node/6375692118",
@@ -1156,7 +1518,8 @@
     "lat": -34.6140731,
     "lon": -58.391885,
     "source": "https://www.openstreetmap.org/node/6375692118",
-    "address": "Avenida Entre Ríos, 419"
+    "address": "Avenida Entre Ríos, 419",
+    "openingHours": "Mo-Fr 07:00-23:00; Sa 09:00-19:00; Su off"
   },
   {
     "id": "node/4708401351",
@@ -1166,7 +1529,10 @@
     "lat": -34.5959413,
     "lon": -58.3952272,
     "source": "https://www.openstreetmap.org/node/4708401351",
-    "address": "Avenida Santa Fe, 1924"
+    "address": "Avenida Santa Fe, 1924",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/3054525648",
@@ -1176,7 +1542,10 @@
     "lat": -34.5968087,
     "lon": -58.3989097,
     "source": "https://www.openstreetmap.org/node/3054525648",
-    "address": "Presidente José Evaristo Uriburu, 1012"
+    "address": "Presidente José Evaristo Uriburu, 1012",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/4621460989",
@@ -1186,7 +1555,8 @@
     "lat": -34.6230941,
     "lon": -58.372129,
     "source": "https://www.openstreetmap.org/node/4621460989",
-    "address": "Cochabamba, 458"
+    "address": "Cochabamba, 458",
+    "phone": "+54 11 4307-9034"
   },
   {
     "id": "node/13484695001",
@@ -1196,7 +1566,8 @@
     "lat": 4.6505721,
     "lon": -74.0634684,
     "source": "https://www.openstreetmap.org/node/13484695001",
-    "address": "Avenida Carrera 13, #63A-61"
+    "address": "Avenida Carrera 13, #63A-61",
+    "openingHours": "Mo-Th 05:00-22:00; Fr 05:00-21:00; Sa 07:00-17:00; Su 08:00-17:00"
   },
   {
     "id": "node/5133615334",
@@ -1233,7 +1604,8 @@
     "country": "Колумбия",
     "lat": 4.6442754,
     "lon": -74.0645029,
-    "source": "https://www.openstreetmap.org/node/5173759083"
+    "source": "https://www.openstreetmap.org/node/5173759083",
+    "address": "Carrera 13"
   },
   {
     "id": "node/4335667345",
@@ -1243,7 +1615,13 @@
     "lat": -12.1086541,
     "lon": -77.0353541,
     "source": "https://www.openstreetmap.org/node/4335667345",
-    "address": "Avenida Santa Cruz, 585"
+    "address": "Avenida Santa Cruz, 585",
+    "openingHours": "Mo-We 06:00-21:00; Th 06:00-22:00; Fr 06:00-14:00, 17:00-21:00; Sa 08:00-12:00",
+    "website": "https://www.tamaraditella.com/",
+    "phone": "+511 4420255",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/3795523179",
@@ -1252,7 +1630,12 @@
     "country": "Перу",
     "lat": -12.1294765,
     "lon": -77.0220782,
-    "source": "https://www.openstreetmap.org/node/3795523179"
+    "source": "https://www.openstreetmap.org/node/3795523179",
+    "website": "https://www.bodytechperu.com/",
+    "phone": "+51 1 7173257",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/4335834575",
@@ -1261,7 +1644,8 @@
     "country": "Перу",
     "lat": -12.1193243,
     "lon": -77.0349447,
-    "source": "https://www.openstreetmap.org/node/4335834575"
+    "source": "https://www.openstreetmap.org/node/4335834575",
+    "address": "Avenida José Pardo"
   },
   {
     "id": "node/7668121042",
@@ -1280,7 +1664,9 @@
     "lat": -12.1184982,
     "lon": -77.0350561,
     "source": "https://www.openstreetmap.org/node/5980467186",
-    "address": "Calle Elias Aguirre, 151"
+    "address": "Calle Elias Aguirre, 151",
+    "openingHours": "Mo-Fr 06:00-23:00; Sa 08:00-18:50; Su 10:00-16:00",
+    "website": "https://smartfit.com.pe/"
   },
   {
     "id": "node/6114184767",
@@ -1289,7 +1675,8 @@
     "country": "Чили",
     "lat": -33.4468728,
     "lon": -70.6472606,
-    "source": "https://www.openstreetmap.org/node/6114184767"
+    "source": "https://www.openstreetmap.org/node/6114184767",
+    "address": "San Francisco"
   },
   {
     "id": "node/6097016294",
@@ -1298,7 +1685,8 @@
     "country": "Чили",
     "lat": -33.4499333,
     "lon": -70.6432509,
-    "source": "https://www.openstreetmap.org/node/6097016294"
+    "source": "https://www.openstreetmap.org/node/6097016294",
+    "address": "San Isidro"
   },
   {
     "id": "node/13089489603",
@@ -1308,7 +1696,8 @@
     "lat": -33.4425033,
     "lon": -70.6520633,
     "source": "https://www.openstreetmap.org/node/13089489603",
-    "address": "Bandera, 76"
+    "address": "Bandera, 76",
+    "website": "https://mindfit.cl/"
   },
   {
     "id": "node/12824921798",
@@ -1328,7 +1717,10 @@
     "lat": -33.9177256,
     "lon": 18.4305273,
     "source": "https://www.openstreetmap.org/node/9617081753",
-    "address": "Rua Bartholomeu Dias Street, 17"
+    "address": "Rua Bartholomeu Dias Street, 17",
+    "openingHours": "Mo 06:00-20:00; Tu-Th 05:00-22:00; Fr 05:00-21:00; Sa-Su 06:00-20:00",
+    "website": "https://www.virginactive.co.za/gyms/cape-town-foreshore/",
+    "phone": "+27 21 495 8369"
   },
   {
     "id": "node/1954472739",
@@ -1355,7 +1747,8 @@
     "country": "Кения",
     "lat": -1.2740835,
     "lon": 36.8217987,
-    "source": "https://www.openstreetmap.org/node/12163759213"
+    "source": "https://www.openstreetmap.org/node/12163759213",
+    "phone": "+254 113 724182"
   },
   {
     "id": "node/12311919501",
@@ -1373,7 +1766,10 @@
     "country": "ОАЭ",
     "lat": 25.185024,
     "lon": 55.278818,
-    "source": "https://www.openstreetmap.org/node/7200197658"
+    "source": "https://www.openstreetmap.org/node/7200197658",
+    "openingHours": "Mo-Su 05:30-23:00",
+    "website": "https://ufcgym.me/",
+    "phone": "+971 800 832496"
   },
   {
     "id": "node/4912923803",
@@ -1382,7 +1778,8 @@
     "country": "ОАЭ",
     "lat": 25.1854117,
     "lon": 55.2622364,
-    "source": "https://www.openstreetmap.org/node/4912923803"
+    "source": "https://www.openstreetmap.org/node/4912923803",
+    "address": "Al Sa'ada Street"
   },
   {
     "id": "node/13442682946",
@@ -1391,7 +1788,10 @@
     "country": "Индия",
     "lat": 28.6343344,
     "lon": 77.2194332,
-    "source": "https://www.openstreetmap.org/node/13442682946"
+    "source": "https://www.openstreetmap.org/node/13442682946",
+    "address": "Connaught Place, 37;38",
+    "openingHours": "24/7",
+    "wheelchair": "no"
   },
   {
     "id": "node/12896559017",
@@ -1410,7 +1810,9 @@
     "lat": 1.2938662,
     "lon": 103.8425351,
     "source": "https://www.openstreetmap.org/node/12661931501",
-    "address": "River Valley Road, 222"
+    "address": "River Valley Road, 222",
+    "website": "http://www.goldsgym.com.sg/",
+    "phone": "+6587548785"
   },
   {
     "id": "node/7728421662",
@@ -1420,7 +1822,10 @@
     "lat": 1.3071178,
     "lon": 103.8587359,
     "source": "https://www.openstreetmap.org/node/7728421662",
-    "address": "King George's Avenue, 1"
+    "address": "King George's Avenue, 1",
+    "openingHours": "24/7",
+    "website": "https://www.anytimefitness.sg/gyms/sg-0049/jalan-besar-central-singapore-s208557/",
+    "phone": "+65 9788 9620"
   },
   {
     "id": "node/3756914165",
@@ -1430,7 +1835,9 @@
     "lat": 1.2825202,
     "lon": 103.8466344,
     "source": "https://www.openstreetmap.org/node/3756914165",
-    "address": "Club Street, 21"
+    "address": "Club Street, 21",
+    "website": "https://ufit.com.sg/",
+    "phone": "+65 62255059"
   },
   {
     "id": "node/13482042120",
@@ -1440,7 +1847,10 @@
     "lat": 1.3025687,
     "lon": 103.8345629,
     "source": "https://www.openstreetmap.org/node/13482042120",
-    "address": "Orchard Road, 391"
+    "address": "Orchard Road, 391",
+    "openingHours": "Mo-Fr 06:00-23:00",
+    "website": "https://www.pure-360.com.sg/en/fitness/",
+    "phone": "+6563727341"
   },
   {
     "id": "node/11017124122",
@@ -1450,7 +1860,13 @@
     "lat": 1.3145357,
     "lon": 103.8525318,
     "source": "https://www.openstreetmap.org/node/11017124122",
-    "address": "Owen Road, 146"
+    "address": "Owen Road, 146",
+    "openingHours": "Mo-Fr 12:00-20:00; Sa 00:30-14:30; Su,PH off",
+    "website": "https://www.homegroundgym.com/",
+    "phone": "+6586507125",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/14418310763",
@@ -1468,7 +1884,8 @@
     "country": "Япония",
     "lat": 35.662552,
     "lon": 139.7160386,
-    "source": "https://www.openstreetmap.org/node/14291869504"
+    "source": "https://www.openstreetmap.org/node/14291869504",
+    "openingHours": "Tu-Fr 09:00-22:30; Sa 09:00-20:00; Su,PH 09:00-19:00"
   },
   {
     "id": "node/7005482946",
@@ -1486,7 +1903,11 @@
     "country": "Япония",
     "lat": 35.6567925,
     "lon": 139.7019901,
-    "source": "https://www.openstreetmap.org/node/12452359656"
+    "source": "https://www.openstreetmap.org/node/12452359656",
+    "openingHours": "Mo-Su 10:00-19:00",
+    "website": "https://www.anytimefitness.co.jp/shibuya/",
+    "phone": "+81367127591",
+    "wheelchair": "yes"
   },
   {
     "id": "node/10699284201",
@@ -1550,7 +1971,8 @@
     "lat": 13.7356931,
     "lon": 100.5615697,
     "source": "https://www.openstreetmap.org/node/3923480026",
-    "address": "ถนนสุขุมวิท, 388"
+    "address": "ถนนสุขุมวิท, 388",
+    "website": "https://www.anytimefitness.co.th/gyms/th-0014/khlong-toei-bangkok/"
   },
   {
     "id": "node/12176456294",
@@ -1560,7 +1982,14 @@
     "lat": 13.7359464,
     "lon": 100.5784039,
     "source": "https://www.openstreetmap.org/node/12176456294",
-    "address": "Torsak 1 Alley, 19"
+    "address": "Torsak 1 Alley, 19",
+    "openingHours": "Mo-Fr 06:30-21:00; Sa-Su 08:30-15:00",
+    "website": "https://naga.pushpress.com/landing/calendar",
+    "phone": "+66809827029",
+    "sports": [
+      "crossfit",
+      "weightlifting"
+    ]
   },
   {
     "id": "node/3860265982",
@@ -1569,7 +1998,12 @@
     "country": "Таиланд",
     "lat": 13.7375756,
     "lon": 100.5604886,
-    "source": "https://www.openstreetmap.org/node/3860265982"
+    "source": "https://www.openstreetmap.org/node/3860265982",
+    "openingHours": "Mo-Fr 06:00-22:00; Sa,Su 08:00-21:00",
+    "sports": [
+      "fitness"
+    ],
+    "wheelchair": "no"
   },
   {
     "id": "node/4460800311",
@@ -1587,7 +2021,10 @@
     "country": "Таиланд",
     "lat": 13.7290717,
     "lon": 100.5640468,
-    "source": "https://www.openstreetmap.org/node/12842608849"
+    "source": "https://www.openstreetmap.org/node/12842608849",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/6953845785",
@@ -1642,7 +2079,9 @@
     "lat": 25.0318734,
     "lon": 121.5438126,
     "source": "https://www.openstreetmap.org/node/12875058201",
-    "address": "復興南路二段, 25"
+    "address": "臺北市大安區復興南路二段27號",
+    "openingHours": "Mo-Su 07:00-00:00",
+    "website": "https://jovfitness.com/"
   },
   {
     "id": "node/9115547046",
@@ -1652,7 +2091,9 @@
     "lat": 25.0333727,
     "lon": 121.5548216,
     "source": "https://www.openstreetmap.org/node/9115547046",
-    "address": "信義路四段, 279"
+    "address": "台北市大安區信義路四段279號B1樓",
+    "openingHours": "Mo-Su 08:00-23:00",
+    "website": "https://www.anytimefitness.tw/"
   },
   {
     "id": "node/2326615551",
@@ -1662,7 +2103,13 @@
     "lat": 25.0573689,
     "lon": 121.5479054,
     "source": "https://www.openstreetmap.org/node/2326615551",
-    "address": "民生東路三段, 156"
+    "address": "台北市松山區民生東路三段156號B1",
+    "website": "https://www.worldgymtaiwan.com/",
+    "phone": "+886-2-87128200",
+    "sports": [
+      "fitness"
+    ],
+    "wheelchair": "yes"
   },
   {
     "id": "node/12822459055",
@@ -1671,7 +2118,11 @@
     "country": "Тайвань",
     "lat": 25.0432103,
     "lon": 121.5660727,
-    "source": "https://www.openstreetmap.org/node/12822459055"
+    "source": "https://www.openstreetmap.org/node/12822459055",
+    "openingHours": "Mo-Su 07:00-23:00",
+    "website": "https://morefit.com.tw/",
+    "phone": "02-27608881",
+    "wheelchair": "no"
   },
   {
     "id": "node/4524863853",
@@ -1681,7 +2132,11 @@
     "lat": 25.032951,
     "lon": 121.5441535,
     "source": "https://www.openstreetmap.org/node/4524863853",
-    "address": "信義路四段, 6"
+    "address": "106臺北市大安區信義路四段6號三樓",
+    "phone": "+886 2 2325 8888",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/5670524223",
@@ -1727,7 +2182,8 @@
     "lat": -33.8895797,
     "lon": 151.200059,
     "source": "https://www.openstreetmap.org/node/13020534861",
-    "address": "Eveleigh Street, 17"
+    "address": "Eveleigh Street, 17",
+    "website": "https://foxfit.com.au/"
   },
   {
     "id": "node/3981230958",
@@ -1736,7 +2192,8 @@
     "country": "Австралия",
     "lat": -33.8729194,
     "lon": 151.2079407,
-    "source": "https://www.openstreetmap.org/node/3981230958"
+    "source": "https://www.openstreetmap.org/node/3981230958",
+    "website": "https://www.fitnessfirst.com.au/"
   },
   {
     "id": "node/11172890190",
@@ -1745,7 +2202,9 @@
     "country": "Австралия",
     "lat": -33.8702876,
     "lon": 151.2212279,
-    "source": "https://www.openstreetmap.org/node/11172890190"
+    "source": "https://www.openstreetmap.org/node/11172890190",
+    "openingHours": "Mo,We,Fr 07:00-18:00; Tu,Th 09:00-18:00; Sa 10:00-16:00; PH off",
+    "website": "https://www.cityofsydney.nsw.gov.au/gyms/jncc-gym"
   },
   {
     "id": "node/11865362053",
@@ -1754,7 +2213,8 @@
     "country": "Австралия",
     "lat": -33.8881403,
     "lon": 151.2006245,
-    "source": "https://www.openstreetmap.org/node/11865362053"
+    "source": "https://www.openstreetmap.org/node/11865362053",
+    "website": "https://steedfitness.com.au/"
   },
   {
     "id": "node/12251641090",
@@ -1763,7 +2223,8 @@
     "country": "Австралия",
     "lat": -33.8885047,
     "lon": 151.1990049,
-    "source": "https://www.openstreetmap.org/node/12251641090"
+    "source": "https://www.openstreetmap.org/node/12251641090",
+    "website": "https://forgegym.com.au/"
   },
   {
     "id": "node/4733654588",
@@ -1773,7 +2234,10 @@
     "lat": -37.804461,
     "lon": 144.9491602,
     "source": "https://www.openstreetmap.org/node/4733654588",
-    "address": "Errol Street, 23"
+    "address": "Errol Street, 23",
+    "openingHours": "24/7",
+    "website": "https://www.eqhf.com.au/",
+    "phone": "+61 3 9326 4477"
   },
   {
     "id": "node/12956407101",
@@ -1783,7 +2247,9 @@
     "lat": -37.8312477,
     "lon": 144.9589174,
     "source": "https://www.openstreetmap.org/node/12956407101",
-    "address": "York Street, 105"
+    "address": "York Street, 105",
+    "openingHours": "24/7",
+    "website": "https://anytimefitness.com.au/"
   },
   {
     "id": "node/585589573",
@@ -1793,7 +2259,12 @@
     "lat": -37.8336401,
     "lon": 144.9703926,
     "source": "https://www.openstreetmap.org/node/585589573",
-    "address": "Palmerston Crescent, 13-21"
+    "address": "Palmerston Crescent, 13-21",
+    "openingHours": "24/7",
+    "website": "https://nextlevelfitness.com.au/south-melbourne/",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/3697983776",
@@ -1802,7 +2273,14 @@
     "country": "Австралия",
     "lat": -37.8293988,
     "lon": 144.9563708,
-    "source": "https://www.openstreetmap.org/node/3697983776"
+    "source": "https://www.openstreetmap.org/node/3697983776",
+    "address": "City Road",
+    "openingHours": "Mo-Th 06:00-20:30; Fr 06:00-19:00; Sa 07:00-15:00; Su 08:00-13:00",
+    "website": "https://www.kieser.com.au/locations/south-melbourne/",
+    "phone": "+61 3 9696 3599",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/2296803766",
@@ -1822,7 +2300,8 @@
     "lat": -36.8470327,
     "lon": 174.765501,
     "source": "https://www.openstreetmap.org/node/9598395090",
-    "address": "Queen Street, 151"
+    "address": "Queen Street, 151",
+    "website": "https://www.onefiveone.co.nz/"
   },
   {
     "id": "node/9598395091",
@@ -1832,7 +2311,8 @@
     "lat": -36.8450798,
     "lon": 174.7719224,
     "source": "https://www.openstreetmap.org/node/9598395091",
-    "address": "Beach Road, 2"
+    "address": "Beach Road, 2",
+    "website": "https://lifestylefitness.co.nz/"
   },
   {
     "id": "node/8558823545",
@@ -1842,7 +2322,13 @@
     "lat": -36.8600664,
     "lon": 174.7534018,
     "source": "https://www.openstreetmap.org/node/8558823545",
-    "address": "Newton Road, LG1/4"
+    "address": "Newton Road, LG1/4",
+    "openingHours": "Mo-Th 06:00-20:00; Sa 07:00-12:00",
+    "website": "https://www.visionpersonaltraining.com/our-studios/ponsonby",
+    "phone": "+64 3 936 0416",
+    "sports": [
+      "fitness"
+    ]
   },
   {
     "id": "node/9604498123",
@@ -1852,7 +2338,8 @@
     "lat": -36.8636754,
     "lon": 174.7595216,
     "source": "https://www.openstreetmap.org/node/9604498123",
-    "address": "Newton Road, 143"
+    "address": "Newton Road, 143",
+    "website": "https://www.playgroundfitness.co.nz/"
   },
   {
     "id": "node/8336121642",
@@ -1862,6 +2349,2320 @@
     "lat": -36.8648004,
     "lon": 174.7751251,
     "source": "https://www.openstreetmap.org/node/8336121642",
-    "address": "Carlton Gore Road, 96B"
+    "address": "Carlton Gore Road, 96B",
+    "openingHours": "24/7",
+    "website": "https://flexfitnessgym.co.nz/gym-locations/auckland/newmarket/",
+    "phone": "+64 9 522 4522"
+  },
+  {
+    "id": "node/380729521",
+    "name": "X-Fit Авиамоторная",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7543983,
+    "lon": 37.7153931,
+    "source": "https://www.openstreetmap.org/node/380729521",
+    "address": "Авиамоторная улица, 10 к1",
+    "openingHours": "Mo-Fr 07:00-24:00; Sa-Su 08:00-23:00",
+    "website": "https://aviamotor.xfit.ru/",
+    "phone": "+7 495 1533855",
+    "sports": [
+      "fitness"
+    ],
+    "wheelchair": "no"
+  },
+  {
+    "id": "node/4902924349",
+    "name": "Просветление",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.8032216,
+    "lon": 37.5329821,
+    "source": "https://www.openstreetmap.org/node/4902924349",
+    "address": "улица Черняховского, 5 к1",
+    "openingHours": "Mo-Su 10:00-22:00",
+    "website": "https://yogacenter.ru/",
+    "phone": "+7 495 9601408",
+    "sports": [
+      "yoga"
+    ],
+    "wheelchair": "yes"
+  },
+  {
+    "id": "node/12816042841",
+    "name": "Fitness Piramida",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.6850728,
+    "lon": 37.5858106,
+    "source": "https://www.openstreetmap.org/node/12816042841",
+    "address": "улица Дмитрия Ульянова, 31",
+    "openingHours": "Mo-Fr 06:00-24:00; Sa,Su 08:00-24:00",
+    "website": "https://piramida.club/",
+    "phone": "+7 (495) 128-89-69",
+    "sports": [
+      "fitness",
+      "swimming",
+      "yoga",
+      "gymnastics"
+    ],
+    "wheelchair": "no"
+  },
+  {
+    "id": "node/6418209316",
+    "name": "Intuition",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7540507,
+    "lon": 37.6068595,
+    "source": "https://www.openstreetmap.org/node/6418209316",
+    "address": "Романов переулок, 3/6",
+    "openingHours": "Mo-Su 07:00-24:00",
+    "website": "https://intuiti-on.ru/",
+    "phone": "+7 905 7510205",
+    "sports": [
+      "yoga",
+      "gymnastics",
+      "pilates",
+      "stretching"
+    ]
+  },
+  {
+    "id": "node/6183536887",
+    "name": "WLB",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7457861,
+    "lon": 37.6279566,
+    "source": "https://www.openstreetmap.org/node/6183536887",
+    "address": "Овчинниковская набережная, 6 с3",
+    "openingHours": "Mo-Su 07:30-22:00",
+    "website": "http://infernorussia.ru/",
+    "phone": "+7 985 8325920"
+  },
+  {
+    "id": "node/4281242876",
+    "name": "Фитнес-студия персонального тренинга Оксаны Щежиной",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7686776,
+    "lon": 37.6010885,
+    "source": "https://www.openstreetmap.org/node/4281242876",
+    "address": "Старопименовский переулок, 4 с2",
+    "openingHours": "09:00-22:00",
+    "website": "https://oxanafit.ru/",
+    "phone": "+7 915 0560578",
+    "sports": [
+      "fitness"
+    ]
+  },
+  {
+    "id": "node/6342038145",
+    "name": "World Class",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7469874,
+    "lon": 37.6576676,
+    "source": "https://www.openstreetmap.org/node/6342038145",
+    "address": "Николоямская улица, 36 с1",
+    "openingHours": "Mo-Fr 7:00-24:00;Sa-Su 9:00-24:00",
+    "website": "https://www.worldclass.ru/",
+    "phone": "+7 495 7880000",
+    "sports": [
+      "fitness",
+      "gymnastics",
+      "yoga"
+    ]
+  },
+  {
+    "id": "node/6328020528",
+    "name": "World Class",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7608339,
+    "lon": 37.5489726,
+    "source": "https://www.openstreetmap.org/node/6328020528",
+    "address": "улица Сергея Макеева, 9 с5",
+    "openingHours": "Mo-Fr 07:00-24:00; Sa,Su,PH 09:00-24:00",
+    "website": "https://www.worldclass.ru/",
+    "phone": "+7 495 7880000",
+    "sports": [
+      "fitness",
+      "gymnastics",
+      "swimming",
+      "yoga"
+    ]
+  },
+  {
+    "id": "node/12422312232",
+    "name": "Рефил фитнес",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7909329,
+    "lon": 37.5907294,
+    "source": "https://www.openstreetmap.org/node/12422312232",
+    "address": "Новослободская улица, 62",
+    "openingHours": "\"by appointment\"",
+    "website": "https://refilspace.ru/",
+    "phone": "+79091676786",
+    "sports": [
+      "fitness",
+      "yoga"
+    ]
+  },
+  {
+    "id": "node/6342052558",
+    "name": "World Class",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7468795,
+    "lon": 37.5395249,
+    "source": "https://www.openstreetmap.org/node/6342052558",
+    "address": "Пресненская набережная, 8 с1",
+    "openingHours": "Mo-Fr 7:00-24:00;Sa-Su 9:00-24:00",
+    "website": "https://www.worldclass.ru/",
+    "phone": "+7 495 7880000",
+    "sports": [
+      "fitness",
+      "gymnastics",
+      "swimming",
+      "yoga"
+    ]
+  },
+  {
+    "id": "node/12006750488",
+    "name": "Лёгкость",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.751213,
+    "lon": 37.7092041,
+    "source": "https://www.openstreetmap.org/node/12006750488",
+    "address": "Красноказарменная улица, 14А к6",
+    "openingHours": "08:00-21:30",
+    "website": "https://lightness-yoga.ru/",
+    "phone": "+7 903 108-45-42",
+    "sports": [
+      "yoga"
+    ]
+  },
+  {
+    "id": "node/14337033386",
+    "name": "Rock the Cycle",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7126446,
+    "lon": 37.5639017,
+    "source": "https://www.openstreetmap.org/node/14337033386",
+    "address": "улица Лужники, 24 с21",
+    "openingHours": "Mo 11:30-21:30; Tu,Th 08:00-21:30; We 07:00-21:30; Fr 07:00-22:00; Sa 10:30-19:30; Su 10:30-17:30",
+    "website": "https://rockthecycle.ru/msk/studios/luzhniki/",
+    "phone": "+7 495 128-20-26",
+    "sports": [
+      "crossfit"
+    ]
+  },
+  {
+    "id": "node/11999158622",
+    "name": "LifeStyle Studio",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.752347,
+    "lon": 37.7153536,
+    "source": "https://www.openstreetmap.org/node/11999158622",
+    "address": "Авиамоторная улица, 14",
+    "openingHours": "Mo-Su 08:00-22:00",
+    "website": "https://lifestylestretch.ru/",
+    "phone": "+7 926 082-00-14",
+    "sports": [
+      "fitness"
+    ]
+  },
+  {
+    "id": "node/6327994327",
+    "name": "World Class",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.8127673,
+    "lon": 37.6467365,
+    "source": "https://www.openstreetmap.org/node/6327994327",
+    "address": "Маломосковская улица, 14",
+    "openingHours": "Mo-Fr 07:00-24:00; Sa-Su 09:00-24:00",
+    "website": "https://www.worldclass.ru/",
+    "phone": "+7 495 7880000",
+    "sports": [
+      "fitness",
+      "gymnastics",
+      "swimming",
+      "yoga"
+    ]
+  },
+  {
+    "id": "node/9958931971",
+    "name": "MyFitlab Преображенская",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.8000666,
+    "lon": 37.7165728,
+    "source": "https://www.openstreetmap.org/node/9958931971",
+    "address": "улица Хромова, 3",
+    "openingHours": "07:00-24:00",
+    "website": "https://myfitlab.ru/clubs/preobrazhenskaya",
+    "phone": "+74996817317",
+    "sports": [
+      "fitness",
+      "yoga",
+      "gymnastics"
+    ]
+  },
+  {
+    "id": "node/9958963888",
+    "name": "MyFitlab",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.8107185,
+    "lon": 37.727829,
+    "source": "https://www.openstreetmap.org/node/9958963888",
+    "address": "бульвар Маршала Рокоссовского, 6 к1",
+    "openingHours": "07:00-24:00",
+    "website": "https://myfitlab.ru/clubs/rokossovskogo",
+    "phone": "+7 499 6817318",
+    "sports": [
+      "fitness",
+      "yoga",
+      "gymnastics"
+    ]
+  },
+  {
+    "id": "node/6342009721",
+    "name": "World Class",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.8351518,
+    "lon": 37.6575224,
+    "source": "https://www.openstreetmap.org/node/6342009721",
+    "address": "проспект Мира, 188Б к2",
+    "openingHours": "Mo-Fr 07:00-23:59; Sa-Su 09:00-23:59",
+    "website": "https://www.worldclass.ru/",
+    "phone": "+7 495 7880000",
+    "sports": [
+      "fitness",
+      "gymnastics",
+      "yoga"
+    ]
+  },
+  {
+    "id": "node/6357108072",
+    "name": "World Class",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.6722564,
+    "lon": 37.5594903,
+    "source": "https://www.openstreetmap.org/node/6357108072",
+    "address": "Профсоюзная улица, 31 к5",
+    "openingHours": "Mo-Fr 7:00-23:00;Sa-Su 9:00-23:00",
+    "website": "https://www.worldclass.ru/",
+    "phone": "+7 495 7880000",
+    "sports": [
+      "fitness",
+      "gymnastics",
+      "swimming",
+      "yoga"
+    ]
+  },
+  {
+    "id": "node/8972741051",
+    "name": "Spirit Fitness",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.824036,
+    "lon": 37.4999848,
+    "source": "https://www.openstreetmap.org/node/8972741051",
+    "address": "Старопетровский проезд, 1",
+    "openingHours": "Mo-Su 07:00-00:00",
+    "website": "https://spiritfit.ru/clubs/metro-voykovskaya/",
+    "phone": "+7 495 1059797",
+    "sports": [
+      "fitness"
+    ]
+  },
+  {
+    "id": "node/6342046801",
+    "name": "World Class",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.8243611,
+    "lon": 37.4957461,
+    "source": "https://www.openstreetmap.org/node/6342046801",
+    "address": "Ленинградское шоссе, 16А с8",
+    "openingHours": "Mo-Fr 7:00-24:00;Sa-Su 9:00-24:00",
+    "website": "https://www.worldclass.ru/",
+    "phone": "+7 495 7880000",
+    "sports": [
+      "fitness",
+      "gymnastics",
+      "swimming",
+      "yoga"
+    ]
+  },
+  {
+    "id": "node/4423888211",
+    "name": "Юна Aqua-Life",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7919013,
+    "lon": 37.7861162,
+    "source": "https://www.openstreetmap.org/node/4423888211",
+    "address": "Первомайская улица, 42",
+    "openingHours": "Mo-Su,PH 07:00-24:00",
+    "website": "https://aqua.juna-life.ru/",
+    "phone": "+7 495 1352755",
+    "wheelchair": "no"
+  },
+  {
+    "id": "node/9876009416",
+    "name": "Energy",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.851223,
+    "lon": 37.6786842,
+    "source": "https://www.openstreetmap.org/node/9876009416",
+    "address": "улица Красная Сосна, 2А",
+    "openingHours": "Mo-Su 10:00-22:00",
+    "website": "https://www.energy-studio.ru/",
+    "phone": "+79262575499",
+    "sports": [
+      "fitness",
+      "yoga",
+      "gymnastics"
+    ]
+  },
+  {
+    "id": "node/6328012804",
+    "name": "World Class",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7064833,
+    "lon": 37.4539002,
+    "source": "https://www.openstreetmap.org/node/6328012804",
+    "address": "Аминьевское шоссе, 15",
+    "openingHours": "Mo-Fr 07:00-23:59; Sa-Su 09:00-23:59",
+    "website": "https://special.worldclass.ru/",
+    "phone": "+7 495 7880000",
+    "sports": [
+      "swimming",
+      "fitness",
+      "gymnastics",
+      "yoga"
+    ]
+  },
+  {
+    "id": "node/6327994326",
+    "name": "World Class",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.6643149,
+    "lon": 37.5120075,
+    "source": "https://www.openstreetmap.org/node/6327994326",
+    "address": "Ленинский проспект, 109",
+    "openingHours": "Mo-Fr 7:00-24:00;Sa-Su 9:00-24:00",
+    "website": "https://www.worldclass.ru/",
+    "phone": "+7 495 7880000",
+    "sports": [
+      "fitness",
+      "gymnastics",
+      "yoga"
+    ]
+  },
+  {
+    "id": "node/6357099104",
+    "name": "World Class",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.6658475,
+    "lon": 37.4867549,
+    "source": "https://www.openstreetmap.org/node/6357099104",
+    "address": "проспект Вернадского, 101 к3",
+    "openingHours": "Mo-Fr 7:00-24:00;Sa-Su 9:00-24:00",
+    "website": "https://www.worldclass.ru/",
+    "phone": "+7 495 7880000",
+    "sports": [
+      "fitness",
+      "gymnastics",
+      "swimming",
+      "yoga"
+    ]
+  },
+  {
+    "id": "node/5500202968",
+    "name": "Energy",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.8698845,
+    "lon": 37.6300163,
+    "source": "https://www.openstreetmap.org/node/5500202968",
+    "address": "проезд Дежнёва, 29 к1",
+    "openingHours": "Mo-Su 10:00-22:00",
+    "website": "https://www.energy-studio.ru/",
+    "phone": "+79262575417",
+    "sports": [
+      "fitness",
+      "yoga",
+      "gymnastics"
+    ]
+  },
+  {
+    "id": "node/1098943156",
+    "name": "DDX Fitness – Орион",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.8688297,
+    "lon": 37.6775561,
+    "source": "https://www.openstreetmap.org/node/1098943156",
+    "address": "улица Лётчика Бабушкина, 26",
+    "openingHours": "Mo-Su 06:00-24:00",
+    "website": "https://www.ddxfitness.ru/clubs/ddx-babushkinskaya-orion/",
+    "phone": "+7 (495) 255-08-05",
+    "sports": [
+      "fitness"
+    ]
+  },
+  {
+    "id": "node/2087665696",
+    "name": "X-Fit",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.8518241,
+    "lon": 37.491638,
+    "source": "https://www.openstreetmap.org/node/2087665696",
+    "address": "Флотская улица, 5В",
+    "openingHours": "Mo-Fr 07:00-24:00; Sa-Su 08:00-23:00",
+    "website": "https://flotskaja.xfit.ru/",
+    "phone": "+7 495 1549051",
+    "sports": [
+      "fitness"
+    ]
+  },
+  {
+    "id": "node/4728601501",
+    "name": "Profistudio",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.8765556,
+    "lon": 37.5899906,
+    "source": "https://www.openstreetmap.org/node/4728601501",
+    "address": "Алтуфьевское шоссе, 48 к3",
+    "openingHours": "10:00-22:00",
+    "website": "http://www.fitprofistudio.ru/",
+    "phone": "+7 495 6402291",
+    "sports": [
+      "fitness"
+    ]
+  },
+  {
+    "id": "node/7966663090",
+    "name": "X-Fit Фьюжн",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7303321,
+    "lon": 37.5727664,
+    "source": "https://www.openstreetmap.org/node/7966663090",
+    "address": "Усачёва улица, 2 с3",
+    "openingHours": "Mo-Fr 07:00-24:00; Sa-Su 08:00-23:00",
+    "website": "https://fusion.xfit.ru/",
+    "phone": "+7 495 1548874"
+  },
+  {
+    "id": "node/7966662958",
+    "name": "X-Fit Монарх",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7835169,
+    "lon": 37.5605959,
+    "source": "https://www.openstreetmap.org/node/7966662958",
+    "address": "Ленинградский проспект, 31А с1",
+    "openingHours": "Mo-Fr 07:00-24:00; Sa-Su 08:00-23:00",
+    "website": "https://monarh.xfit.ru/",
+    "phone": "+7 495 1167388"
+  },
+  {
+    "id": "node/13514152801",
+    "name": "Облака",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7091369,
+    "lon": 37.6454437,
+    "source": "https://www.openstreetmap.org/node/13514152801",
+    "address": "3-й Павелецкий проезд, 3",
+    "openingHours": "Mo-Su 06:30-00:00",
+    "website": "https://p.oblaka-fitness.ru/",
+    "phone": "+74951726894"
+  },
+  {
+    "id": "node/5478395865",
+    "name": "Лето",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7098834,
+    "lon": 37.6738049,
+    "source": "https://www.openstreetmap.org/node/5478395865",
+    "address": "7-я Кожуховская улица, 9",
+    "openingHours": "24/7",
+    "website": "https://letofit.ru/mozaika/",
+    "phone": "+7 495 2660248"
+  },
+  {
+    "id": "node/13344488602",
+    "name": "Crocus Fitness Kutuzovsky",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.734346,
+    "lon": 37.524877,
+    "source": "https://www.openstreetmap.org/node/13344488602",
+    "address": "Поклонная улица, 9",
+    "openingHours": "Mo-Su 10:00-21:00",
+    "website": "https://crocusfitness.com/crocus-fitness-kytyzovskiy",
+    "phone": "+7 495 089 01 27"
+  },
+  {
+    "id": "node/9900307617",
+    "name": "NeDerevo",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7866082,
+    "lon": 37.5298671,
+    "source": "https://www.openstreetmap.org/node/9900307617",
+    "address": "Ходынский бульвар, 1/1",
+    "openingHours": "Mo, We, Fr 10:00-20:00",
+    "website": "https://t.me/nederevostudio",
+    "phone": "+79818416620"
+  },
+  {
+    "id": "node/6982581020",
+    "name": "X-Fit",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.762867,
+    "lon": 37.5097122,
+    "source": "https://www.openstreetmap.org/node/6982581020",
+    "address": "Шелепихинская набережная, 34 к2",
+    "openingHours": "Mo-Fr 07:00-24:00; Sa-Su 08:00-23:00",
+    "website": "https://serdcestolicy.xfit.ru/",
+    "phone": "+7 495 1548981"
+  },
+  {
+    "id": "node/3684840619",
+    "name": "XFit",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7373744,
+    "lon": 37.5039109,
+    "source": "https://www.openstreetmap.org/node/3684840619",
+    "address": "улица Василисы Кожиной, 1",
+    "openingHours": "Mo-Fr 07:00-24:00; Sa-Su 08:00-23:00",
+    "website": "https://parkpobedy.xfit.ru/",
+    "phone": "+7 495 1546310"
+  },
+  {
+    "id": "node/9975397397",
+    "name": "J2S",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7992564,
+    "lon": 37.711414,
+    "source": "https://www.openstreetmap.org/node/9975397397",
+    "address": "Краснобогатырская улица, 90 с1",
+    "openingHours": "Mo-Fr 07:00-23:00; Sa-Su 10:00-20:00",
+    "website": "https://j2s.fitness.com/",
+    "phone": "+7 985 424-75-41"
+  },
+  {
+    "id": "node/7278927641",
+    "name": "World Class Lite Воробьевы горы",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7168266,
+    "lon": 37.5088701,
+    "source": "https://www.openstreetmap.org/node/7278927641",
+    "address": "Мосфильмовская улица, 70",
+    "openingHours": "Mo-Fr 7:00-24:00; Sa-Su 9:00-24:00",
+    "website": "https://worldclass.ru/",
+    "phone": "+7 495 7880000"
+  },
+  {
+    "id": "node/6997140785",
+    "name": "Vega Fitness",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7358663,
+    "lon": 37.493917,
+    "source": "https://www.openstreetmap.org/node/6997140785",
+    "address": "2-я Филёвская улица, 6",
+    "openingHours": "Mo-Su 09:00-22:00",
+    "website": "https://vegafitness.ru/",
+    "phone": "+7 929 5337747"
+  },
+  {
+    "id": "node/11138735098",
+    "name": "Ddx",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.6763083,
+    "lon": 37.6656086,
+    "source": "https://www.openstreetmap.org/node/11138735098",
+    "address": "проспект Андропова, 27",
+    "openingHours": "Mo-Su 06:00-00:00",
+    "website": "https://www.ddxfitness.ru/",
+    "phone": "+7 495 2555000"
+  },
+  {
+    "id": "node/4857758421",
+    "name": "X-Fit",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7053075,
+    "lon": 37.4949367,
+    "source": "https://www.openstreetmap.org/node/4857758421",
+    "address": "Мосфильмовская улица, 88/2",
+    "openingHours": "Mo-Fr 07:00-24:00; Sa-Su 08:00-23:00",
+    "website": "https://mosfilm.xfit.ru/",
+    "phone": "+7 495 1169576"
+  },
+  {
+    "id": "node/8000506219",
+    "name": "World Class",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.8447872,
+    "lon": 37.6353958,
+    "source": "https://www.openstreetmap.org/node/8000506219",
+    "address": "улица Вильгельма Пика, 14",
+    "openingHours": "Mo-Fr 07:00-24:00; Sa,Su 09:00-24:00",
+    "website": "https://special.worldclass.ru/",
+    "phone": "+7 495 7880000"
+  },
+  {
+    "id": "node/12353262806",
+    "name": "Maximum",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.8549559,
+    "lon": 37.6139362,
+    "source": "https://www.openstreetmap.org/node/12353262806",
+    "address": "Отрадная улица, 16",
+    "openingHours": "24/7",
+    "website": "https://maximumgym.ru/",
+    "phone": "+79120769866"
+  },
+  {
+    "id": "node/4795303221",
+    "name": "Baza Фитнесс",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.6541906,
+    "lon": 37.5915373,
+    "source": "https://www.openstreetmap.org/node/4795303221",
+    "address": "Малая Юшуньская улица, 3",
+    "openingHours": "Mo-Fr 07:00-24:00; Sa-Su 08:00-23:00",
+    "website": "https://baza.fitness/",
+    "phone": "+7 495 1203005"
+  },
+  {
+    "id": "node/9693511964",
+    "name": "Ddx",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.865072,
+    "lon": 37.6047633,
+    "source": "https://www.openstreetmap.org/node/9693511964",
+    "address": "улица Декабристов, 17",
+    "openingHours": "Mo-Su 06:00-23:59",
+    "website": "https://www.ddxfitness.ru/",
+    "phone": "+7 495 2555000"
+  },
+  {
+    "id": "node/8000482224",
+    "name": "World Class Щёлковский",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.8110128,
+    "lon": 37.7996231,
+    "source": "https://www.openstreetmap.org/node/8000482224",
+    "address": "Щёлковское шоссе (дублёр), 75",
+    "openingHours": "Mo-Fr 09:00-22:00; Sa-Su 10:00-22:00",
+    "website": "https://special.worldclass.ru/",
+    "phone": "+7 495 7880000"
+  },
+  {
+    "id": "node/3605782960",
+    "name": "FitClub",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.8627197,
+    "lon": 37.5410176,
+    "source": "https://www.openstreetmap.org/node/3605782960",
+    "address": "Пяловская улица, 7 с3",
+    "openingHours": "Mo-Su 09:00-23:00",
+    "website": "https://fitclub-moscow.ru/",
+    "sports": [
+      "fitness"
+    ]
+  },
+  {
+    "id": "node/8000518179",
+    "name": "World Class",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.8542845,
+    "lon": 37.4990337,
+    "source": "https://www.openstreetmap.org/node/8000518179",
+    "address": "улица Ляпидевского, 2",
+    "openingHours": "Mo-Fr 09:00-22:00; Sa-Su 10:00-22:00",
+    "website": "https://special.worldclass.ru/",
+    "phone": "+7 495 7880000"
+  },
+  {
+    "id": "node/7480019385",
+    "name": "Ddx",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.6402174,
+    "lon": 37.5334036,
+    "source": "https://www.openstreetmap.org/node/7480019385",
+    "address": "улица Миклухо-Маклая, 36А",
+    "openingHours": "Mo-Su 06:00-23:59",
+    "website": "https://www.ddxfitness.ru/",
+    "phone": "+7 495 2555000"
+  },
+  {
+    "id": "node/14337033387",
+    "name": "Rock the Cycle",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7600607,
+    "lon": 37.6253084,
+    "source": "https://www.openstreetmap.org/node/14337033387",
+    "openingHours": "Mo 10:00-22:00; Tu-Th 07:30-22:00; Fr 07:30-23:00; Sa 10:00-23:00; Su 10:00-22:00",
+    "website": "https://rockthecycle.ru/msk/studios/cdm/",
+    "phone": "+7 495 128-20-26"
+  },
+  {
+    "id": "node/12541978096",
+    "name": "Go boxing",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7536819,
+    "lon": 37.5883819,
+    "source": "https://www.openstreetmap.org/node/12541978096",
+    "openingHours": "Mo 10:00-22:00; Tu,Th 08:00-22:00; We,Fr 08:30-22:00; Sa,Su 10:00-18:00",
+    "website": "https://goboxing.ru/",
+    "phone": "+7 495 148-70-70",
+    "sports": [
+      "boxing",
+      "fitness"
+    ]
+  },
+  {
+    "id": "node/3070893087",
+    "name": "Rock the Cycle",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7744865,
+    "lon": 37.5889247,
+    "source": "https://www.openstreetmap.org/node/3070893087",
+    "openingHours": "Mo-Fr 07:00-22:00; Sa,Su 09:00-20:30",
+    "website": "https://rockthecycle.ru/msk/studios/tverskaya/",
+    "phone": "+7 495 128-20-26"
+  },
+  {
+    "id": "node/4598533832",
+    "name": "S-Sport",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.7612481,
+    "lon": 37.6689651,
+    "source": "https://www.openstreetmap.org/node/4598533832",
+    "openingHours": "Mo-Fr 07:00-21:00",
+    "website": "http://www.s-sportplus.ru/",
+    "phone": "+7 495 6019067",
+    "wheelchair": "limited"
+  },
+  {
+    "id": "node/13135284358",
+    "name": "D1 Fitness",
+    "city": "Москва",
+    "country": "Россия",
+    "lat": 55.8087046,
+    "lon": 37.5782687,
+    "source": "https://www.openstreetmap.org/node/13135284358",
+    "openingHours": "Mo-Fr 07:00-23:00; Sa,Su,PH 08:00-22:00",
+    "website": "https://d1fitness.ru/",
+    "phone": "+7 495 1214472",
+    "sports": [
+      "fitness"
+    ]
+  },
+  {
+    "id": "node/574261703",
+    "name": "Sportlife",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9064383,
+    "lon": 30.3070312,
+    "source": "https://www.openstreetmap.org/node/574261703",
+    "address": "набережная Обводного канала, 118",
+    "openingHours": "Mo-Fr 07:00-24:00; Sa,Su 09:00-23:00",
+    "website": "https://sportlifeclub.ru/",
+    "phone": "+7 812 3331044",
+    "sports": [
+      "swimming"
+    ]
+  },
+  {
+    "id": "node/977671868",
+    "name": "More Pilates",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.967637,
+    "lon": 30.3145276,
+    "source": "https://www.openstreetmap.org/node/977671868",
+    "address": "набережная реки Карповки, 6",
+    "openingHours": "Mo-Fr 10:00-19:00",
+    "website": "https://morepilates.com/",
+    "phone": "+7 812 4030069",
+    "wheelchair": "no"
+  },
+  {
+    "id": "node/14151668798",
+    "name": "Омни",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9832322,
+    "lon": 30.3366235,
+    "source": "https://www.openstreetmap.org/node/14151668798",
+    "address": "Большой Сампсониевский проспект, 69 к3",
+    "openingHours": "Mo-Su 09:00-22:00",
+    "website": "https://omnistudio.tilda.ws/",
+    "phone": "+7 921 5874701",
+    "sports": [
+      "yoga"
+    ]
+  },
+  {
+    "id": "node/6269168517",
+    "name": "Fitness House",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.8887431,
+    "lon": 30.2801228,
+    "source": "https://www.openstreetmap.org/node/6269168517",
+    "address": "улица Маршала Говорова, 35",
+    "openingHours": "Mo-Fr 07:00-23:00;Sa-Su 08:00-22:00",
+    "website": "https://www.fitnesshouse.ru/fh-na-marshala-govorova.html/",
+    "phone": "+7 812 6100606",
+    "sports": [
+      "fitness",
+      "gymnastics",
+      "swimming"
+    ]
+  },
+  {
+    "id": "node/7951191180",
+    "name": "X-Fit Морской Фасад",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9536476,
+    "lon": 30.21521,
+    "source": "https://www.openstreetmap.org/node/7951191180",
+    "address": "улица Кораблестроителей, 32 к2",
+    "openingHours": "Mo-Fr 07:00-24:00; Sa-Su 08:00-23:00",
+    "website": "https://morskoj-fasad.xfit.ru/",
+    "phone": "+7 812 2105424",
+    "sports": [
+      "fitness",
+      "swimming",
+      "yoga"
+    ]
+  },
+  {
+    "id": "node/6269168518",
+    "name": "Fitness House",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.8815742,
+    "lon": 30.2619403,
+    "source": "https://www.openstreetmap.org/node/6269168518",
+    "address": "проспект Стачек, 47",
+    "openingHours": "Mo-Fr 07:00-23:00;Sa-Su 08:00-22:00",
+    "website": "https://www.fitnesshouse.ru/fh-na-stachek.html/",
+    "phone": "+7 812 6100606",
+    "sports": [
+      "fitness",
+      "gymnastics",
+      "swimming"
+    ]
+  },
+  {
+    "id": "node/1666240589",
+    "name": "Fitness House",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 60.009895,
+    "lon": 30.326031,
+    "source": "https://www.openstreetmap.org/node/1666240589",
+    "address": "проспект Энгельса, 33 к1",
+    "openingHours": "Mo-Fr 07:00-23:00; Sa-Su 08:00-22:00",
+    "website": "https://www.fitnesshouse.ru/fh-v-svetlanovskom.html",
+    "phone": "+7 812 6100606",
+    "sports": [
+      "fitness",
+      "gymnastics"
+    ]
+  },
+  {
+    "id": "node/14098463001",
+    "name": "Gorki Golf Indoor Academy",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9384622,
+    "lon": 30.2649149,
+    "source": "https://www.openstreetmap.org/node/14098463001",
+    "address": "18-19-я линии В.О., 29 литЖ",
+    "openingHours": "Mo-Su 10:00-22:00",
+    "website": "http://gorkigolf.ru/",
+    "phone": "+78123180990"
+  },
+  {
+    "id": "node/13163179101",
+    "name": "Muse Me Well",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9631797,
+    "lon": 30.4030629,
+    "source": "https://www.openstreetmap.org/node/13163179101",
+    "address": "улица Жукова, 3",
+    "openingHours": "Mo-Su 08:00-21:30",
+    "website": "https://musemewell.ru/",
+    "phone": "+7 981 8759497"
+  },
+  {
+    "id": "node/13324084501",
+    "name": "DDX Fitness",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.8775173,
+    "lon": 30.4433663,
+    "source": "https://www.openstreetmap.org/node/13324084501",
+    "address": "улица Бабушкина, 40",
+    "openingHours": "Mo-Su 06:00-00:00",
+    "website": "https://www.ddxfitness.ru/clubs/ddx-sankt-peterburg-lomonosovskij/",
+    "phone": "+78122145215"
+  },
+  {
+    "id": "node/897129634",
+    "name": "DDX Fitness",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 60.0111455,
+    "lon": 30.3986484,
+    "source": "https://www.openstreetmap.org/node/897129634",
+    "address": "Гражданский проспект, 41 литА",
+    "openingHours": "Mo-Su 06:00-24:00",
+    "website": "https://www.ddxfitness.ru/clubs/ddx-sankt-peterburg-akademicheskaya/",
+    "phone": "+7 812 2453950"
+  },
+  {
+    "id": "node/14324854002",
+    "name": "D'Атлетикс",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 60.0010214,
+    "lon": 30.4352826,
+    "source": "https://www.openstreetmap.org/node/14324854002",
+    "address": "улица Руставели, 12",
+    "openingHours": "Mo-Fr 07:00-23:00; Sa-Su 09:00-22:00",
+    "website": "https://dathletics.com/",
+    "phone": "+78122408871"
+  },
+  {
+    "id": "node/14185334202",
+    "name": "Fitness Life Park",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9093351,
+    "lon": 30.5123646,
+    "source": "https://www.openstreetmap.org/node/14185334202",
+    "address": "Пражская улица, 6",
+    "openingHours": "Mo-Fr 06:00-01:00; Sa-Su 07:00-00:00",
+    "website": "https://fitnesslifespb.ru/fitnesslifepark",
+    "phone": "+7 (812) 318-11-10"
+  },
+  {
+    "id": "node/4907652023",
+    "name": "Йога центр Yoga Shala",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9330879,
+    "lon": 30.3261636,
+    "source": "https://www.openstreetmap.org/node/4907652023",
+    "openingHours": "Mo-Su 06:00-21:00",
+    "website": "https://yoga-shala.ru/",
+    "phone": "+7 911 8924446",
+    "wheelchair": "no"
+  },
+  {
+    "id": "node/4618658366",
+    "name": "Capoeira Cordao de Ouro",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9230817,
+    "lon": 30.3613799,
+    "source": "https://www.openstreetmap.org/node/4618658366",
+    "openingHours": "11:00-23:00",
+    "phone": "+7 921 9515026"
+  },
+  {
+    "id": "node/4153239086",
+    "name": "TopStretching",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9184959,
+    "lon": 30.3522003,
+    "source": "https://www.openstreetmap.org/node/4153239086",
+    "openingHours": "Mo,Fr 09:00-22:00; Sa 10:00-16:00; Su 10:00-17:30; Tu,Th 10:00-22:00; We 09:00-21:00",
+    "website": "https://topstretching.com/filialy/spb/lygovsky",
+    "phone": "+7 800 5004877-3",
+    "sports": [
+      "gymnastics",
+      "stretching"
+    ]
+  },
+  {
+    "id": "node/12297237396",
+    "name": "Rock the Cycle",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9292461,
+    "lon": 30.2875124,
+    "source": "https://www.openstreetmap.org/node/12297237396",
+    "openingHours": "Mo 10:30-22:30; Tu,Th 07:30-22:30; We,Fr 08:00-22:30; Sa,Su 10:00-20:30",
+    "website": "https://rockthecycle.ru/spb/studios/novaya-gollandiya/",
+    "phone": "+7 812 467-34-30",
+    "sports": [
+      "boxing"
+    ]
+  },
+  {
+    "id": "node/9812144196",
+    "name": "Fitnoteca",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9196501,
+    "lon": 30.3704979,
+    "source": "https://www.openstreetmap.org/node/9812144196",
+    "openingHours": "Mo-Th 10:00-22:00; Sa 09:00-21:00; Su 10:00-21:00; Fr 09:00-22:00",
+    "website": "https://fitnoteca.ru/",
+    "phone": "+7 981 018-08-78",
+    "sports": [
+      "fitness"
+    ]
+  },
+  {
+    "id": "node/8866645303",
+    "name": "Cyclestar",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.959661,
+    "lon": 30.3017091,
+    "source": "https://www.openstreetmap.org/node/8866645303",
+    "openingHours": "07:30-22:00",
+    "website": "https://cyclestar.ru/",
+    "phone": "+7 981 2004040"
+  },
+  {
+    "id": "node/12779001556",
+    "name": "Joker Fitness",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9074336,
+    "lon": 30.2955633,
+    "source": "https://www.openstreetmap.org/node/12779001556",
+    "openingHours": "Mo-Fr 08:00-23:00; Sa,Su 10:00-22:00",
+    "website": "https://jokerfitness.ru/",
+    "phone": "+7 966 9361633",
+    "sports": [
+      "fitness"
+    ]
+  },
+  {
+    "id": "node/4361741909",
+    "name": "Fitness 24",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9021104,
+    "lon": 30.3375033,
+    "source": "https://www.openstreetmap.org/node/4361741909",
+    "openingHours": "24/7",
+    "website": "https://fitnessclub24.ru/clubs/1-kvartal/",
+    "phone": "+7 812 3375838",
+    "sports": [
+      "fitness",
+      "swimming",
+      "boxing"
+    ]
+  },
+  {
+    "id": "node/5116980924",
+    "name": "Гепард",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9666236,
+    "lon": 30.2900266,
+    "source": "https://www.openstreetmap.org/node/5116980924",
+    "openingHours": "Mo-Fr 16:00-19:00",
+    "website": "https://gepard.org.ru/",
+    "phone": "+7 904 6185900"
+  },
+  {
+    "id": "node/2058601783",
+    "name": "Fitness House",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9991825,
+    "lon": 30.3670092,
+    "source": "https://www.openstreetmap.org/node/2058601783",
+    "openingHours": "Mo-Fr 07:00-23:00; Sa-Su 08:00-22:00",
+    "website": "https://www.fitnesshouse.ru/club/65.html",
+    "phone": "+7 812 6100606",
+    "sports": [
+      "fitness",
+      "gymnastics"
+    ]
+  },
+  {
+    "id": "node/2313588286",
+    "name": "Sculptors",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9376156,
+    "lon": 30.4833681,
+    "source": "https://www.openstreetmap.org/node/2313588286",
+    "openingHours": "Mo-Fr 07:00-24:00; Sa-Su 09:00-23:00",
+    "website": "https://fitnes1.ru/",
+    "phone": "+7 812 4061695"
+  },
+  {
+    "id": "node/1329575460",
+    "name": "Fitness House",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.8530454,
+    "lon": 30.301521,
+    "source": "https://www.openstreetmap.org/node/1329575460",
+    "openingHours": "Mo-Fr 07:00-23:00;Sa-Su 08:00-22:00",
+    "website": "https://www.fitnesshouse.ru/fh-na-leninskom.html/",
+    "phone": "+7 812 6100606",
+    "wheelchair": "no"
+  },
+  {
+    "id": "node/4795396023",
+    "name": "Vitnes",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9937587,
+    "lon": 30.1931236,
+    "source": "https://www.openstreetmap.org/node/4795396023",
+    "openingHours": "Mo-Su 08:00-22:00",
+    "website": "https://www.vitnes.pro/",
+    "phone": "+7 812 748-23-76",
+    "sports": [
+      "fitness",
+      "yoga"
+    ]
+  },
+  {
+    "id": "node/2906201921",
+    "name": "Alex Fitness",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 60.0338124,
+    "lon": 30.4112984,
+    "source": "https://www.openstreetmap.org/node/2906201921",
+    "openingHours": "Mo-Fr 06:30-24:00; Sa,Su 09:00-22:00",
+    "website": "https://spb.alexfitness.ru/ushinskogo/",
+    "phone": "+7 812 2234524",
+    "sports": [
+      "fitness"
+    ]
+  },
+  {
+    "id": "node/14098457801",
+    "name": "DDX",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.935598,
+    "lon": 30.3346495,
+    "source": "https://www.openstreetmap.org/node/14098457801",
+    "openingHours": "Mo-Su 06:00-00:00",
+    "website": "https://www.ddxfitness.ru/",
+    "phone": "+7 812 2707398"
+  },
+  {
+    "id": "node/4839228590",
+    "name": "Серебряный Лотос",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9277309,
+    "lon": 30.347009,
+    "source": "https://www.openstreetmap.org/node/4839228590",
+    "openingHours": "08:30-21:00",
+    "website": "http://www.slotus.ru/",
+    "sports": [
+      "yoga"
+    ]
+  },
+  {
+    "id": "node/5597523708",
+    "name": "Сказка",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9125893,
+    "lon": 30.3082502,
+    "source": "https://www.openstreetmap.org/node/5597523708",
+    "openingHours": "Mo-Fr 08:00-23:00; Sa-Su 09:00-21:00",
+    "website": "https://skazka-fit.ru/",
+    "phone": "+7 905 2320044"
+  },
+  {
+    "id": "node/3499374986",
+    "name": "Lady Stretch",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9602326,
+    "lon": 30.3189746,
+    "source": "https://www.openstreetmap.org/node/3499374986",
+    "openingHours": "Mo-Su 09:00-14:00,16:00-21:00",
+    "website": "https://spb.ladystretch.ru/",
+    "phone": "+7 931 212-53-58"
+  },
+  {
+    "id": "node/10601320128",
+    "name": "Цехъ",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.906475,
+    "lon": 30.292138,
+    "source": "https://www.openstreetmap.org/node/10601320128",
+    "openingHours": "Mo-Fr 08:00-21:00; Sa-Su 10:00-17:00",
+    "website": "https://tsehsport.taplink.ws/",
+    "phone": "+7 812 9603922"
+  },
+  {
+    "id": "node/8521189954",
+    "name": "HellsKitchen Crossfit",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9680046,
+    "lon": 30.3410411,
+    "source": "https://www.openstreetmap.org/node/8521189954",
+    "openingHours": "Mo-Fr 07:00-22:00;Sa-Su 10:00-19:00",
+    "website": "https://hkcf.ru/",
+    "phone": "+7 931 3188595"
+  },
+  {
+    "id": "node/11134603791",
+    "name": "mvpilates kids",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9282277,
+    "lon": 30.2609123,
+    "source": "https://www.openstreetmap.org/node/11134603791",
+    "openingHours": "09:00-21:00",
+    "website": "https://mvpilates.ru/",
+    "phone": "5048074"
+  },
+  {
+    "id": "node/14419026301",
+    "name": "Fitroom.ru",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9316,
+    "lon": 30.4042,
+    "source": "https://www.openstreetmap.org/node/14419026301",
+    "openingHours": "Mo-Su 09:00-22:00",
+    "website": "https://fitroom.ru/",
+    "phone": "+7 952 3517171"
+  },
+  {
+    "id": "node/14424254001",
+    "name": "Fitroom.ru",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9500573,
+    "lon": 30.2640349,
+    "source": "https://www.openstreetmap.org/node/14424254001",
+    "openingHours": "24/7",
+    "website": "https://fitroom.ru/",
+    "phone": "+7 952 3517171"
+  },
+  {
+    "id": "node/11766356227",
+    "name": "Irnby Training Club",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.8921689,
+    "lon": 30.3284293,
+    "source": "https://www.openstreetmap.org/node/11766356227",
+    "openingHours": "24/7",
+    "website": "https://irnbyclub.com/",
+    "phone": "+7 993 6183155"
+  },
+  {
+    "id": "node/11614971369",
+    "name": "Арт Пилатес",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9572445,
+    "lon": 30.4064965,
+    "source": "https://www.openstreetmap.org/node/11614971369",
+    "openingHours": "Mo-Su 09:00-22:00",
+    "website": "https://art-pilates.ru/",
+    "phone": "+7 812 9007279"
+  },
+  {
+    "id": "node/8635377412",
+    "name": "Fitness House",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9399132,
+    "lon": 30.4195609,
+    "source": "https://www.openstreetmap.org/node/8635377412",
+    "openingHours": "Mo-Fr 07:00-23:00; Sa-Su 08:00-22:00",
+    "website": "https://www.fitnesshouse.ru/fh-v-ohta-molle.html/",
+    "phone": "+7 812 6100606"
+  },
+  {
+    "id": "node/6612094941",
+    "name": "Fitness House",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9775316,
+    "lon": 30.3731793,
+    "source": "https://www.openstreetmap.org/node/6612094941",
+    "openingHours": "Mo-Fr 07:00-23:00;Sa-Su 08:00-22:00",
+    "website": "https://www.fitnesshouse.ru/fitnes-haus-na-marshala-blyuhera.html/",
+    "phone": "+7 812 6100606"
+  },
+  {
+    "id": "node/14424568001",
+    "name": "Fitroom.ru",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.9074,
+    "lon": 30.2502,
+    "source": "https://www.openstreetmap.org/node/14424568001",
+    "openingHours": "24/7",
+    "website": "https://fitroom.ru/",
+    "phone": "+7 800 2012167"
+  },
+  {
+    "id": "node/4319129990",
+    "name": "Евроспорт",
+    "city": "Санкт-Петербург",
+    "country": "Россия",
+    "lat": 59.8990344,
+    "lon": 30.4026039,
+    "source": "https://www.openstreetmap.org/node/4319129990",
+    "openingHours": "Mo-Su 09:00-22:00",
+    "website": "http://www.fitnesscentre.ru/",
+    "phone": "+7 812 3344411"
+  },
+  {
+    "id": "node/10902785206",
+    "name": "König Surf Club",
+    "city": "Зеленоградск",
+    "country": "Россия",
+    "lat": 54.950351,
+    "lon": 20.4443427,
+    "source": "https://www.openstreetmap.org/node/10902785206"
+  },
+  {
+    "id": "node/13806143715",
+    "name": "39 чувство",
+    "city": "Калининград",
+    "country": "Россия",
+    "lat": 54.6749171,
+    "lon": 20.5136166,
+    "source": "https://www.openstreetmap.org/node/13806143715",
+    "address": "улица Олега Кошевого, 11",
+    "openingHours": "Mo-Su 10:00-20:00",
+    "website": "https://39chuvstvo.ru/",
+    "phone": "+79051983999",
+    "sports": [
+      "yoga"
+    ]
+  },
+  {
+    "id": "node/7038286186",
+    "name": "Шесть Кубиков, фитнес студия для девушек",
+    "city": "Калининград",
+    "country": "Россия",
+    "lat": 54.7177065,
+    "lon": 20.4970972,
+    "source": "https://www.openstreetmap.org/node/7038286186",
+    "openingHours": "Mo-Su 07:00-22:00",
+    "website": "http://6kubikov.online/start",
+    "phone": "+79114549009"
+  },
+  {
+    "id": "node/14419037801",
+    "name": "Lift Gym",
+    "city": "Калининград",
+    "country": "Россия",
+    "lat": 54.7317,
+    "lon": 20.5005,
+    "source": "https://www.openstreetmap.org/node/14419037801",
+    "openingHours": "Mo-Fr 09:00-23:00; Sa,Su 09:00-22:00",
+    "website": "https://liftgym.ru/",
+    "phone": "+7 952 1191919"
+  },
+  {
+    "id": "node/14420569001",
+    "name": "RockGym",
+    "city": "Калининград",
+    "country": "Россия",
+    "lat": 54.7334005,
+    "lon": 20.4844084,
+    "source": "https://www.openstreetmap.org/node/14420569001",
+    "openingHours": "Mo-Sa 09:00-22:00; Su off",
+    "website": "https://rockgym.ru/",
+    "phone": "+7 4012 379898"
+  },
+  {
+    "id": "node/11958552765",
+    "name": "Lady Stretch",
+    "city": "Калининград",
+    "country": "Россия",
+    "lat": 54.738944,
+    "lon": 20.5085467,
+    "source": "https://www.openstreetmap.org/node/11958552765",
+    "openingHours": "Mo-Su 09:00-14:00,16:00-21:00",
+    "website": "https://lady-stretch.online/kaliningrad",
+    "phone": "+7 911 4591082"
+  },
+  {
+    "id": "node/13601915170",
+    "name": "Lady Stretch",
+    "city": "Калининград",
+    "country": "Россия",
+    "lat": 54.7351473,
+    "lon": 20.5533627,
+    "source": "https://www.openstreetmap.org/node/13601915170",
+    "openingHours": "Mo-Su 09:00-14:00,16:00-21:00",
+    "website": "https://ladystretching.com/kaliningrad",
+    "phone": "+7 921 2666565"
+  },
+  {
+    "id": "node/13375532601",
+    "name": "X-Fit",
+    "city": "Калининград",
+    "country": "Россия",
+    "lat": 54.7219528,
+    "lon": 20.4534853,
+    "source": "https://www.openstreetmap.org/node/13375532601",
+    "address": "Бассейная улица, 46",
+    "openingHours": "Mo-Fr 07:00-23:00; Sa-Su 08:00-21:00"
+  },
+  {
+    "id": "node/5351086024",
+    "name": "Адреналин",
+    "city": "Калининград",
+    "country": "Россия",
+    "lat": 54.7202779,
+    "lon": 20.5417869,
+    "source": "https://www.openstreetmap.org/node/5351086024",
+    "openingHours": "Sa-Su 08:30-21:30; Mo-Fr 07:30-22:30",
+    "phone": "+7 4012 988177"
+  },
+  {
+    "id": "node/14108466401",
+    "name": "Студия йоги и медитации",
+    "city": "Калининград",
+    "country": "Россия",
+    "lat": 54.7218361,
+    "lon": 20.4700909,
+    "source": "https://www.openstreetmap.org/node/14108466401",
+    "address": "Коммунальная улица, 4",
+    "sports": [
+      "yoga"
+    ],
+    "wheelchair": "no"
+  },
+  {
+    "id": "node/4439514904",
+    "name": "Геркулес",
+    "city": "Калининград",
+    "country": "Россия",
+    "lat": 54.7125764,
+    "lon": 20.5820603,
+    "source": "https://www.openstreetmap.org/node/4439514904"
+  },
+  {
+    "id": "node/13806168701",
+    "name": "ФККО",
+    "city": "Калининград",
+    "country": "Россия",
+    "lat": 54.6755137,
+    "lon": 20.5151152,
+    "source": "https://www.openstreetmap.org/node/13806168701",
+    "address": "улица Олега Кошевого, 11",
+    "openingHours": "Mo-Sa 16:00-21:00",
+    "phone": "+79062137144"
+  },
+  {
+    "id": "node/11662896672",
+    "name": "World Class",
+    "city": "Калининград",
+    "country": "Россия",
+    "lat": 54.7151422,
+    "lon": 20.4862929,
+    "source": "https://www.openstreetmap.org/node/11662896672",
+    "openingHours": "Mo-Fr 06:00-23:00; Sa,Su 08:00-22:00"
+  },
+  {
+    "id": "node/13888074782",
+    "name": "Титан",
+    "city": "Калининград",
+    "country": "Россия",
+    "lat": 54.709305,
+    "lon": 20.5024736,
+    "source": "https://www.openstreetmap.org/node/13888074782"
+  },
+  {
+    "id": "node/14102397511",
+    "name": "Viva",
+    "city": "Калининград",
+    "country": "Россия",
+    "lat": 54.6707735,
+    "lon": 20.5133234,
+    "source": "https://www.openstreetmap.org/node/14102397511"
+  },
+  {
+    "id": "node/9533448920",
+    "name": "Mma Fitness",
+    "city": "Аксай",
+    "country": "Казахстан",
+    "lat": 51.168122,
+    "lon": 52.9808386,
+    "source": "https://www.openstreetmap.org/node/9533448920",
+    "address": "улица Аль-Фараби, 9"
+  },
+  {
+    "id": "node/5012656721",
+    "name": "Ave Ajar",
+    "city": "Актау",
+    "country": "Казахстан",
+    "lat": 43.6741666,
+    "lon": 51.1765103,
+    "source": "https://www.openstreetmap.org/node/5012656721"
+  },
+  {
+    "id": "node/4323124292",
+    "name": "XXL",
+    "city": "Актау",
+    "country": "Казахстан",
+    "lat": 43.6569368,
+    "lon": 51.1450688,
+    "source": "https://www.openstreetmap.org/node/4323124292"
+  },
+  {
+    "id": "node/6949309114",
+    "name": "SC Melovoy",
+    "city": "Актау",
+    "country": "Казахстан",
+    "lat": 43.6382803,
+    "lon": 51.1874401,
+    "source": "https://www.openstreetmap.org/node/6949309114"
+  },
+  {
+    "id": "node/11896767240",
+    "name": "Blitz",
+    "city": "Актау",
+    "country": "Казахстан",
+    "lat": 43.64848,
+    "lon": 51.1555536,
+    "source": "https://www.openstreetmap.org/node/11896767240"
+  },
+  {
+    "id": "node/13403728908",
+    "name": "Gold Fitness",
+    "city": "Актобе",
+    "country": "Казахстан",
+    "lat": 50.2809671,
+    "lon": 57.1520922,
+    "source": "https://www.openstreetmap.org/node/13403728908",
+    "website": "https://goldfitness.kz/",
+    "phone": "+7 705 9719220"
+  },
+  {
+    "id": "node/6420127061",
+    "name": "Wellness ONE",
+    "city": "Актобе",
+    "country": "Казахстан",
+    "lat": 50.2794184,
+    "lon": 57.1774022,
+    "source": "https://www.openstreetmap.org/node/6420127061",
+    "address": "Ғазиза Жұбанова көшесі, 17Б",
+    "sports": [
+      "fitness",
+      "gym"
+    ]
+  },
+  {
+    "id": "node/4298694091",
+    "name": "Атлант",
+    "city": "Актобе",
+    "country": "Казахстан",
+    "lat": 50.3004623,
+    "lon": 57.1648264,
+    "source": "https://www.openstreetmap.org/node/4298694091",
+    "address": "Есет Батыр көшесі, 93к2"
+  },
+  {
+    "id": "node/5647380821",
+    "name": "Юго-Западный спортивный клуб",
+    "city": "Актобе",
+    "country": "Казахстан",
+    "lat": 50.2867143,
+    "lon": 57.1231405,
+    "source": "https://www.openstreetmap.org/node/5647380821",
+    "address": "Исатай Тайманов көшесі, 20"
+  },
+  {
+    "id": "node/5374223865",
+    "name": "Стимул",
+    "city": "Актобе",
+    "country": "Казахстан",
+    "lat": 50.2822435,
+    "lon": 57.2201167,
+    "source": "https://www.openstreetmap.org/node/5374223865",
+    "address": "Жанқожа Батыр көшесі, 5"
+  },
+  {
+    "id": "node/5912463787",
+    "name": "RAlex fitness",
+    "city": "Актобе",
+    "country": "Казахстан",
+    "lat": 50.2872649,
+    "lon": 57.1676327,
+    "source": "https://www.openstreetmap.org/node/5912463787",
+    "phone": "+7 701 5381292"
+  },
+  {
+    "id": "node/14364504329",
+    "name": "Aurelia",
+    "city": "Алматы",
+    "country": "Казахстан",
+    "lat": 43.32896,
+    "lon": 76.9405498,
+    "source": "https://www.openstreetmap.org/node/14364504329",
+    "address": "Сейфуллина, 51/5",
+    "openingHours": "Mo,We,Fr 07:30-11:00,17:00-21:00; Tu,Th 09:00-11:00,17:00-21:00; Sa 08:00-11:00; Su off",
+    "website": "https://aurelia.fitness/ru",
+    "phone": "+7 705 559 6122",
+    "sports": [
+      "fitness",
+      "yoga",
+      "trx"
+    ]
+  },
+  {
+    "id": "node/4375790996",
+    "name": "Golden Eagle Almaty",
+    "city": "Алматы",
+    "country": "Казахстан",
+    "lat": 43.2648577,
+    "lon": 76.9391181,
+    "source": "https://www.openstreetmap.org/node/4375790996",
+    "address": "Желтоқсан көшесі, 62/1",
+    "openingHours": "Mo-Fr 07:00-22:00; Sa 11:00-15:00",
+    "website": "https://www.instagram.com/golden_eagle_almaty",
+    "phone": "+77079007703",
+    "sports": [
+      "crossfit",
+      "weightlifting"
+    ]
+  },
+  {
+    "id": "node/4566259092",
+    "name": "Agent Orange KTM",
+    "city": "Алматы",
+    "country": "Казахстан",
+    "lat": 43.2360685,
+    "lon": 76.9086799,
+    "source": "https://www.openstreetmap.org/node/4566259092",
+    "address": "Қаныш Сәтбаев көшесі, 33/51",
+    "openingHours": "Mo-Fr 10:00-19:00; Sa 10:00-15:00; Su,PH off",
+    "website": "https://motoshop.kz/",
+    "phone": "+7 727 266 7512"
+  },
+  {
+    "id": "node/5688357123",
+    "name": "Fidelity Nurly-Tay",
+    "city": "Алматы",
+    "country": "Казахстан",
+    "lat": 43.2304169,
+    "lon": 76.9471025,
+    "source": "https://www.openstreetmap.org/node/5688357123",
+    "address": "Әл-Фараби даңғылы, 7 корпус 5а",
+    "openingHours": "Mo-Su 07:00-23:00",
+    "website": "http://www.fidelity.kz/"
+  },
+  {
+    "id": "node/10867320699",
+    "name": "FitnessBlitz",
+    "city": "Алматы",
+    "country": "Казахстан",
+    "lat": 43.2490828,
+    "lon": 76.9574368,
+    "source": "https://www.openstreetmap.org/node/10867320699",
+    "openingHours": "Mo-Fr 06:30-23:00; Sa-Su 08:00-22:00",
+    "website": "https://www.fitnessblitz.com/",
+    "phone": "+7 776 456 1111"
+  },
+  {
+    "id": "node/10867320700",
+    "name": "FitnessBlitz",
+    "city": "Алматы",
+    "country": "Казахстан",
+    "lat": 43.2351437,
+    "lon": 76.9553072,
+    "source": "https://www.openstreetmap.org/node/10867320700",
+    "openingHours": "Mo-Fr 06:30-23:00; Sa-Su 08:00-22:00",
+    "website": "https://www.fitnessblitz.com/",
+    "phone": "+7 705 146 7652"
+  },
+  {
+    "id": "node/12888773601",
+    "name": "Olympia",
+    "city": "Алматы",
+    "country": "Казахстан",
+    "lat": 43.3035357,
+    "lon": 76.9654842,
+    "source": "https://www.openstreetmap.org/node/12888773601",
+    "address": "улица Шемякина, 192А",
+    "openingHours": "Mo-Fr 07:00-23:00; Sa-Su 09:00-21:00"
+  },
+  {
+    "id": "node/12888512055",
+    "name": "Big Ben",
+    "city": "Алматы",
+    "country": "Казахстан",
+    "lat": 43.2404207,
+    "lon": 76.9448301,
+    "source": "https://www.openstreetmap.org/node/12888512055",
+    "openingHours": "Mo-Fr 07:00-23:00; Sa 08:00-23:00; Su off",
+    "wheelchair": "no"
+  },
+  {
+    "id": "node/13351146435",
+    "name": "BASTAU",
+    "city": "Алматы",
+    "country": "Казахстан",
+    "lat": 43.2492759,
+    "lon": 76.8681569,
+    "source": "https://www.openstreetmap.org/node/13351146435",
+    "address": "Төле Би көшесі, 273А/2"
+  },
+  {
+    "id": "node/6109865580",
+    "name": "ХАН",
+    "city": "Алматы",
+    "country": "Казахстан",
+    "lat": 43.2527224,
+    "lon": 76.8800726,
+    "source": "https://www.openstreetmap.org/node/6109865580"
+  },
+  {
+    "id": "node/4513771049",
+    "name": "Vibes Dance & Fitness",
+    "city": "Алматы",
+    "country": "Казахстан",
+    "lat": 43.2285535,
+    "lon": 76.94351,
+    "source": "https://www.openstreetmap.org/node/4513771049",
+    "address": "Әл-Фараби даңғылы, 21/8",
+    "openingHours": "Mo-Su 09:00-22:00",
+    "phone": "+77273118623"
+  },
+  {
+    "id": "node/6436853412",
+    "name": "Shefitness",
+    "city": "Алматы",
+    "country": "Казахстан",
+    "lat": 43.2387555,
+    "lon": 76.9601934,
+    "source": "https://www.openstreetmap.org/node/6436853412",
+    "address": "Луганский көшесі, 21А",
+    "website": "https://shefitness.kz/",
+    "phone": "+8 775 160 82 19"
+  },
+  {
+    "id": "node/6092839971",
+    "name": "Банзай-Power",
+    "city": "Алматы",
+    "country": "Казахстан",
+    "lat": 43.2630189,
+    "lon": 76.9486239,
+    "source": "https://www.openstreetmap.org/node/6092839971",
+    "address": "Қонаев көшесі, 43",
+    "phone": "+7 727 271 41 01"
+  },
+  {
+    "id": "node/4358663191",
+    "name": "Chintamani",
+    "city": "Алматы",
+    "country": "Казахстан",
+    "lat": 43.2558078,
+    "lon": 76.9515725,
+    "source": "https://www.openstreetmap.org/node/4358663191"
+  },
+  {
+    "id": "node/13773056586",
+    "name": "Urban Gym",
+    "city": "Алматы",
+    "country": "Казахстан",
+    "lat": 43.2324818,
+    "lon": 76.9486835,
+    "source": "https://www.openstreetmap.org/node/13773056586"
+  },
+  {
+    "id": "node/5235750571",
+    "name": "Invictus Fitness",
+    "city": "Алматы",
+    "country": "Казахстан",
+    "lat": 43.2349838,
+    "lon": 76.9556151,
+    "source": "https://www.openstreetmap.org/node/5235750571",
+    "openingHours": "Mo-Fr 07:00-00:00; Sa-Su 09:00-22:00"
+  },
+  {
+    "id": "node/13827531584",
+    "name": "YA.",
+    "city": "Алматы",
+    "country": "Казахстан",
+    "lat": 43.2396401,
+    "lon": 76.9577571,
+    "source": "https://www.openstreetmap.org/node/13827531584"
+  },
+  {
+    "id": "node/12686463901",
+    "name": "INVICTUS GO",
+    "city": "Астана",
+    "country": "Казахстан",
+    "lat": 51.1281236,
+    "lon": 71.4042422,
+    "source": "https://www.openstreetmap.org/node/12686463901",
+    "address": "Turan Avenue, 39a",
+    "openingHours": "Mo-Fr 07:00-23:00; Sa-Su 09:00-22:00",
+    "website": "http://invictusgo.kz/"
+  },
+  {
+    "id": "node/11345949807",
+    "name": "UrbanFit",
+    "city": "Астана",
+    "country": "Казахстан",
+    "lat": 51.1732667,
+    "lon": 71.3855341,
+    "source": "https://www.openstreetmap.org/node/11345949807",
+    "openingHours": "Mo-Fr 07:00-00:00, Sa-Su 09:00-22:00",
+    "website": "https://urbanfit.kz/",
+    "phone": "+7 701 180 0980"
+  },
+  {
+    "id": "node/4929481922",
+    "name": "Legion",
+    "city": "Астана",
+    "country": "Казахстан",
+    "lat": 51.1913794,
+    "lon": 71.3735795,
+    "source": "https://www.openstreetmap.org/node/4929481922",
+    "openingHours": "Mo-Su 10:00-22:00",
+    "website": "http://instagram.com/sport_club_legion",
+    "phone": "+7 775 766 69 04"
+  },
+  {
+    "id": "node/3711483438",
+    "name": "FITWorx Фитнес-Клуб",
+    "city": "Астана",
+    "country": "Казахстан",
+    "lat": 51.1610922,
+    "lon": 71.4863891,
+    "source": "https://www.openstreetmap.org/node/3711483438",
+    "openingHours": "Mo-Sa 07:00-23:00; Su 10:00-22:00",
+    "website": "https://fitworx.kz/"
+  },
+  {
+    "id": "node/4955087261",
+    "name": "Фитнес-клуб Winox",
+    "city": "Астана",
+    "country": "Казахстан",
+    "lat": 51.1415052,
+    "lon": 71.464321,
+    "source": "https://www.openstreetmap.org/node/4955087261",
+    "website": "https://winox.kz/"
+  },
+  {
+    "id": "node/13148659647",
+    "name": "Iron Club",
+    "city": "Астана",
+    "country": "Казахстан",
+    "lat": 51.1668817,
+    "lon": 71.441641,
+    "source": "https://www.openstreetmap.org/node/13148659647"
+  },
+  {
+    "id": "node/10242167716",
+    "name": "Fitnation",
+    "city": "Астана",
+    "country": "Казахстан",
+    "lat": 51.1536012,
+    "lon": 71.4179785,
+    "source": "https://www.openstreetmap.org/node/10242167716"
+  },
+  {
+    "id": "node/5196081336",
+    "name": "Sport Time",
+    "city": "Астана",
+    "country": "Казахстан",
+    "lat": 51.1411601,
+    "lon": 71.4743497,
+    "source": "https://www.openstreetmap.org/node/5196081336"
+  },
+  {
+    "id": "node/4594452990",
+    "name": "йога-центр \"натарадж\"",
+    "city": "Астана",
+    "country": "Казахстан",
+    "lat": 51.1303806,
+    "lon": 71.4258008,
+    "source": "https://www.openstreetmap.org/node/4594452990"
+  },
+  {
+    "id": "node/5889714486",
+    "name": "X press fitness",
+    "city": "Астана",
+    "country": "Казахстан",
+    "lat": 51.1605889,
+    "lon": 71.4294327,
+    "source": "https://www.openstreetmap.org/node/5889714486"
+  },
+  {
+    "id": "node/4352375192",
+    "name": "Work class",
+    "city": "Атырау",
+    "country": "Казахстан",
+    "lat": 47.1063973,
+    "lon": 51.9009475,
+    "source": "https://www.openstreetmap.org/node/4352375192"
+  },
+  {
+    "id": "node/4352437390",
+    "name": "Infinity fitness",
+    "city": "Атырау",
+    "country": "Казахстан",
+    "lat": 47.1058496,
+    "lon": 51.884084,
+    "source": "https://www.openstreetmap.org/node/4352437390"
+  },
+  {
+    "id": "node/4327006392",
+    "name": "Atyrau aquatic team",
+    "city": "Атырау",
+    "country": "Казахстан",
+    "lat": 47.0909844,
+    "lon": 51.8951351,
+    "source": "https://www.openstreetmap.org/node/4327006392"
+  },
+  {
+    "id": "node/5007608222",
+    "name": "VAVILON",
+    "city": "Балхаш",
+    "country": "Казахстан",
+    "lat": 46.8558512,
+    "lon": 74.9858852,
+    "source": "https://www.openstreetmap.org/node/5007608222",
+    "address": "Жезказганская улица, 56"
+  },
+  {
+    "id": "node/10867320698",
+    "name": "FitnessBlitz",
+    "city": "Боралдай",
+    "country": "Казахстан",
+    "lat": 43.22968,
+    "lon": 76.833154,
+    "source": "https://www.openstreetmap.org/node/10867320698",
+    "openingHours": "Mo-Fr 06:30-23:00; Sa-Su 08:00-22:00",
+    "website": "https://www.fitnessblitz.com/",
+    "phone": "+7 776 456 1111"
+  },
+  {
+    "id": "node/4313783999",
+    "name": "Fitness Blitz",
+    "city": "Боралдай",
+    "country": "Казахстан",
+    "lat": 43.2303003,
+    "lon": 76.8526641,
+    "source": "https://www.openstreetmap.org/node/4313783999"
+  },
+  {
+    "id": "node/3363016149",
+    "name": "Iz Fit",
+    "city": "Жанаозен",
+    "country": "Казахстан",
+    "lat": 43.3315407,
+    "lon": 52.8543762,
+    "source": "https://www.openstreetmap.org/node/3363016149",
+    "sports": [
+      "fitness"
+    ]
+  },
+  {
+    "id": "node/11793845062",
+    "name": "Assem Fitness",
+    "city": "Зачаганск",
+    "country": "Казахстан",
+    "lat": 51.1804976,
+    "lon": 51.2976147,
+    "source": "https://www.openstreetmap.org/node/11793845062",
+    "address": "Мұрат Мөңкеұлы көшесі, 85/4"
+  },
+  {
+    "id": "node/4607490289",
+    "name": "Аэрофит",
+    "city": "Караганда",
+    "country": "Казахстан",
+    "lat": 49.8516863,
+    "lon": 73.1861028,
+    "source": "https://www.openstreetmap.org/node/4607490289"
+  },
+  {
+    "id": "node/4663200170",
+    "name": "ЛОК Бодрость",
+    "city": "Кокшетау",
+    "country": "Казахстан",
+    "lat": 53.290822,
+    "lon": 69.3875689,
+    "source": "https://www.openstreetmap.org/node/4663200170"
+  },
+  {
+    "id": "node/10595621882",
+    "name": "Султан",
+    "city": "Костанай",
+    "country": "Казахстан",
+    "lat": 53.2190329,
+    "lon": 63.6290681,
+    "source": "https://www.openstreetmap.org/node/10595621882"
+  },
+  {
+    "id": "node/4334029292",
+    "name": "Драйв",
+    "city": "Костанай",
+    "country": "Казахстан",
+    "lat": 53.172405,
+    "lon": 63.5914664,
+    "source": "https://www.openstreetmap.org/node/4334029292"
+  },
+  {
+    "id": "node/4356782590",
+    "name": "Эллада",
+    "city": "Костанай",
+    "country": "Казахстан",
+    "lat": 53.2114099,
+    "lon": 63.6345843,
+    "source": "https://www.openstreetmap.org/node/4356782590"
+  },
+  {
+    "id": "node/4574938001",
+    "name": "Атилла",
+    "city": "Павлодар",
+    "country": "Казахстан",
+    "lat": 52.2809526,
+    "lon": 76.9513468,
+    "source": "https://www.openstreetmap.org/node/4574938001",
+    "website": "https://vk.com/atillapvl",
+    "phone": "+77812782702"
+  },
+  {
+    "id": "node/7798604656",
+    "name": "Energy Life",
+    "city": "Павлодар",
+    "country": "Казахстан",
+    "lat": 52.2653626,
+    "lon": 76.9689377,
+    "source": "https://www.openstreetmap.org/node/7798604656"
+  },
+  {
+    "id": "node/12598818784",
+    "name": "Trinity fitness",
+    "city": "Павлодар",
+    "country": "Казахстан",
+    "lat": 52.2844802,
+    "lon": 76.950268,
+    "source": "https://www.openstreetmap.org/node/12598818784",
+    "openingHours": "Mo-Fr 08:00-22:30; Sa-Su 09:15-22:00"
+  },
+  {
+    "id": "node/13435960201",
+    "name": "VM GYM",
+    "city": "Петропавловск",
+    "country": "Казахстан",
+    "lat": 54.8630298,
+    "lon": 69.1564978,
+    "source": "https://www.openstreetmap.org/node/13435960201",
+    "address": "Абай көшесі, 46",
+    "openingHours": "Mo-Fr 7:00-22:00 Sa-Su 9:00-22:00",
+    "sports": [
+      "fitness",
+      "gymnastics"
+    ]
+  },
+  {
+    "id": "node/4207753791",
+    "name": "Зверь",
+    "city": "Петропавловск",
+    "country": "Казахстан",
+    "lat": 54.8730628,
+    "lon": 69.1310085,
+    "source": "https://www.openstreetmap.org/node/4207753791",
+    "address": "улица Букетова, 12",
+    "sports": [
+      "gymnastics"
+    ]
+  },
+  {
+    "id": "node/5946083603",
+    "name": "Wellness & Spa Club Skinny",
+    "city": "Петропавловск",
+    "country": "Казахстан",
+    "lat": 54.87046,
+    "lon": 69.1308355,
+    "source": "https://www.openstreetmap.org/node/5946083603",
+    "address": "улица Казахстанской правды, 73",
+    "phone": "+7 777 417 0779"
+  },
+  {
+    "id": "node/13011524839",
+    "name": "Cycle group",
+    "city": "Риддер",
+    "country": "Казахстан",
+    "lat": 50.3297972,
+    "lon": 83.4980604,
+    "source": "https://www.openstreetmap.org/node/13011524839"
+  },
+  {
+    "id": "node/4460866990",
+    "name": "СК Горняк",
+    "city": "Рудный",
+    "country": "Казахстан",
+    "lat": 52.9644785,
+    "lon": 63.0982614,
+    "source": "https://www.openstreetmap.org/node/4460866990"
+  },
+  {
+    "id": "node/9454098283",
+    "name": "Fitness",
+    "city": "Талдыкорган",
+    "country": "Казахстан",
+    "lat": 44.9994334,
+    "lon": 78.3386397,
+    "source": "https://www.openstreetmap.org/node/9454098283"
+  },
+  {
+    "id": "node/3353911618",
+    "name": "Фитнесстар",
+    "city": "Уральск",
+    "country": "Казахстан",
+    "lat": 51.2565916,
+    "lon": 51.4477674,
+    "source": "https://www.openstreetmap.org/node/3353911618",
+    "openingHours": "Mo-Su 09:00-22:00",
+    "website": "http://fitnesstar.kz/"
+  },
+  {
+    "id": "node/4143248697",
+    "name": "Доберман",
+    "city": "Уральск",
+    "country": "Казахстан",
+    "lat": 51.2573107,
+    "lon": 51.4398805,
+    "source": "https://www.openstreetmap.org/node/4143248697",
+    "openingHours": "Mo-Su 09:00-22:00"
+  },
+  {
+    "id": "node/2835795001",
+    "name": "West Gym",
+    "city": "Уральск",
+    "country": "Казахстан",
+    "lat": 51.2122717,
+    "lon": 51.3761611,
+    "source": "https://www.openstreetmap.org/node/2835795001"
+  },
+  {
+    "id": "node/4533474008",
+    "name": "NS Fitness",
+    "city": "Уральск",
+    "country": "Казахстан",
+    "lat": 51.2513144,
+    "lon": 51.4404745,
+    "source": "https://www.openstreetmap.org/node/4533474008"
+  },
+  {
+    "id": "node/2835905502",
+    "name": "Медведь",
+    "city": "Уральск",
+    "country": "Казахстан",
+    "lat": 51.2461024,
+    "lon": 51.4468895,
+    "source": "https://www.openstreetmap.org/node/2835905502"
+  },
+  {
+    "id": "node/5744058421",
+    "name": "ARENA фитнес клуб",
+    "city": "Шымкент",
+    "country": "Казахстан",
+    "lat": 42.327837,
+    "lon": 69.6454443,
+    "source": "https://www.openstreetmap.org/node/5744058421",
+    "openingHours": "Mo-Sa 10:00-22:00",
+    "website": "http://arenafitness.kz/",
+    "phone": "87252975977"
+  },
+  {
+    "id": "node/4594021092",
+    "name": "Fresh Fit",
+    "city": "Шымкент",
+    "country": "Казахстан",
+    "lat": 42.3233385,
+    "lon": 69.5960885,
+    "source": "https://www.openstreetmap.org/node/4594021092"
+  },
+  {
+    "id": "node/12964522534",
+    "name": "Lady Gym",
+    "city": "Шымкент",
+    "country": "Казахстан",
+    "lat": 42.3070473,
+    "lon": 69.5721057,
+    "source": "https://www.openstreetmap.org/node/12964522534"
+  },
+  {
+    "id": "node/10781411435",
+    "name": "Ангел фитнес-центр",
+    "city": "Экибастуз",
+    "country": "Казахстан",
+    "lat": 51.7276557,
+    "lon": 75.3183613,
+    "source": "https://www.openstreetmap.org/node/10781411435",
+    "address": "Мұхтар Әуезов көшесі, 55"
   }
 ]

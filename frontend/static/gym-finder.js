@@ -3,6 +3,7 @@ import { icon } from './icons.js';
 import { mountSocialMap } from './social-map.js';
 import { mountFriendsAtPlace } from './gym-friends-at-place.js';
 import { distanceMetres, findNearbyGyms } from './gym-search.js';
+import { gymActivityNames, gymVisitContent } from './gym-details.js';
 
 const pageSize = 12;
 const regions = new Intl.DisplayNames(['ru'], { type: 'region' });
@@ -27,14 +28,14 @@ export function cityMatches(cities, input) {
   if (query.length < 2) return [];
   const latin = /^[a-z]+$/.test(query);
   const matches = [];
-  for (const [index, [name, other, country]] of cities.entries()) {
+  for (const [index, [name, other, country, , , aliases]] of cities.entries()) {
     const otherKey = cityKey(other);
     const direct = Math.min(cityRank(cityKey(name), query), cityRank(otherKey, query));
-    let alias = Infinity;
+    let alias = aliases ? Math.min(...aliases.map(value => cityRank(cityKey(value), query))) : Infinity;
     if (latin && direct > 0) {
       if (country === 'RU') {
         const transliteration = name.toLowerCase().replace(/[а-яё]/g, letter => russianLetters[letter]);
-        alias = cityRank(cityKey(transliteration), query);
+        alias = Math.min(alias, cityRank(cityKey(transliteration), query));
       }
       if (/^st\.?[\s-]/i.test(other)) alias = Math.min(alias, cityRank('saint' + otherKey.slice(2), query));
       if (/^saint[\s-]/i.test(other)) alias = Math.min(alias, cityRank('st' + otherKey.slice(5), query));
@@ -55,7 +56,7 @@ export function shownGyms(catalog, nearby, area, query) {
   const words = needle.match(/[\p{L}\p{N}]+/gu) || [needle];
   const items = [...unique.values()].filter(gym => {
     if (!needle) return true;
-    const text = normalized([gym.name, gym.address, gym.city, gym.country].join(' '));
+    const text = normalized([gym.name, gym.address, gym.city, gym.country, ...gymActivityNames(gym)].join(' '));
     return words.every(word => text.includes(word));
   });
   if (!area) return items;
@@ -87,7 +88,7 @@ export function mountGymFinder(outlet, { openDialog, closeDialog, dialogHeader, 
   element.innerHTML = `<header class="page-heading"><div><h1>Карта залов и друзей</h1><p class="subtitle">Найдите зал, пригласите друга и договоритесь о тренировке.</p></div>
     <a class="button outline gym-meetings-link" href="#gyms?view=meetings">${icon('calendar')}Мои встречи</a></header>
     <div class="period-switch gym-switch" role="group" aria-label="Слой карты"><button type="button" data-layer="gyms" aria-pressed="true">Спортзалы</button><button type="button" data-layer="friends" aria-pressed="false">Друзья</button></div>
-    <div class="gym-searchbar"><label for="gym-query">Город, название зала или адрес</label>
+    <div class="gym-searchbar"><label for="gym-query">Город, зал, адрес или направление</label>
       <div class="gym-searchline"><input id="gym-query" type="search" autocomplete="off" maxlength="120" placeholder="Москва, World Class" aria-controls="gym-cities gym-results" aria-describedby="gym-search-scope">
       <button type="button" class="button outline" data-world>Весь мир</button></div>
       <small id="gym-search-scope" class="small-print"></small>
@@ -127,6 +128,7 @@ export function mountGymFinder(outlet, { openDialog, closeDialog, dialogHeader, 
   });
   const social = mountSocialMap(one('.gym-social'), {
     getState, saveFile, onSessionChanged, chooseGym: () => { chooseGyms(); input.focus(); },
+    getVenue: id => catalog.rows.find(gym => gym.id === id) || nearby.find(gym => gym.id === id),
     pinsChanged: pins => {
       if (JSON.stringify(friendPins) !== JSON.stringify(pins)) {
         friendPins = pins;
@@ -247,8 +249,10 @@ export function mountGymFinder(outlet, { openDialog, closeDialog, dialogHeader, 
       source.state = 'failed';
     }
     drawRecovery();
-    if (source === catalog) drawResults();
-    else if (source.state === 'ready') { map?.setCities(cities.rows); drawCities(); }
+    if (source === catalog) {
+      drawResults();
+      if (source.state === 'ready') social.venueDetailsReady();
+    } else if (source.state === 'ready') { map?.setCities(cities.rows); drawCities(); }
   }
   function loadLocal() { void loadSource(catalog); void loadSource(cities); }
   function moveTo(lat, lon, zoom) {
@@ -271,16 +275,14 @@ export function mountGymFinder(outlet, { openDialog, closeDialog, dialogHeader, 
     selected = gym.id;
     moveTo(gym.lat, gym.lon, 15);
     map?.select(gym.id);
-    const destination = encodeURIComponent(gym.lat + ',' + gym.lon);
+    const visit = gymVisitContent(gym, gym);
     const row = [...element.querySelectorAll('[data-venue-id]')].find(item => item.dataset.venueId === id);
     one('[data-venue-id][aria-current]')?.removeAttribute('aria-current');
     row?.setAttribute('aria-current', 'location');
     openDialog(`${dialogHeader(gym.name, locationLabel(gym))}
-      ${gym.address ? `<p class="gym-detail-address">${icon('pin')}${esc(gym.address)}</p>` : ''}
-      <p class="small-print">Координаты зала: ${gym.lat.toFixed(5)}, ${gym.lon.toFixed(5)}.</p>
-      <p><a class="text-link" href="https://www.openstreetmap.org/${esc(gym.id)}" target="_blank" rel="noopener noreferrer">Карточка OpenStreetMap ${icon('arrow')}</a></p>
-      <div class="dialog-actions"><button type="button" class="button outline" data-action="gym-meet">Встретиться здесь</button><button type="button" class="button outline" data-action="gym-workout">Записать силовую</button>
-      <a class="button primary" href="https://www.google.com/maps/dir/?api=1&amp;destination=${destination}" target="_blank" rel="noopener noreferrer">Маршрут в Google Maps ${icon('arrow')}</a></div>`, trigger || row || canvas);
+      ${visit.info}
+      <div class="dialog-actions gym-venue-actions"><button type="button" class="button outline" data-action="gym-meet">Встретиться здесь</button><button type="button" class="button outline" data-action="gym-workout">Записать силовую</button>
+      ${visit.directions}</div>`, trigger || row || canvas);
   }
 
   async function loadNearby() {

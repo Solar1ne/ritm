@@ -95,6 +95,19 @@
 .gym-more { min-height:44px; }
 .gym-credit { margin:14px 0 0; }
 .gym-detail-address { display:flex; align-items:center; gap:9px; }
+.gym-visit-facts { margin:12px 0; border-block:1px solid var(--line); }
+.gym-visit-facts > div { display:grid; grid-template-columns:minmax(76px,.7fr) minmax(0,1.3fr); gap:12px; padding:9px 0; }
+.gym-visit-facts > div + div { border-top:1px solid var(--line); }
+.gym-visit-facts dt { color:var(--muted); font-size:13px; }
+.gym-visit-facts dd { margin:0; line-height:1.55; overflow-wrap:anywhere; }
+.gym-visit-facts dd span { display:block; font-variant-numeric:tabular-nums; }
+.gym-visit-contacts { display:flex; flex-wrap:wrap; gap:0 18px; }
+.gym-visit-contacts a { display:inline-flex; align-items:center; min-height:44px; }
+@media (max-width:560px) {
+  .dialog-actions.gym-venue-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .gym-venue-actions .button { min-width:0; justify-content:center; }
+  .gym-venue-actions .gym-directions { grid-column:1 / -1; }
+}
 @media (max-width:900px) {
   .gym-layout { grid-template-columns:minmax(0,1fr); }
   #gym-results { max-height:none; }
@@ -112,7 +125,7 @@
 .gym-social p, .gym-social small { font-size:13px; line-height:1.55; }
 .gym-social ul { list-style:none; margin:6px 0; padding:0; }
 .gym-social li { display:grid; border-bottom:1px solid var(--line); padding-block:8px; }
-.gym-social li div, .gym-social-actions { display:flex; flex-wrap:wrap; gap:4px 10px; }
+.gym-social li > div:not(.meeting-venue-info), .gym-social-actions { display:flex; flex-wrap:wrap; gap:4px 10px; }
 .gym-social .text-link, .gym-social .button { min-height:44px; }
 .gym-social form, .gym-social label, .gym-social output { display:grid; grid-template-columns:minmax(0,1fr); gap:6px; }
 .gym-social form { margin-top:12px; }
@@ -190,6 +203,12 @@
 .gym-social [data-meeting-id] time { color:var(--ink); font-size:14px; font-variant-numeric:tabular-nums; }
 .gym-social [data-meeting-id] .text-link { font-size:12px; }
 .gym-social [data-meeting-group=reply] li { border-inline-start:3px solid var(--accent); }
+.meeting-venue-toggle { display:inline-flex; align-items:center; gap:4px; }
+.meeting-venue-toggle .icon { width:14px; height:14px; transform:rotate(90deg); }
+.meeting-venue-toggle[aria-expanded=true] .icon { transform:rotate(-90deg); }
+.meeting-venue-info { min-width:0; margin-top:4px; padding:10px 0 6px; border-top:1px solid var(--line); }
+.meeting-venue-info p { margin:4px 0; }
+.meeting-venue-info .gym-directions { display:inline-flex; max-width:100%; }
 .gym-social details[data-meeting-group] > summary { cursor: pointer; min-height: 44px; align-content: center; }
 @media (min-width: 901px) and (min-height: 740px) {
   .gym-layout:has(.gym-social:not([hidden])) > .gym-map-column:not(:has([data-gym-friends]:not([hidden]))) {

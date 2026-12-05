@@ -13,6 +13,9 @@ python3 scripts/telegram_setup.py --check
 python3 scripts/telegram_setup.py --apply
 ```
 
+Для установки фирменной аватарки выполните `python3 scripts/telegram_setup.py --apply --avatar`.
+Этот флаг загружает в Telegram файл [avatar.jpg](../deploy/telegram/avatar.jpg) с иконкой приложения. Добавляйте флаг при первом оформлении бота или смене изображения. Обычный `--apply` обновляет тексты профиля для русского языка и языка по умолчанию.
+
 `--check` читает getMe, getWebhookInfo, меню и команды. `--apply` устанавливает команды, описание и default menu button, затем проверяет меню/команды. Скрипт не отправляет сообщения, не читает updates и не меняет webhook. Он выводит только username, публичный URL и флаги проверки. Неуспешная проверка возвращает ненулевой exit code. При частичном сбое повторный `--apply` безопасен: настройки заменяются теми же значениями.
 
 Main Mini App в BotFather и его доступность для пользователей настраиваются отдельно; menu button не доказывает живой запуск iPhone Telegram.
