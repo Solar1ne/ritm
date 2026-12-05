@@ -77,7 +77,18 @@ go run ./backend/cmd/rat
 )
 ```
 
-Для воспроизведения Linux-пакета выполните `python3 scripts/release.py --output "$(mktemp -d)/dist" --archive-tag v0.0.4` с Go 1.25.2. SHA-256 архива проверенной сборки — `f634d0507646b8076939893d969091f1c33c9e67f24b98d4cded3b46636bc898`. При осмотре VPS в Астане активны API, бот, воркер, nginx, таймеры резервирования и обновления. Проверены контрольные суммы установленных файлов и состояние Goose. [Данные релиза](tests/evidence/release-v4.json) · [Порядок установки на Ubuntu 24.04](../vps-cd.md)
+### Как собрать тот же Linux-пакет
+
+Из корня ветки `boss-3-prototype` на машине с Go 1.25.2 и Python 3.11+ загрузите зависимости в обычный кеш Go. Сборщик использует этот кеш в изолированном окружении и создаёт архив для Ubuntu amd64.
+
+```sh
+go -C backend mod download
+ritm_dist="$(mktemp -d)/dist"
+GOMODCACHE="$(go env GOMODCACHE)" python3 scripts/release.py --output "$ritm_dist" --archive-tag v0.0.4
+cat "$ritm_dist/ritm-v0.0.4-linux-amd64.tar.gz.sha256"
+```
+
+Контрольная сумма рабочего архива — `f634d0507646b8076939893d969091f1c33c9e67f24b98d4cded3b46636bc898`. На VPS в Астане работают API, бот, воркер, nginx, таймеры резервирования и обновления. Проверены все 16 файлов манифеста и версия Goose. Для первой установки подготовленного архива следуйте шагам 1–4 инструкции для Ubuntu, включая вариант из исходников на шаге 3. [Данные релиза](tests/evidence/release-v4.json) · [Установка на Ubuntu 24.04](../vps-cd.md)
 
 ## Границы показа и следующий месяц
 
