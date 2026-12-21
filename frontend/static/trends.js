@@ -124,7 +124,7 @@ export function createTrends({ getState, render }) {
     if (!result) return '<section class="panel trends"><h2>Сравнение периодов</h2><p>Ожидаем календарную дату сервера.</p></section>';
     const emptyLink = !result.prior.count && !result.recent.count
       ? (averageMetric(metric) ? '<a class="button ghost" href="#journal">Открыть дневник</a>' : '<a class="button ghost" href="#activities">Открыть тренировки</a>') : '';
-    return `<section class="panel trends" aria-labelledby="trends-title"><header class="trends-head"><div><h2 id="trends-title">Сравнение периодов</h2><p>Два периода по ${period} дней. Последний закончился вчера.</p></div>
+    return `<section class="panel trends" data-metric="${metric}" aria-labelledby="trends-title"><header class="trends-head"><div><h2 id="trends-title">Сравнение периодов</h2><p>Два периода по ${period} дней. Последний закончился вчера.</p></div>
       <div class="trends-period" role="group" aria-label="Длина сравниваемых периодов">${periods.map(days => `<button type="button" data-action="trends-period" data-days="${days}" aria-pressed="${days === period}">${days} дней</button>`).join('')}</div></header>
       <div class="trends-metrics" role="group" aria-label="Показатель для сравнения">${Object.entries(metrics).map(([key, def]) => `<button type="button" data-action="trends-metric" data-metric="${key}" aria-pressed="${key === metric}">${def.label}</button>`).join('')}</div>
       <div class="trends-body"><div class="trends-reading"><h3>${metrics[metric].title}</h3><dl class="trends-summary">${periodStat('Последний период', result.recent, metric, true)}${periodStat('Прошлый период', result.prior, metric, false)}</dl>

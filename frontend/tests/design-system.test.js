@@ -28,6 +28,10 @@ test('theme keeps one semantic token layer for both themes', () => {
   assert.doesNotMatch(theme, /--(?:green|forest|cream|copper|yellow)\s*:/);
   assert.match(theme, /:root\[data-theme='dark'\][\s\S]*--surface-2:\s*#26313e/);
   assert.match(theme, /:root\.system-theme[\s\S]*--surface-2:\s*#26313e/);
+  assert.match(theme, /:root \{[^}]*--series-sleep:\s*#3e6a74;/);
+  assert.match(theme, /:root\[data-theme='dark'\] \{[^}]*--series-sleep:\s*#86a8ad;/);
+  assert.match(theme, /:root\.system-theme \{[^}]*--series-sleep:\s*#86a8ad;/);
+  assert.doesNotMatch(theme, /--series-sleep:\s*var\(--accent\)/);
 });
 
 test('interface CSS uses semantic colors and stays on the type scale', () => {

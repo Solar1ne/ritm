@@ -6,7 +6,7 @@ import { resetSessionBinding } from '../static/api.js';
 
 const password = 'four quiet mornings together';
 const recoveryCode = 'SYNTHETIC-RECOVERY';
-const warning = 'Если вы забудете пароль, вернуть доступ без кода не получится. Новый код можно получить в настройках аккаунта.';
+const warning = 'Без кода доступ при забытом пароле не восстановить. Новый код можно выпустить позже в настройках аккаунта.';
 
 function dialogHeader(title, subtitle = '', closeAction = 'close') {
   const close = closeAction ? `<button type="button" class="icon-button" data-action="${closeAction}" aria-label="Закрыть">x</button>` : '';
@@ -68,8 +68,8 @@ test('unsaved close opens the loss warning and back keeps the same code', async 
   const h = harness();
   await showCode(h);
   await h.account.handleClick('account-code-close', codeButton(false));
-  assert.match(h.dialog(), /Закрыть без резервного кода\?/);
-  assert.match(h.dialog(), /Код больше не покажется\./);
+  assert.match(h.dialog(), /Закрыть без сохранения кода\?/);
+  assert.match(h.dialog(), /Этот код больше не появится на экране\./);
   assert.match(h.dialog(), new RegExp(warning));
   assert.match(h.dialog(), /class="notice warning"/);
   assert.match(h.dialog(), /data-action="account-code-discard"/);
@@ -125,7 +125,7 @@ test('a checked acknowledgement closes without the warning', async () => globals
   await h.account.handleClick('account-code-close', codeButton(true));
   assert.equal(h.closed(), 1);
   assert.match(h.dialog(), new RegExp(recoveryCode));
-  assert.doesNotMatch(h.dialog(), /Закрыть без резервного кода\?/);
+  assert.doesNotMatch(h.dialog(), /Закрыть без сохранения кода\?/);
   await h.account.handleClick('account-code-download', {});
   assert.equal(h.files.length, 0);
 }));
@@ -134,7 +134,7 @@ test('escape and telegram back are intercepted until the code is saved or discar
   const h = harness();
   await showCode(h);
   assert.equal(h.account.interceptDismiss?.(), true);
-  assert.match(h.dialog(), /Закрыть без резервного кода\?/);
+  assert.match(h.dialog(), /Закрыть без сохранения кода\?/);
   assert.equal(h.closed(), 0);
   assert.equal(h.account.interceptDismiss(), true);
   assert.match(h.dialog(), new RegExp(recoveryCode));

@@ -9,7 +9,7 @@
   --success: #176444; --success-soft: #e3f2ea; --warning: #824515; --warning-soft: #fff1df;
   --error: #9d2937; --error-soft: #fff0ef;
   --rail: #182332; --rail-ink: #f0f4fb; --rail-muted: #b6c3d4; --rail-active: #304466; --rail-accent: #bed0ff;
-  --series-sleep: var(--accent); --series-fatigue: var(--warning);
+  --series-sleep: #3e6a74; --series-fatigue: var(--warning);
   --map-land: #e9edf2; --map-water: #dfe7f3; --map-gym: var(--success); --map-friend: var(--accent); --map-meeting: var(--warning);
   --overlay: rgb(23 35 51 / .42); --elevation: 0 12px 40px rgb(23 35 51 / .16);
 }
@@ -21,6 +21,7 @@
   --success: #92dbb5; --success-soft: #213e34; --warning: #f4c38d; --warning-soft: #3c3028;
   --error: #ffb1b2; --error-soft: #40272d;
   --rail: #101822; --rail-ink: #f0f4fb; --rail-muted: #b6c3d4; --rail-active: #283a56; --rail-accent: #bed0ff;
+  --series-sleep: #86a8ad;
   --map-land: #1f2935; --map-water: #17202b;
   --overlay: rgb(0 0 0 / .55); --elevation: 0 12px 40px rgb(0 0 0 / .45);
 }

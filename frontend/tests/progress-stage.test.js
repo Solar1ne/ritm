@@ -73,6 +73,10 @@ test('design.css fills only the recent comparison period and outlines the prior 
   assert.match(prior, /background:\s*transparent/);
   assert.match(prior, /border:\s*1px solid var\(--accent\)/);
   assert.doesNotMatch(rule(css, '\\.trends-zero'), /background:\s*var\(--accent\)/);
+  assert.match(staticFile('trends.js'), /class="panel trends" data-metric="\$\{metric\}"/);
+  assert.match(css, /\.trends\[data-metric="sleep"\] \.trends-bar\.recent \{[^}]*background:\s*var\(--series-sleep\)/);
+  assert.match(css, /\.trends\[data-metric="sleep"\] \.trends-bar\.prior \{[^}]*border-color:\s*var\(--series-sleep\)/);
+  assert.match(css, /\.trends\[data-metric="sleep"\] \.trends-stat\.is-recent \{[^}]*var\(--series-sleep\)/);
 });
 
 test('design.css lays out the activity calendar and colors its day statuses', () => {

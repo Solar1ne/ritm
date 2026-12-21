@@ -420,6 +420,11 @@ dialog::backdrop { background: var(--overlay); backdrop-filter: none; }
 .trends-stat.is-recent { background: var(--accent-soft); border-radius: 12px; }
 .trends-bar.recent { background: var(--accent); border: 1px solid var(--accent); }
 .trends-bar.prior { background: transparent; border: 1px solid var(--accent); }
+.trends[data-metric="sleep"] .trends-stat.is-recent { background: color-mix(in srgb, var(--series-sleep) 18%, var(--surface)); }
+.trends[data-metric="sleep"] .trends-stat.is-recent .trends-quantity { color: var(--series-sleep); }
+.trends[data-metric="sleep"] .trends-bar.recent { background: var(--series-sleep); border-color: var(--series-sleep); }
+.trends[data-metric="sleep"] .trends-bar.prior { border-color: var(--series-sleep); }
+.trends[data-metric="sleep"] .trends-legend span:last-child::before { background: var(--series-sleep); border-color: var(--series-sleep); }
 .consistency-layout { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
 .consistency-day { min-width: 44px; min-height: 52px; }
 .consistency-status-done { background: var(--success-soft); }

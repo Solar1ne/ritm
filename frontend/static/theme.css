@@ -32,7 +32,7 @@
   --rail-muted: #b6c3d4;
   --rail-active: #304466;
   --rail-accent: #bed0ff;
-  --series-sleep: var(--accent);
+  --series-sleep: #3e6a74;
   --series-fatigue: var(--warning);
   --map-land: #e9edf2;
   --map-water: #dfe7f3;
@@ -70,7 +70,7 @@
   --error-soft: #40272d;
   --rail: #101822;
   --rail-active: #283a56;
-  --series-sleep: var(--accent);
+  --series-sleep: #86a8ad;
   --series-fatigue: var(--warning);
   --map-land: #1f2935;
   --map-water: #17202b;
@@ -106,6 +106,7 @@
     --error-soft: #40272d;
     --rail: #101822;
     --rail-active: #283a56;
+    --series-sleep: #86a8ad;
     --map-land: #1f2935;
     --map-water: #17202b;
     --overlay: rgb(0 0 0 / .55);

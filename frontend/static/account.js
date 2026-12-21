@@ -58,7 +58,7 @@ export function createAccount(ctx) {
   function releaseCode() { generation++; shownCode = ''; codeLogin = ''; confirmingLoss = false; }
   function confirmLoss() {
     confirmingLoss = true;
-    ctx.openDialog(`${ctx.dialogHeader('Закрыть без резервного кода?', 'Код больше не покажется.', '')}<div class="notice warning">${icon('shield')}<span>Если вы забудете пароль, вернуть доступ без кода не получится. Новый код можно получить в настройках аккаунта.</span></div><div class="dialog-actions"><button type="button" class="button danger-outline" data-action="account-code-discard">Закрыть без кода</button><button type="button" class="button primary" data-action="account-code-back" autofocus>Вернуться к коду</button></div>`);
+    ctx.openDialog(`${ctx.dialogHeader('Закрыть без сохранения кода?', 'Этот код больше не появится на экране.', '')}<div class="notice warning">${icon('shield')}<span>Без кода доступ при забытом пароле не восстановить. Новый код можно выпустить позже в настройках аккаунта.</span></div><div class="dialog-actions"><button type="button" class="button danger-outline" data-action="account-code-discard">Закрыть без кода</button><button type="button" class="button primary" data-action="account-code-back" autofocus>Вернуться к коду</button></div>`);
   }
   function interceptDismiss() {
     if (!shownCode || ctx.isBusy?.()) return false;
