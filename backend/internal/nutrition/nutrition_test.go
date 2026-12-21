@@ -1,7 +1,10 @@
 package nutrition
 
 import (
+	"encoding/json"
 	"errors"
+	"os"
+	"path/filepath"
 	"reflect"
 	"regexp"
 	"slices"
@@ -74,6 +77,54 @@ func TestCatalogContractAndIngredients(t *testing.T) {
 	}
 	if _, ok := Find("invented-v1"); ok {
 		t.Fatal("unknown recipe was fabricated")
+	}
+}
+
+func TestEveryRecipePublishesItsPlateImage(t *testing.T) {
+	catalog := Catalog()
+	if len(catalog) != 18 {
+		t.Fatalf("catalog=%d", len(catalog))
+	}
+	static := filepath.Join("..", "..", "..", "frontend", "static")
+	pictured := 0
+	for _, recipe := range catalog {
+		data, err := json.Marshal(recipe)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var object map[string]json.RawMessage
+		if err := json.Unmarshal(data, &object); err != nil {
+			t.Fatal(err)
+		}
+		for _, key := range []string{"id", "title", "meals", "diets", "prepMinutes", "servings", "ingredients", "steps", "allergens", "components"} {
+			if _, ok := object[key]; !ok {
+				t.Fatalf("%s lost json field %s", recipe.ID, key)
+			}
+		}
+		want := "/recipes/" + recipe.ID + ".webp"
+		if recipe.ID == "chickpea-quinoa-salad-v1" {
+			want = "/chickpea-quinoa-plate.webp"
+		}
+		image, present := object["image"]
+		if !present || string(image) != `"`+want+`"` {
+			t.Fatalf("%s json image=%s want=%s", recipe.ID, image, want)
+		}
+		info, err := os.Stat(filepath.Join(static, strings.TrimPrefix(want, "/")))
+		if err != nil {
+			t.Fatalf("%s plate file: %v", recipe.ID, err)
+		}
+		if info.Size() == 0 || info.Size() > 100*1024 {
+			t.Fatalf("%s plate is %d bytes", recipe.ID, info.Size())
+		}
+		pictured++
+		if recipe.ID == "chickpea-quinoa-salad-v1" && !slices.ContainsFunc(recipe.Ingredients, func(item Ingredient) bool {
+			return item.Name == "Киноа" && item.Amount == "40 г"
+		}) {
+			t.Fatal("chickpea ingredients changed")
+		}
+	}
+	if pictured != 18 {
+		t.Fatalf("pictured=%d", pictured)
 	}
 }
 

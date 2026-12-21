@@ -3,17 +3,42 @@ import { escapeHTML as esc, addDays, dateLabel, weekLabel, plural } from './form
 import { icon } from './icons.js';
 import { matchingRecipes, shoppingFor, quantityLabel, mealLabels } from './nutrition-data.js';
 
+const hideBrokenRecipePhoto = event => {
+  const image = event.target;
+  if (!image?.classList?.contains('recipe-photo') && !image?.classList?.contains('recipe-dialog-photo')) return;
+  image.remove();
+};
+if (typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
+  document.addEventListener('error', hideBrokenRecipePhoto, true);
+}
+
 const errorBox = '<div id="form-error" class="form-error" role="alert"></div>';
-const allergenNote = 'Фильтр исключает указанные ингредиенты, но не гарантирует отсутствие следов аллергенов. Проверьте упаковки и условия приготовления.';
-const plateGuide = `<section class="nutrition-guide panel" aria-labelledby="plate-guide-title">
+function plateGuide(guidance) {
+  const copy = guidance ? `<p>${esc(guidance)}</p>` : '';
+  return `<section class="nutrition-guide panel" aria-labelledby="plate-guide-title">
   <div class="nutrition-guide-copy"><h2 id="plate-guide-title">Как собрать тарелку</h2>
     <ul class="plate-portions">
       <li><b>½</b> Овощи и фрукты</li><li><b>¼</b> Цельнозерновые</li><li><b>¼</b> Белковые продукты</li>
     </ul>
-    <a class="text-link" href="https://www.canada.ca/en/health-canada/services/food-guide/eating-support/cooking/make-healthy-meals-plate.html" target="_blank" rel="noopener noreferrer">Ориентир Health Canada ${icon('arrow')}</a>
+    ${copy}
   </div>
   <img class="nutrition-guide-photo" src="/chickpea-quinoa-plate.webp" width="768" height="512" alt="Киноа, нут, огурцы и помидоры на одной тарелке" decoding="async" loading="lazy">
 </section>`;
+}
+function catalogFooter(catalog) {
+  const portions = catalog.recipes.every(recipe => recipe.servings === 1)
+    ? ''
+    : ' Количества указаны для приготовления указанного числа порций, а не как персональная суточная норма.';
+  return `<p class="small-print">${esc(catalog.recipeNotice)}${portions}</p>`;
+}
+function sourceList(sources) {
+  if (!sources?.length) return '';
+  return `<section class="nutrition-sources" aria-labelledby="nutrition-sources-title"><h2 id="nutrition-sources-title">Источники</h2><ul>${sources.map(source => `<li><a href="${esc(source.url)}" target="_blank" rel="noopener noreferrer">${esc(source.title)} ↗</a></li>`).join('')}</ul></section>`;
+}
+function recipePhoto(recipe, className) {
+  if (!recipe.image) return '';
+  return `<img class="${className}" src="${esc(recipe.image)}" alt="${esc(recipe.title)}" width="768" height="512" decoding="async" loading="lazy">`;
+}
 const initialFilters = () => ({ diet: 'balanced', maxMinutes: 30, excludedAllergens: [], meal: '' });
 const readFilters = form => {
   const data = new FormData(form);
@@ -66,8 +91,8 @@ export function createNutrition(ctx) {
     const hasMenu = Boolean(state().mealSelections?.length);
     const savedMenu = `<section class="nutrition-plan"><div class="section-title"><div><h2>Ваше сохранённое меню</h2><p class="small-print">Выбранные блюда — план, а не отметка о том, что вы съели.</p></div><div class="feature-toolbar">${hasMenu ? '<button class="button outline" data-action="nutrition-repeat">Повторить меню</button>' : ''}<button class="button outline" data-action="nutrition-shopping" ${selections.length ? '' : 'disabled'}>${icon('book')} Список продуктов</button></div></div><label class="meal-date-picker"><span>Показать 7 дней начиная с</span><input type="date" id="meal-week-start" min="${historyFrom}" max="${addDays(state().today, 8)}" value="${menuStart}"></label>${menuMarkup(selections, menuStart, true)}</section>`;
     const favoriteShortcut = favorites.size ? `<button type="button" class="text-link favorite-shortcut" data-action="nutrition-jump-favorites">Избранные рецепты (${favorites.size}) ${icon('arrow')}</button>` : '';
-    return `${heading}${favoriteShortcut}${hasMenu ? savedMenu : ''}${plateGuide}
-      <section class="panel nutrition-filters"><h2>Что подойдёт вам?</h2><form id="nutrition-filter-form"><div class="nutrition-filter-grid"><label class="field"><span class="field-label">Предпочтения</span><select name="diet">${catalog.diets.map(item => `<option value="${esc(item.id)}" ${fields.diet === item.id ? 'selected' : ''}>${esc(item.label)}</option>`).join('')}</select></label><label class="field"><span class="field-label">Время на готовку</span><select name="maxMinutes">${[[15, 'До 15 минут'], [30, 'До 30 минут'], [60, 'До часа'], [0, 'Без ограничения']].map(([value, label]) => `<option value="${value}" ${fields.maxMinutes === value ? 'selected' : ''}>${label}</option>`).join('')}</select></label><label class="field"><span class="field-label">Приём пищи</span><select name="meal"><option value="">Любой</option>${Object.entries(mealLabels).map(([id, label]) => `<option value="${id}" ${fields.meal === id ? 'selected' : ''}>${label}</option>`).join('')}</select></label></div><details class="allergen-picker"><summary>Исключить ингредиенты · ${fields.excludedAllergens.length} групп</summary><fieldset><legend class="sr-only">Исключаемые аллергены</legend>${catalog.allergens.map(item => `<label><input type="checkbox" name="allergen" value="${esc(item.id)}" ${fields.excludedAllergens.includes(item.id) ? 'checked' : ''}>${esc(item.label)}</label>`).join('')}</fieldset><p>${allergenNote}</p></details><div class="feature-toolbar"><button type="submit" class="button primary">Подобрать блюда ${icon('arrow')}</button><button type="button" class="button outline" data-action="nutrition-week">Собрать меню на 7 дней</button></div></form><p class="small-print">Подбор учитывает выбранные предпочтения, время и исключения. Это идеи блюд, не индивидуальный расчёт калорий или лечебный рацион.</p></section>
+    return `${heading}${favoriteShortcut}${hasMenu ? savedMenu : ''}${plateGuide(catalog.plateGuidance)}
+      <section class="panel nutrition-filters"><h2>Что подойдёт вам?</h2><form id="nutrition-filter-form"><div class="nutrition-filter-grid"><label class="field"><span class="field-label">Предпочтения</span><select name="diet">${catalog.diets.map(item => `<option value="${esc(item.id)}" ${fields.diet === item.id ? 'selected' : ''}>${esc(item.label)}</option>`).join('')}</select></label><label class="field"><span class="field-label">Время на готовку</span><select name="maxMinutes">${[[15, 'До 15 минут'], [30, 'До 30 минут'], [60, 'До часа'], [0, 'Без ограничения']].map(([value, label]) => `<option value="${value}" ${fields.maxMinutes === value ? 'selected' : ''}>${label}</option>`).join('')}</select></label><label class="field"><span class="field-label">Приём пищи</span><select name="meal"><option value="">Любой</option>${Object.entries(mealLabels).map(([id, label]) => `<option value="${id}" ${fields.meal === id ? 'selected' : ''}>${label}</option>`).join('')}</select></label></div><details class="allergen-picker"><summary>Исключить ингредиенты · ${fields.excludedAllergens.length} групп</summary><fieldset><legend class="sr-only">Исключаемые аллергены</legend>${catalog.allergens.map(item => `<label><input type="checkbox" name="allergen" value="${esc(item.id)}" ${fields.excludedAllergens.includes(item.id) ? 'checked' : ''}>${esc(item.label)}</label>`).join('')}</fieldset><p>${esc(catalog.allergenNotice)}</p></details><div class="feature-toolbar"><button type="submit" class="button primary">Подобрать блюда ${icon('arrow')}</button><button type="button" class="button outline" data-action="nutrition-week">Собрать меню на 7 дней</button></div></form><p class="small-print">Подбор учитывает выбранные предпочтения, время и исключения. Это идеи блюд, не индивидуальный расчёт калорий или лечебный рацион.</p></section>
       <div class="section-title nutrition-section-title"><h2 id="recipe-catalog-title" tabindex="-1">Идеи для вашего меню <span class="meta">${recipes.length} ${plural(recipes.length, ['рецепт', 'рецепта', 'рецептов'])}</span></h2>
         <div class="period-switch recipe-filter" role="group" aria-label="Каталог рецептов">
           <button type="button" data-action="nutrition-catalog-filter" data-filter="all" aria-pressed="${!favoritesOnly}">Все рецепты</button>
@@ -75,17 +100,18 @@ export function createNutrition(ctx) {
         </div></div>
       ${recipes.length ? `<div class="recipe-grid">${recipes.map(recipe => recipeCard(recipe, favorites.has(recipe.id))).join('')}</div>` : emptyCatalog(favorites.size)}
       ${hasMenu ? '' : savedMenu}
-      <p class="small-print">Рецепты — авторские примеры сочетаний продуктов. Количества указаны для приготовления ${catalog.recipes.every(recipe => recipe.servings === 1) ? 'одной порции' : 'указанного числа порций'}, а не как персональная суточная норма. ${allergenNote}</p>`;
+      ${catalogFooter(catalog)}
+      ${sourceList(catalog.sources)}`;
   }
 
   function recipeCard(recipe, favorite) {
     const id = esc(recipe.id), title = esc(recipe.title);
     const tone = recipe.meals.includes('breakfast') ? 'breakfast' : recipe.diets.includes('vegan') ? 'plant' : 'dinner';
-    return `<article class="recipe-card"><div class="recipe-visual tone-${tone}">${icon(recipe.diets.includes('vegan') ? 'leaf' : 'plate')}<span>${recipe.prepMinutes} мин</span></div>
+    return `<article class="recipe-card"><div class="recipe-visual tone-${tone}">${icon(recipe.diets.includes('vegan') ? 'leaf' : 'plate')}<span>${recipe.prepMinutes} мин</span>${recipePhoto(recipe, 'recipe-photo')}</div>
       <div class="recipe-copy"><div class="recipe-heading"><p class="eyebrow">${recipe.meals.map(meal => mealLabels[meal]).join(' · ')}</p>
         <button type="button" class="recipe-bookmark" id="recipe-bookmark-${id}" data-action="nutrition-favorite" data-recipe-id="${id}" aria-pressed="${favorite}"
           aria-label="Избранный рецепт «${title}»" title="${favorite ? 'Убрать из избранного' : 'Добавить в избранное'}">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M6 4.5A1.5 1.5 0 0 1 7.5 3h9A1.5 1.5 0 0 1 18 4.5V21l-6-4-6 4z"/></svg>
+          ${icon('bookmark')}
         </button></div>
         <h3>${title}</h3><p>${recipe.ingredients.slice(0, 3).map(item => esc(item.name)).join(' · ')}</p>
         <small>${recipe.allergens.length ? 'Содержит: ' + esc(labelAllergens(recipe.allergens)) : 'В рецепте не отмечены перечисленные аллергены'}</small>
@@ -152,7 +178,7 @@ export function createNutrition(ctx) {
   function recipeDialog(id, date = '', slot = '') {
     const recipe = recipeByID(id); if (!recipe) return;
     command = { revision: state().revision, binding: state().sessionBinding, recipeID: id };
-    ctx.openDialog(`${ctx.dialogHeader(recipe.title, `${recipe.prepMinutes} минут · ${recipe.servings} порция`)}<div class="recipe-detail"><h3>Что понадобится</h3><ul class="ingredient-list">${recipe.ingredients.map(item => `<li><span>${esc(item.name)}</span><strong>${esc(item.amount)}</strong></li>`).join('')}</ul><h3>Как приготовить</h3><ol class="recipe-steps">${recipe.steps.map(step => `<li>${esc(step)}</li>`).join('')}</ol><p class="small-print">${recipe.allergens.length ? 'Содержит: ' + esc(labelAllergens(recipe.allergens)) + '. ' : ''}${allergenNote}</p></div>${state().profile ? `<form id="recipe-save-form"><div class="two-col"><label class="field"><span class="field-label">Дата в меню</span><input type="date" name="date" min="${state().historyEditableFrom}" max="${addDays(state().today, 14)}" value="${date || state().today}" required></label><label class="field"><span class="field-label">Приём пищи</span><select name="slot">${recipe.meals.map(meal => `<option value="${meal}" ${meal === slot ? 'selected' : ''}>${mealLabels[meal]}</option>`).join('')}</select></label></div><p class="small-print">Если на эту дату и приём пищи уже выбрано блюдо, оно заменится после сохранения.</p>${errorBox}<div class="dialog-actions"><button type="button" class="button outline" data-action="close">Закрыть</button><button type="submit" class="button primary">Сохранить выбор ${icon('check')}</button></div></form>` : `<div class="dialog-actions"><button class="button primary" data-action="nutrition-profile" data-id="${esc(id)}" data-date="${esc(date)}" data-slot="${esc(slot)}">Создать профиль для своего меню</button></div>`}`);
+    ctx.openDialog(`${ctx.dialogHeader(recipe.title, `${recipe.prepMinutes} минут · ${recipe.servings} порция`)}${recipePhoto(recipe, 'recipe-dialog-photo')}<div class="recipe-detail"><h3>Что понадобится</h3><ul class="ingredient-list">${recipe.ingredients.map(item => `<li><span>${esc(item.name)}</span><strong>${esc(item.amount)}</strong></li>`).join('')}</ul><h3>Как приготовить</h3><ol class="recipe-steps">${recipe.steps.map(step => `<li>${esc(step)}</li>`).join('')}</ol><p class="small-print">${recipe.allergens.length ? 'Содержит: ' + esc(labelAllergens(recipe.allergens)) + '. ' : ''}${esc(catalog.allergenNotice)}</p></div>${state().profile ? `<form id="recipe-save-form"><div class="two-col"><label class="field"><span class="field-label">Дата в меню</span><input type="date" name="date" min="${state().historyEditableFrom}" max="${addDays(state().today, 14)}" value="${date || state().today}" required></label><label class="field"><span class="field-label">Приём пищи</span><select name="slot">${recipe.meals.map(meal => `<option value="${meal}" ${meal === slot ? 'selected' : ''}>${mealLabels[meal]}</option>`).join('')}</select></label></div><p class="small-print">Если на эту дату и приём пищи уже выбрано блюдо, оно заменится после сохранения.</p>${errorBox}<div class="dialog-actions"><button type="button" class="button outline" data-action="close">Закрыть</button><button type="submit" class="button primary">Сохранить выбор ${icon('check')}</button></div></form>` : `<div class="dialog-actions"><button class="button primary" data-action="nutrition-profile" data-id="${esc(id)}" data-date="${esc(date)}" data-slot="${esc(slot)}">Создать профиль для своего меню</button></div>`}`);
   }
 
   function mealsToRepeat(source, destination) {
@@ -208,7 +234,7 @@ export function createNutrition(ctx) {
       const full = quantityLabel(item);
       const remainder = quantityLabel({ quantities: item.remaining });
       return `${remainder ? '□' : '☑'} ${item.name}: ${full}${remainder && remainder !== full ? ` · докупить ${remainder}` : ''}`;
-    }).join('\n')}\n\n${allergenNote}\n`;
+    }).join('\n')}\n\n${catalog.allergenNotice ?? ''}\n`;
     ctx.openDialog(`${ctx.dialogHeader('Список продуктов', weekLabel(menuStart))}
       <section id="shopping-checklist" aria-label="Покупки по сохранённому меню">
         <div class="shopping-summary"><span>Осталось купить</span><strong>${pending.length} из ${items.length}</strong></div>
@@ -325,7 +351,7 @@ export function createNutrition(ctx) {
           if (current.revision !== state().revision) throw new Error('История обновилась. Соберите меню ещё раз.');
           command = { ...current, selections: preview.selections, startDate: data.get('startDate') };
           const replacing = (state().mealSelections || []).filter(item => preview.selections.some(next => next.date === item.date && next.slot === item.slot)).length;
-          ctx.openDialog(`${ctx.dialogHeader('Ваша неделя на рассмотрение', `${weekLabel(command.startDate)} · ${preview.selections.length} выбранных блюд`)}<p class="panel-description">${replacing ? `После подтверждения заменится ранее выбранных блюд: ${replacing}. ` : ''}Просмотрите меню. После сохранения любое блюдо можно заменить отдельно через каталог.</p>${menuMarkup(preview.selections, command.startDate, false)}<p class="small-print">${allergenNote}</p><form id="nutrition-confirm-form">${errorBox}<div class="dialog-actions"><button type="button" class="button outline" data-action="close">Пока не сохранять</button><button type="submit" class="button primary">Сохранить меню на неделю ${icon('check')}</button></div></form>`);
+          ctx.openDialog(`${ctx.dialogHeader('Ваша неделя на рассмотрение', `${weekLabel(command.startDate)} · ${preview.selections.length} выбранных блюд`)}<p class="panel-description">${replacing ? `После подтверждения заменится ранее выбранных блюд: ${replacing}. ` : ''}Просмотрите меню. После сохранения любое блюдо можно заменить отдельно через каталог.</p>${menuMarkup(preview.selections, command.startDate, false)}<p class="small-print">${esc(catalog.allergenNotice)}</p><form id="nutrition-confirm-form">${errorBox}<div class="dialog-actions"><button type="button" class="button outline" data-action="close">Пока не сохранять</button><button type="submit" class="button primary">Сохранить меню на неделю ${icon('check')}</button></div></form>`);
         } finally { submit.disabled = false; }
       } else if (form.id === 'nutrition-confirm-form' && command.selections) {
         const savedStart = command.startDate;

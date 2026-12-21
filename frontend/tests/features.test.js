@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { workoutForm } from '../static/workouts.js';
 import { createFeatures } from '../static/features.js';
 import { resetSessionBinding } from '../static/api.js';
@@ -165,6 +166,25 @@ test('manual workout retains its identity across retries and captures fields ind
   } finally {
     globalThis.FormData = original;
   }
+});
+
+test('accepting one session says занятие, and a file that is not JSON does not show the parser text', async () => {
+  const source = readFileSync(new URL('../static/features.js', import.meta.url), 'utf8');
+  assert.match(source, /plural\(next\.sessions\.length, \['занятие', 'занятия', 'занятий'\]\)/);
+  assert.doesNotMatch(source, /\$\{next\.sessions\.length\} занятия/);
+  const previous = { FormData: globalThis.FormData };
+  globalThis.FormData = class { constructor(form) { this.values = form.values; } get(key) { return this.values.get(key); } };
+  const feature = controller(() => ({ profile: {}, revision: 1, sessionBinding: 'account-a' }), { onError: () => {} });
+  const form = importForm('restore-preview-form', { name: 'notes.txt', size: 12, text: async () => 'не json' });
+  let html = '';
+  const counted = controller(() => ({ profile: {}, revision: 1, sessionBinding: 'account-a', nextPlan: { weekStart: '2026-12-21', totalMinutes: 45, sessions: [{ id: 'one' }] }, nextPlanToken: 'token' }), { openDialog: value => { html = value; } });
+  try {
+    await counted.handleClick('plan-accept', {});
+    assert.match(html, /1 занятие · 45 минут/);
+    await feature.handleSubmit({ target: form, preventDefault() {} });
+    assert.match(form.error.textContent, /Файл не читается как резервная копия Ритма/);
+    assert.doesNotMatch(form.error.textContent, /Unexpected|token|JSON\.parse|Синтаксическая/i);
+  } finally { Object.assign(globalThis, previous); }
 });
 
 test('manual workout defaults use the server calendar day and its matching local time', () => {

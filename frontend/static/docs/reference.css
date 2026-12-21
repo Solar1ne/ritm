@@ -21,7 +21,7 @@ details.operation, details.schema { border-top: 1px solid var(--line); padding: 
 details:target { border-top-color: var(--accent); }
 summary { cursor: pointer; }
 summary:focus-visible, a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.method { font: 700 .78rem ui-monospace, monospace; color: var(--accent); }
+.method { font: 700 .8125rem ui-monospace, monospace; color: var(--accent); }
 summary code { font-size: .95rem; }
 code, pre { font-family: ui-monospace, monospace; overflow-wrap: anywhere; }
 pre { margin: 8px 0 14px; background: var(--surface); border-radius: 6px; padding: 12px 14px; font-size: .86rem; overflow: auto; }

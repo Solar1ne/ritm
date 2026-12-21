@@ -28,19 +28,24 @@ import XCTest
         }
     }
 
-    private func tap(_ element: XCUIElement, file: StaticString = #filePath, line: UInt = #line) {
+    private func tap(_ element: XCUIElement, clearOfTabs: Bool = false, file: StaticString = #filePath, line: UInt = #line) {
         guard element.waitForExistence(timeout: 10) else {
             failWithHierarchy("Элемент для нажатия не найден", file: file, line: line)
             return
         }
-        for _ in 0..<8 where !element.isHittable {
+        // WebKit can report a control as hittable when its center sits on the fixed tab bar.
+        func blockedByTabs() -> Bool {
+            guard clearOfTabs, element.exists, !element.frame.isEmpty else { return false }
+            return element.frame.midY > diary.frame.maxY - 120
+        }
+        for _ in 0..<8 where !element.isHittable || blockedByTabs() {
             // Gesture inside the scrollable content, clear of the fixed bottom tabs.
             let upwards = element.frame.midY >= diary.frame.midY
             let start = diary.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: upwards ? 0.64 : 0.32))
             let end = diary.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: upwards ? 0.32 : 0.64))
             start.press(forDuration: 0.05, thenDragTo: end)
         }
-        guard element.isHittable else {
+        guard element.isHittable, !blockedByTabs() else {
             failWithHierarchy("Элемент недоступен для нажатия: " + element.label, file: file, line: line)
             return
         }
@@ -83,7 +88,7 @@ import XCTest
             ("Питание", "Питание", "Питание в вашем ритме"),
             ("Помощник", "Помощник", "AI пока не подключён"),
             ("О Ритме", "Как работает Ритм", "Задайте свой ритм"),
-            ("PoC", "Лаборатория PoC", "Лаборатория Ритма"),
+            ("PoC", "Лаборатория Ритма", "Лаборатория Ритма"),
         ]
         for (tab, title, content) in sections {
             XCTContext.runActivity(named: title) { _ in
@@ -164,12 +169,16 @@ import XCTest
             hasText("8 ч")
             hasText("4/10")
         }
-        tap(diary.buttons["Изменить"].firstMatch)
+        tap(diary.buttons["Изменить"].firstMatch, clearOfTabs: true)
         for label in ["8 ч", "4 · Хорошо"] {
-            let preset = labeled(label)
-            XCTAssertTrue(preset.waitForExistence(timeout: 10))
-            let value = preset.value.map { String(describing: $0) }
-            XCTAssertTrue(preset.isSelected || value == "1", "После открытия записи должна сохраниться отметка «\(label)»")
+            // The journal row also exposes «8 ч» as plain text. The saved choice is the pressed preset.
+            let preset = diary.switches.matching(NSPredicate(format: "label == %@", label)).firstMatch
+            let control = preset.waitForExistence(timeout: 10)
+                ? preset
+                : diary.buttons.matching(NSPredicate(format: "label == %@", label)).firstMatch
+            XCTAssertTrue(control.waitForExistence(timeout: 2))
+            let value = control.value.map { String(describing: $0) }
+            XCTAssertTrue(control.isSelected || value == "1", "После открытия записи должна сохраниться отметка «\(label)»")
         }
     }
 

@@ -11,7 +11,8 @@
   --display: 'Golos Text', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --bg: #f5f6f8;
   --surface: #ffffff;
-  --sidebar: #edf0f4;
+  --surface-2: #edf0f4;
+  --sidebar: var(--surface-2);
   --ink: #172333;
   --muted: #4b5c6e;
   --line: #d3dae2;
@@ -31,14 +32,15 @@
   --rail-muted: #b6c3d4;
   --rail-active: #304466;
   --rail-accent: #bed0ff;
-  --green: var(--accent);
-  --green-soft: var(--accent-soft);
-  --on-green: var(--on-accent);
-  --forest: var(--rail);
-  --forest-deep: var(--rail);
-  --cream: var(--rail-ink);
-  --copper: var(--rail-accent);
-  --yellow: #9c6a18;
+  --series-sleep: var(--accent);
+  --series-fatigue: var(--warning);
+  --map-land: #e9edf2;
+  --map-water: #dfe7f3;
+  --map-gym: var(--success);
+  --map-friend: var(--accent);
+  --map-meeting: var(--warning);
+  --overlay: rgb(23 35 51 / .42);
+  --elevation: 0 12px 40px rgb(23 35 51 / .16);
   --radius: 12px;
   --lift: none;
   --type-caption: .8125rem;
@@ -50,7 +52,8 @@
   color-scheme: dark;
   --bg: #131920;
   --surface: #1c2530;
-  --sidebar: #26313e;
+  --surface-2: #26313e;
+  --sidebar: var(--surface-2);
   --ink: #edf2f7;
   --muted: #b5c3d2;
   --line: #3b4959;
@@ -67,7 +70,15 @@
   --error-soft: #40272d;
   --rail: #101822;
   --rail-active: #283a56;
-  --yellow: #edbe72;
+  --series-sleep: var(--accent);
+  --series-fatigue: var(--warning);
+  --map-land: #1f2935;
+  --map-water: #17202b;
+  --map-gym: var(--success);
+  --map-friend: var(--accent);
+  --map-meeting: var(--warning);
+  --overlay: rgb(0 0 0 / .55);
+  --elevation: 0 12px 40px rgb(0 0 0 / .45);
 }
 
 ::selection { color: var(--on-accent); background: var(--accent); }
@@ -77,11 +88,27 @@
     color-scheme: dark;
     --bg: #131920;
     --surface: #1c2530;
+    --surface-2: #26313e;
+    --sidebar: var(--surface-2);
     --ink: #edf2f7;
     --muted: #b5c3d2;
     --line: #3b4959;
+    --control-line: #77889e;
     --accent: #abc2ff;
     --accent-hover: #c3d3ff;
+    --accent-soft: #293853;
     --on-accent: #172639;
+    --success: #92dbb5;
+    --success-soft: #213e34;
+    --warning: #f4c38d;
+    --warning-soft: #3c3028;
+    --error: #ffb1b2;
+    --error-soft: #40272d;
+    --rail: #101822;
+    --rail-active: #283a56;
+    --map-land: #1f2935;
+    --map-water: #17202b;
+    --overlay: rgb(0 0 0 / .55);
+    --elevation: 0 12px 40px rgb(0 0 0 / .45);
   }
 }

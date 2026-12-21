@@ -4,12 +4,12 @@ import { icon } from './icons.js';
 
 const errorBox = '<div id="form-error" class="form-error" role="alert"></div>';
 const loginField = value => `<label class="field"><span class="field-label">Логин</span><input name="login" aria-label="Логин" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" minlength="3" maxlength="32" value="${esc(value || '')}" placeholder="anna.ritm" required><span class="field-hint">3–32 латинских буквы, цифры, точка, дефис или подчёркивание.</span></label>`;
-const passwordField = (name, label, fresh = false) => `<div class="field"><label class="field-label" for="auth-${name}">${label}</label><div class="password-field"><input id="auth-${name}" name="${name}" type="password" autocomplete="${fresh ? 'new-password' : 'current-password'}" ${fresh ? 'minlength="15"' : ''} maxlength="256" required><button class="password-toggle" type="button" data-action="account-password-toggle" aria-label="Показать ${label.toLowerCase()}" aria-pressed="false">Показать</button></div>${fresh ? '<p class="field-hint">15–128 символов. Подойдёт фраза из нескольких слов.</p>' : ''}</div>`;
+const passwordField = (name, label, fresh = false) => `<div class="field"><label class="field-label" for="auth-${name}">${label}</label><div class="password-field"><input id="auth-${name}" name="${name}" type="password" autocomplete="${fresh ? 'new-password' : 'current-password'}" ${fresh ? 'minlength="15"' : ''} maxlength="128" required><button class="password-toggle" type="button" data-action="account-password-toggle" aria-label="Показать ${label.toLowerCase()}" aria-pressed="false">Показать</button></div>${fresh ? '<p class="field-hint">15–128 символов. Подойдёт фраза из нескольких слов.</p>' : ''}</div>`;
 
 export function createAccount(ctx) {
   const state = ctx.getState;
-  let generation = 0, busy = false, info = null, shownCode = '', codeLogin = '', afterCode = 'account', formSnapshot = null;
-  function reset() { generation++; busy = false; info = null; shownCode = ''; codeLogin = ''; formSnapshot = null; }
+  let generation = 0, busy = false, info = null, shownCode = '', codeLogin = '', afterCode = 'account', confirmingLoss = false, formSnapshot = null;
+  function reset() { generation++; busy = false; info = null; shownCode = ''; codeLogin = ''; confirmingLoss = false; formSnapshot = null; }
   function capture() { formSnapshot = { binding: state().sessionBinding, revision: state().revision }; }
   function openForm(mode, login = '') {
     shownCode = ''; capture();
@@ -23,8 +23,8 @@ export function createAccount(ctx) {
       <div class="auth-links">${register ? '<button class="button ghost" data-action="account-login">Уже есть аккаунт? Войти</button>' : `<button class="button ghost" data-action="account-register">Создать аккаунт</button><button class="button ghost" data-action="${recover ? 'account-login' : 'account-recover'}">${recover ? 'Вернуться ко входу' : 'Забыли пароль?'}</button>`}</div>${!ctx.isReady() ? '<button class="button ghost auth-guest" data-action="account-guest">Открыть новое гостевое пространство</button>' : ''}`);
   }
   function recoveryScreen(code, login, next = 'account') {
-    shownCode = code; codeLogin = login; afterCode = next;
-    ctx.openDialog(`${ctx.dialogHeader('Сохраните резервный код', 'Он поможет вернуть доступ, если вы забудете пароль.')}<div class="recovery-card"><span class="eyebrow">Ваш ключ восстановления</span><code>${esc(code)}</code><p>Код показывается один раз. Не отправляйте его другим людям.</p></div><button type="button" class="button outline auth-download" data-action="account-code-download">${icon('download')} Скачать код</button><p class="small-print">Если этот экран потеряется, войдите с паролем и получите новый код в настройках аккаунта.</p><form id="account-code-saved-form"><label class="consent-row"><input type="checkbox" name="saved" required><span>Я сохранил резервный код в надёжном месте</span></label><div class="dialog-actions"><button type="submit" class="button primary">${next === 'login' ? 'Перейти ко входу' : 'Продолжить'} ${icon('arrow')}</button></div></form>`);
+    shownCode = code; codeLogin = login; afterCode = next; confirmingLoss = false;
+    ctx.openDialog(`${ctx.dialogHeader('Сохраните резервный код', 'Он поможет вернуть доступ, если вы забудете пароль.', 'account-code-close')}<div class="recovery-card"><span class="eyebrow">Ваш ключ восстановления</span><code>${esc(code)}</code><p>Код показывается один раз. Не отправляйте его другим людям.</p></div><button type="button" class="button outline auth-download" data-action="account-code-download">${icon('download')} Скачать код</button><p class="small-print">Если этот экран потеряется, войдите с паролем и получите новый код в настройках аккаунта.</p><form id="account-code-saved-form"><label class="consent-row"><input type="checkbox" name="saved" required><span>Я сохранил резервный код в надёжном месте</span></label><div class="dialog-actions"><button type="submit" class="button primary">${next === 'login' ? 'Перейти ко входу' : 'Продолжить'} ${icon('arrow')}</button></div></form>`);
   }
   async function showAccount() {
     if (state().identity !== 'account') { openForm('login'); return; }
@@ -34,7 +34,7 @@ export function createAccount(ctx) {
       const value = await request('/api/account');
       if (id !== generation || binding !== state().sessionBinding || !ctx.dialogOpen()) return;
       info = value;
-      ctx.openDialog(`${ctx.dialogHeader('Мой аккаунт', `Вы вошли как ${value.login}`)}<div class="account-summary">${icon('shield')}<div><strong>История привязана к аккаунту</strong><p>Войдите с этим логином на другом устройстве, чтобы продолжить.</p></div></div><div class="settings-item"><div><h3>Пароль</h3><p>Смена завершит старые сеансы и обновит резервный код.</p></div><button class="button outline" data-action="account-password">Изменить</button></div><div class="settings-item"><div><h3>Резервный код</h3><p>Новый код заменит предыдущий.</p></div><button class="button outline" data-action="account-recovery-code">Обновить</button></div><h3 class="account-sessions-title">Активные сеансы · ${value.sessions.length}</h3><ul class="account-sessions">${value.sessions.map(session => `<li><span>${session.current ? 'Этот сеанс' : 'Другой сеанс'}</span><time>${esc(new Date(session.createdAt).toLocaleString('ru-RU', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }))}</time></li>`).join('')}</ul>${value.sessions.length > 1 ? '<button class="button outline" data-action="account-logout-others">Завершить другие сеансы</button>' : ''}<p class="small-print">Сеанс действует до 30 дней. Удаление дневника в настройках сохраняет аккаунт.</p><div class="settings-item"><div><h3>Удалить аккаунт</h3><p>Навсегда удалить аккаунт и весь дневник, завершить все сеансы.</p></div><button type="button" class="button outline" data-action="account-delete">Удалить аккаунт</button></div><div class="dialog-actions"><button class="button outline" data-action="settings">К настройкам</button><button class="button primary" data-action="account-logout">Выйти</button></div>`);
+      ctx.openDialog(`${ctx.dialogHeader('Мой аккаунт', `Вы вошли как ${value.login}`)}<div class="account-summary">${icon('shield')}<div><strong>История привязана к аккаунту</strong><p>Войдите с этим логином на другом устройстве, чтобы продолжить.</p></div></div><div class="settings-item"><div><h3>Пароль</h3><p>Смена завершит старые сеансы и обновит резервный код.</p></div><button class="button outline" data-action="account-password">Изменить</button></div><div class="settings-item"><div><h3>Резервный код</h3><p>Новый код заменит предыдущий.</p></div><button class="button outline" data-action="account-recovery-code">Обновить</button></div><h3 class="account-sessions-title">Активные сеансы · ${value.sessions.length}</h3><ul class="account-sessions">${value.sessions.map(session => `<li><span>${session.current ? 'Этот сеанс' : 'Другой сеанс'}</span><time>${esc(new Date(session.createdAt).toLocaleString('ru-RU', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }))}</time></li>`).join('')}</ul>${value.sessions.length > 1 ? '<button class="button outline" data-action="account-logout-others">Завершить другие сеансы</button>' : ''}<p class="small-print">Сеанс действует до 30 дней. Удаление дневника в настройках сохраняет аккаунт.</p><div class="settings-item"><div><h3>Удалить аккаунт</h3><p>Навсегда удалить аккаунт и весь дневник, завершить все сеансы.</p></div><button type="button" class="button danger-outline" data-action="account-delete">Удалить аккаунт</button></div><div class="dialog-actions"><button class="button outline" data-action="settings">К настройкам</button><button class="button primary" data-action="account-logout">Выйти</button></div>`);
     } catch (error) {
       if (id !== generation || !ctx.dialogOpen()) return;
       if (error.code === 'session_changed') ctx.onError(error);
@@ -49,11 +49,39 @@ export function createAccount(ctx) {
     if (state().identity !== 'account') return;
     capture();
     const value = state();
-    ctx.openDialog(`${ctx.dialogHeader('Удалить аккаунт навсегда?', 'Это действие нельзя отменить.')}<p>Аккаунт ${esc(info?.login || '')} и все его данные будут удалены: профиль, планы, дневник, тренировки, измерения и выбранные блюда. Резервный код перестанет работать, все сеансы на других устройствах завершатся.</p><p>В текущем дневнике: отметок — ${value.entries?.length || 0}, тренировок — ${value.workouts?.length || 0}. Ранее скачанные вами файлы останутся у вас.</p>${message ? `<p class="notice" role="status">${esc(message)}</p>` : ''}<form id="account-delete-form"><input type="hidden" name="login" value="${esc(info?.login || '')}" autocomplete="username">${passwordField('password', 'Текущий пароль')}<label class="consent-row"><input type="checkbox" name="confirmDelete" required><span>Я понимаю, что аккаунт и все данные будут удалены навсегда</span></label>${errorBox}<div class="dialog-actions"><button type="button" class="button outline" data-action="account-manage">Отмена</button><button type="submit" class="button primary">Удалить аккаунт навсегда</button></div></form>`);
+    ctx.openDialog(`${ctx.dialogHeader('Удалить аккаунт навсегда?', 'Это действие нельзя отменить.')}<p>Аккаунт ${esc(info?.login || '')} и все его данные будут удалены: профиль, планы, дневник, тренировки, измерения и выбранные блюда. Резервный код перестанет работать, все сеансы на других устройствах завершатся.</p><p>В текущем дневнике: отметок — ${value.entries?.length || 0}, тренировок — ${value.workouts?.length || 0}. Ранее скачанные вами файлы останутся у вас.</p>${message ? `<p class="notice" role="status">${esc(message)}</p>` : ''}<form id="account-delete-form"><input type="hidden" name="login" value="${esc(info?.login || '')}" autocomplete="username">${passwordField('password', 'Текущий пароль')}<label class="consent-row"><input type="checkbox" name="confirmDelete" required><span>Я понимаю, что аккаунт и все данные будут удалены навсегда</span></label>${errorBox}<div class="dialog-actions"><button type="button" class="button outline" data-action="account-manage">Отмена</button><button type="submit" class="button danger">Удалить аккаунт навсегда</button></div></form>`);
+  }
+  function savedAcknowledged(button) {
+    const root = button?.closest?.('dialog') || ctx.dialogElement?.();
+    return Boolean(root?.querySelector?.('input[name="saved"]')?.checked);
+  }
+  function releaseCode() { generation++; shownCode = ''; codeLogin = ''; confirmingLoss = false; }
+  function confirmLoss() {
+    confirmingLoss = true;
+    ctx.openDialog(`${ctx.dialogHeader('Закрыть без резервного кода?', 'Код больше не покажется.', '')}<div class="notice warning">${icon('shield')}<span>Если вы забудете пароль, вернуть доступ без кода не получится. Новый код можно получить в настройках аккаунта.</span></div><div class="dialog-actions"><button type="button" class="button danger-outline" data-action="account-code-discard">Закрыть без кода</button><button type="button" class="button primary" data-action="account-code-back" autofocus>Вернуться к коду</button></div>`);
+  }
+  function interceptDismiss() {
+    if (!shownCode || ctx.isBusy?.()) return false;
+    const root = ctx.dialogElement?.();
+    if (root?.querySelector) {
+      const form = Boolean(root.querySelector('#account-code-saved-form'));
+      const confirm = Boolean(root.querySelector('[data-action="account-code-discard"]'));
+      if (!form && !confirm) return false;
+      if (confirm && !form) { recoveryScreen(shownCode, codeLogin, afterCode); return true; }
+    } else if (confirmingLoss) { recoveryScreen(shownCode, codeLogin, afterCode); return true; }
+    if (savedAcknowledged()) { releaseCode(); return false; }
+    confirmLoss();
+    return true;
   }
   async function handleClick(action, button) {
-    if (!action.startsWith('account-')) { generation++; shownCode = ''; return false; }
+    if (!action.startsWith('account-')) { generation++; shownCode = ''; confirmingLoss = false; return false; }
     if (busy || ctx.isBusy()) return true;
+    if (action === 'account-code-close') {
+      if (shownCode && !savedAcknowledged(button)) { confirmLoss(); return true; }
+      releaseCode(); ctx.closeDialog(true); return true;
+    }
+    if (action === 'account-code-back') { if (shownCode) recoveryScreen(shownCode, codeLogin, afterCode); return true; }
+    if (action === 'account-code-discard') { releaseCode(); ctx.closeDialog(true); return true; }
     if (action === 'account-password-toggle') {
       const input = button.parentElement.querySelector('input');
       const visible = input.type === 'password'; input.type = visible ? 'text' : 'password';
@@ -158,5 +186,5 @@ export function createAccount(ctx) {
       const box = form.querySelector('#form-error'); if (box) box.textContent = '';
     }
   }
-  return { handleClick,handleSubmit,handleInput,reset };
+  return { handleClick,handleSubmit,handleInput,reset,interceptDismiss };
 }

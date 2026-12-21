@@ -1,6 +1,7 @@
 import { request } from './api.js';
 import { escapeHTML as esc } from './format.js';
 import { gymVisitContent } from './gym-details.js';
+import { friendInitial, friendInitialHtml } from './gym-map.js';
 import { icon } from './icons.js';
 import { distanceMetres } from './gym-search.js';
 import { canSaveMeeting, meetingCalendarFile } from './social-calendar.js';
@@ -19,6 +20,9 @@ const meetingPoint = place => ({ ...place, id: 'meeting:' + place.id, kind: 'mee
 export function socialMarkers(state, now = Date.now()) {
   return (state?.friends || []).filter(friend => fresh(friend.presence, now)).map(({ id, name, presence }) => {
     const pin = { id: 'friend:' + id, kind: 'friend', name: name || 'Друг', lat: presence.lat, lon: presence.lon };
+    // Non-enumerable: an empty name stays labelled «Друг» without changing the public pin shape.
+    const initial = friendInitial(name);
+    if (initial) Object.defineProperty(pin, 'initial', { value: initial });
     const place = checkinPlace(presence);
     if (place) {
       pin.placeId = place.id;
@@ -235,7 +239,7 @@ export function mountSocialMap(panel, { getState, pinsChanged, chooseGym, focusP
       const current = fresh(friend.presence, now) ? friend.presence : null;
       const place = checkinPlace(current);
       const where = place ? place.name : current ? 'Геопозиция · ' + time(current.updatedAt || current.expiresAt) : 'Нет открытой отметки';
-      return `<li tabindex="-1" data-friend-id="${esc(friend.id)}"><strong>${esc(friend.name || 'Друг')}</strong><small>${esc(where)}</small><div>
+      return `<li tabindex="-1" data-friend-id="${esc(friend.id)}">${friendInitialHtml(friend.name) || icon('user')}<strong>${esc(friend.name || 'Друг')}</strong><small>${esc(where)}</small><div>
         ${current ? `<button class="text-link" data-social="point" data-id="${esc(friend.id)}">На карте</button>` : ''}
         ${place ? `<button class="text-link" data-social="meet-at-checkin" data-id="${esc(friend.id)}" data-place-id="${esc(place.id)}">Встретиться здесь</button>` : ''}
         <button class="text-link" data-social="plan" data-id="${esc(friend.id)}">Позвать в зал</button>

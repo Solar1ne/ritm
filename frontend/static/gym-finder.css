@@ -12,15 +12,15 @@
   margin: 0;
   padding-inline: 12px;
   border-radius: 10px;
-  color: var(--green);
+  color: var(--accent);
   font-size: 13px;
 }
 @media (max-width: 520px) {
   .gym-finder .page-heading { flex-wrap: wrap; gap: 10px; }
 }
 .gym-finder .gym-meetings-link[aria-current="location"] {
-  border-color: var(--green);
-  background: var(--green-soft);
+  border-color: var(--accent);
+  background: var(--accent-soft);
 }
 .gym-searchbar { display:grid; grid-template-columns:minmax(0,1fr); gap:7px; margin-bottom:15px; }
 .gym-searchbar label { font-size:13px; font-weight:600; }
@@ -29,7 +29,7 @@
 .gym-searchline .button { min-height:46px; white-space:nowrap; }
 .gym-cities { display:flex; flex-wrap:wrap; gap:4px 8px; }
 .gym-cities:empty { display:none; }
-.gym-cities button { display:flex; gap:6px; align-items:center; min-height:44px; padding:6px 12px; border-radius:12px; background:var(--surface); color:var(--green); border:1px solid var(--line); }
+.gym-cities button { display:flex; gap:6px; align-items:center; min-height:44px; padding:6px 12px; border-radius:12px; background:var(--surface); color:var(--accent); border:1px solid var(--line); }
 .gym-cities .icon, .gym-detail-address .icon { width:17px; height:17px; flex:none; }
 .gym-layout { display:grid; grid-template-columns:minmax(0,1.95fr) minmax(245px,1fr); align-items:start; gap:clamp(12px,1.6vw,22px); }
 .gym-layout > * { min-width:0; }
@@ -66,22 +66,22 @@
 [data-gym-friends] li { display:flex; align-items:center; gap:8px; border-top:1px solid var(--line); }
 [data-gym-friends] li button { min-height:48px; padding:6px; text-align:start; border-radius:6px; }
 [data-group-friend] { flex:1; min-width:0; }
-[data-gym-friends] [data-invite-group-friend] { min-height:44px; padding-inline:12px; color:var(--green); font-weight:600; }
+[data-gym-friends] [data-invite-group-friend] { min-height:44px; padding-inline:12px; color:var(--accent); font-weight:600; }
 [data-gym-friends] li span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
-[data-gym-friends] .icon { width: 18px; height: 18px; flex: none; color: var(--green); }
+[data-gym-friends] .icon { width: 18px; height: 18px; flex: none; color: var(--accent); }
 [data-gym-friends] li button:focus-visible { outline-offset: -3px; }
 @media (hover:hover) {
-  [data-gym-friends] button:hover { background:var(--green-soft); }
+  [data-gym-friends] button:hover { background:var(--accent-soft); }
 }
 .gym-area-bar { display:flex; flex-wrap:wrap; gap:7px 15px; align-items:center; padding-top:12px; }
 .gym-area-bar .button { min-height:44px; }
-.gym-area-bar p { margin:0; flex:1 1 200px; font-size:12px; }
+.gym-area-bar p { margin:0; flex:1 1 200px; font-size:13px; }
 .gym-status { color:var(--ink); font-size:14px; margin:9px 0 0; }
 .gym-status:empty { display:none; }
 .gym-directory { padding:var(--gym-pad); background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); }
 .gym-results-heading { display:flex; align-items:baseline; gap:6px 12px; justify-content:space-between; }
 .gym-results-heading h2 { font:400 clamp(18px,1.65vw,24px)/1.35 var(--display); margin:0; overflow-wrap:anywhere; }
-.gym-results-heading span { font-size:12px; white-space:nowrap; color:var(--muted); }
+.gym-results-heading span { font-size:13px; white-space:nowrap; color:var(--muted); }
 #gym-results { max-height:clamp(300px,38vw,505px); overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; margin-top:10px; }
 .gym-list { list-style:none; margin:0; padding:0; }
 .gym-list li { border-top:1px solid var(--line); }
@@ -89,7 +89,7 @@
 .gym-list button:focus-visible { outline-offset:-3px; }
 .gym-list button > span { display:grid; gap:3px; }
 .gym-list strong { font-size:15px; line-height:1.35; overflow-wrap:anywhere; }
-.gym-list small, .gym-empty, .gym-credit { font-size:12px; color:var(--muted); }
+.gym-list small, .gym-empty, .gym-credit { font-size:13px; color:var(--muted); }
 .gym-list .icon { flex:none; width:15px; }
 .gym-empty { line-height:1.6; margin-bottom:0; }
 .gym-more { min-height:44px; }
@@ -132,16 +132,16 @@
 .gym-social label { font-size:13px; }
 .gym-social input, .gym-social select { width:100%; min-width:0; min-height:44px; padding:8px; background:var(--surface); color:var(--ink); border:1px solid var(--line); border-radius:8px; }
 .gym-social output { font-weight:600; overflow-wrap:anywhere; }
-.gym-social-status { color:var(--green); font-weight:600; }
+.gym-social-status { color:var(--accent); font-weight:600; }
 
 .gym-list button { padding-inline:10px; border-radius:8px; }
 .gym-list button[aria-current="location"] {
-  color:var(--green);
-  background:var(--green-soft);
-  box-shadow:inset 3px 0 var(--green);
+  color:var(--accent);
+  background:var(--accent-soft);
+  box-shadow:inset 3px 0 var(--accent);
 }
 @media (hover:hover) {
-  .gym-list button:hover, .gym-cities button:hover { background:var(--green-soft); }
+  .gym-list button:hover, .gym-cities button:hover { background:var(--accent-soft); }
 }
 .gym-social [data-invitations]:not(:empty) { margin-top:18px; }
 .gym-social [data-meetings-heading] {
@@ -151,7 +151,7 @@
   scroll-margin-block: max(20px, var(--mini-top, 0px)) 90px;
 }
 .gym-social [data-meetings-heading]:focus-visible {
-  outline: 2px solid var(--green);
+  outline: 2px solid var(--accent);
   outline-offset: 4px;
   border-radius: 3px;
 }
@@ -170,16 +170,16 @@
   border-radius:6px;
   color:var(--muted);
   background:var(--bg);
-  font-size:12px;
+  font-size:13px;
   font-weight:600;
 }
 .meeting-status[data-status="pending"] { color:var(--accent); background:var(--accent-soft); }
-.meeting-status[data-status="accepted"] { color:var(--green); background:var(--green-soft); }
+.meeting-status[data-status="accepted"] { color:var(--accent); background:var(--accent-soft); }
 
 #gym-search-scope { margin: 0; }
 .gym-social [data-friend-id], .gym-social [data-meeting-id] { overflow-wrap:anywhere; scroll-margin-block: 20px 96px; }
 .gym-social [data-friend-id]:focus, .gym-social [data-meeting-id]:focus {
-  outline: 2px solid var(--green);
+  outline: 2px solid var(--accent);
   outline-offset: -2px;
   border-radius: 10px;
 }
@@ -191,7 +191,7 @@
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: var(--green-soft);
+  background: var(--accent-soft);
 }
 .gym-social [data-code] { font-family: ui-monospace, monospace; }
 .gym-social [data-code-card] button { justify-self: start; }
@@ -201,7 +201,7 @@
 .gym-social [data-meeting-group]:not(:first-child) { margin-top: 12px; }
 .gym-social .meeting-group-title { margin: 0; font: 600 15px/1.45 var(--body); }
 .gym-social [data-meeting-id] time { color:var(--ink); font-size:14px; font-variant-numeric:tabular-nums; }
-.gym-social [data-meeting-id] .text-link { font-size:12px; }
+.gym-social [data-meeting-id] .text-link { font-size:13px; }
 .gym-social [data-meeting-group=reply] li { border-inline-start:3px solid var(--accent); }
 .meeting-venue-toggle { display:inline-flex; align-items:center; gap:4px; }
 .meeting-venue-toggle .icon { width:14px; height:14px; transform:rotate(90deg); }

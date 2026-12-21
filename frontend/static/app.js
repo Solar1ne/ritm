@@ -86,7 +86,7 @@ const exerciseLibrary = createExerciseLibrary({ dialogHeader, openDialog, closeD
 const account = createAccount({
   saveFile: files.save,
   getState: () => state, dialogHeader, openDialog, closeDialog, toast,
-  isBusy: () => mutationBusy, isReady: () => ready, dialogOpen: () => dialog.open,
+  isBusy: () => mutationBusy, isReady: () => ready, dialogOpen: () => dialog.open, dialogElement: () => dialog,
   setBusy: value => { mutationBusy = value; }, beforeAuth: () => { stateEpoch++; },
   onError: blockChangedSession,
   signedIn: value => { resetPrivateViews(); adoptSession(value); applyState(value); ready = true; loadError = ''; closeDialog(true); render(); if (route === 'nutrition') void nutrition.load(); },
@@ -196,7 +196,7 @@ function syncTelegramBack() {
 }
 function telegramBack() {
   if (files.isOpen()) files.close();
-  else if (dialog.open) closeDialog();
+  else if (dialog.open) { if (!account.interceptDismiss()) closeDialog(); }
   else if (route !== 'overview' && history.state?.rhythmMiniEntry === 'route') history.back();
   else if (route !== 'overview') navigate('overview');
 }
@@ -225,13 +225,18 @@ function openDialog(content, trigger) {
   if (!dialog.open) dialog.showModal();
   syncTelegramBack();
   const heading = dialog.querySelector('#dialog-title');
-  if (heading) { heading.tabIndex = -1; heading.focus({ preventScroll: true }); }
+  if (heading) heading.tabIndex = -1;
+  const preferred = dialog.querySelector('[autofocus]');
+  (preferred || heading)?.focus({ preventScroll: true });
 }
 function closeDialog(force = false) {
   files.close();
   if (dialog.open && (!mutationBusy || force)) { exerciseLibrary.disposeDialog(); dialog.close(); }
 }
-function dialogHeader(title, subtitle = '') { return `<div class="dialog-header"><div><h2 id="dialog-title">${esc(title)}</h2>${subtitle ? `<p>${esc(subtitle)}</p>` : ''}</div><button type="button" class="icon-button" data-action="close" aria-label="Закрыть">${icon('close')}</button></div>`; }
+function dialogHeader(title, subtitle = '', closeAction = 'close') {
+  const close = closeAction ? `<button type="button" class="icon-button" data-action="${esc(closeAction)}" aria-label="Закрыть">${icon('close')}</button>` : '';
+  return `<div class="dialog-header"><div><h2 id="dialog-title">${esc(title)}</h2>${subtitle ? `<p>${esc(subtitle)}</p>` : ''}</div>${close}</div>`;
+}
 
 function metricPresets(field, current, options) {
   return `<div class="metric-presets" role="group" aria-label="${field === 'sleep' ? 'Быстрый выбор сна' : 'Быстрый выбор усталости'}">${options.map(([value, label]) => `<button type="button" data-action="metric-preset" data-field="${field}" data-value="${value}" aria-pressed="${current === value}">${label}</button>`).join('')}</div>`;
@@ -311,25 +316,30 @@ function checkinDialog(sessionID = null, mood = null, draft = null, editing = nu
 
 function sessionDialog(session) {
   const demo = !state.profile;
-  openDialog(`${dialogHeader(session.title, `${dateLabel(session.date)} · ${session.detailsKnown === false ? 'длительность не сохранена' : session.minutes + ' минут'}`)}<p class="panel-description">${demo ? 'Это занятие из примера недели. Создайте свой план, чтобы отмечать выполнение и получать адаптацию.' : session.date > (state.today || isoDate()) ? 'Занятие запланировано на будущий день. Отметить выполнение или пропуск можно в день занятия или позже.' : 'Это занятие из сохранённой истории. Исправлять отметки можно за последние 90 дней.'}</p><div class="notice"><span>Ритм планирует тип и длительность активности. Конкретные упражнения выбирайте из знакомой вам программы.</span></div><div class="dialog-actions"><button class="button ${demo ? 'primary' : 'outline'}" data-action="${demo ? 'profile' : 'close'}">${demo ? 'Создать мой план' : 'Понятно'} ${icon('arrow')}</button></div>`);
+  openDialog(`${dialogHeader(session.title, `${dateLabel(session.date)} · ${session.detailsKnown === false ? 'длительность не сохранена' : session.minutes + ' минут'}`)}<p class="panel-description">${demo ? 'Это занятие из примера недели. Создайте свой план, чтобы отмечать выполнение и получать адаптацию.' : session.date > (state.today || isoDate()) ? 'Занятие запланировано на будущий день. Отметить выполнение или пропуск можно в день занятия или позже.' : 'Это занятие из сохранённой истории. Исправлять отметки можно за последние 90 дней.'}</p><div class="notice neutral">${icon('info')}<span>Ритм планирует тип и длительность активности. Конкретные упражнения выбирайте из знакомой вам программы.</span></div><div class="dialog-actions"><button class="button ${demo ? 'primary' : 'outline'}" data-action="${demo ? 'profile' : 'close'}">${demo ? 'Создать мой план' : 'Понятно'} ${icon('arrow')}</button></div>`);
 }
 
 function settingsDialog() {
-  openDialog(`${dialogHeader('Ваше пространство', state.identity === 'telegram' ? 'Вход через подтверждённую учётную запись Telegram.' : state.identity === 'account' ? 'История связана с аккаунтом. Вы можете войти с другого устройства.' : 'Гостевой дневник связан с этим браузером. Создайте аккаунт, чтобы сохранить доступ.')} ${state.accountsEnabled ? `<div class="settings-item account-settings"><div><h3>${state.identity === 'account' ? 'Мой аккаунт' : state.identity === 'telegram' ? 'Сеанс Telegram' : 'Сохранить свой ритм'}</h3><p>${state.identity === 'account' ? 'Пароль, резервный код и активные сеансы' : state.identity === 'telegram' ? 'Ваш Telegram-профиль хранится отдельно' : 'Регистрация сохранит текущий дневник'}</p></div><button class="button primary" data-action="${state.identity === 'account' ? 'account-manage' : state.identity === 'telegram' ? 'account-logout' : 'account-register'}">${state.identity === 'account' ? 'Открыть' : state.identity === 'telegram' ? 'Выйти' : 'Регистрация'}</button></div>${state.identity === 'guest' ? '<button class="button ghost" data-action="account-login">Уже есть аккаунт? Войти</button>' : ''}` : ''}<div class="settings-item"><div><h3>Цель и расписание</h3><p>${state.profile ? esc(goals[state.profile.goal]) : 'Пока не настроены'}</p></div><button class="button outline" data-action="profile">Настроить</button></div>
+  openDialog(`${dialogHeader('Ваше пространство', state.identity === 'telegram' ? 'Вход через подтверждённую учётную запись Telegram.' : state.identity === 'account' ? 'История связана с аккаунтом. Вы можете войти с другого устройства.' : 'Гостевой дневник связан с этим браузером. Создайте аккаунт, чтобы сохранить доступ.')} ${state.accountsEnabled ? `<div class="settings-item account-settings"><div><h3>${state.identity === 'account' ? 'Мой аккаунт' : state.identity === 'telegram' ? 'Сеанс Telegram' : 'Сохранить свой ритм'}</h3><p>${state.identity === 'account' ? 'Пароль, резервный код и активные сеансы' : state.identity === 'telegram' ? 'Ваш Telegram-профиль хранится отдельно' : 'Регистрация сохранит текущий дневник'}</p></div><button class="button primary" data-action="${state.identity === 'account' ? 'account-manage' : state.identity === 'telegram' ? 'account-logout' : 'account-register'}">${state.identity === 'account' ? 'Открыть' : state.identity === 'telegram' ? 'Выйти' : 'Регистрация'}</button></div>${state.identity === 'guest' ? '<button class="button ghost" data-action="account-login">Уже есть аккаунт? Войти</button>' : ''}` : ''}
+    <p class="settings-group">План</p>
+    <div class="settings-item"><div><h3>Цель и расписание</h3><p>${state.profile ? esc(goals[state.profile.goal]) : 'Пока не настроены'}</p></div><button class="button outline" data-action="profile">Настроить</button></div>
+    <div class="settings-item"><div><h3>Напоминания</h3><p>Время занятий и календарь с уведомлениями</p></div><button class="button outline" data-action="reminders">Настроить</button></div>
+    <p class="settings-group">Данные</p>
     ${dataUsageView(state)}
-    <div class="settings-item"><div><h3>Помощь и возможности</h3><p>С чего начать и что умеет Ритм</p></div><button class="button outline" data-action="product-help">Открыть помощь</button></div>
-    <div class="settings-item"><div><h3>Ритм на телефоне</h3><p>Добавить значок на главный экран</p></div><button class="button outline" data-action="install">Как установить</button></div>
     <div class="settings-item"><div><h3>Скачать мои данные</h3><p>Профиль, планы, дневник, тренировки, цели, привычки, измерения и меню в JSON</p></div><button class="button outline" data-action="export" ${!state.profile ? 'disabled' : ''}>${icon('download')} Скачать</button></div>
     <div class="settings-item"><div><h3>Восстановить копию</h3><p>Перенести сохранённые данные в пустой профиль</p></div><button class="button outline" data-action="restore">Восстановить</button></div>
-    <div class="settings-item"><div><h3>Напоминания</h3><p>Время занятий и календарь с уведомлениями</p></div><button class="button outline" data-action="reminders">Настроить</button></div>
+    <p class="settings-group">Разделы</p>
     <div class="settings-item"><div><h3>Моё движение</h3><p>Запись тренировок и импорт CSV/TCX</p></div><button class="button outline" data-action="activities">Открыть</button></div>
     <div class="settings-item"><div><h3>Техника упражнений</h3><p>Демонстрации, шаги и частые ошибки</p></div><button class="button outline" data-action="exercise-library">Смотреть</button></div>
     <div class="settings-item"><div><h3>Измерения</h3><p>История HRV, веса и состава тела</p></div><button class="button outline" data-action="wellness-open">Открыть</button></div>
     <div class="settings-item"><div><h3>Питание</h3><p>Идеи блюд, меню и список продуктов</p></div><button class="button outline" data-action="nutrition-open">Открыть</button></div>
     <div class="settings-item"><div><h3>Помощник по плану</h3><p>Ответы на основе вашего дневника</p></div><button class="button outline" data-action="assistant">Спросить</button></div>
-    <div class="settings-item"><div><h3>Лаборатория PoC</h3><p>Проверка адаптации на примерах</p></div><button class="button outline" data-action="lab-open">Открыть</button></div>
-    <div class="settings-item"><div><h3>Очистить дневник</h3><p>Удалить профиль и записи. Аккаунт, пароль и активные сеансы останутся.</p></div><button class="button danger" data-action="delete-confirm" ${!state.profile ? 'disabled' : ''}>Очистить дневник</button></div>
+    <div class="settings-item"><div><h3>Лаборатория Ритма</h3><p>Проверка адаптации на примерах</p></div><button class="button outline" data-action="lab-open">Открыть</button></div>
     <div class="settings-item"><div><h3>Как работает Ритм</h3><p>Правила, объяснения и границы PoC</p></div><button class="button outline" data-action="about">Подробнее</button></div>
+    <p class="settings-group">Приложение</p>
+    <div class="settings-item"><div><h3>Помощь и возможности</h3><p>С чего начать и что умеет Ритм</p></div><button class="button outline" data-action="product-help">Открыть помощь</button></div>
+    <div class="settings-item"><div><h3>Ритм на телефоне</h3><p>Добавить значок на главный экран</p></div><button class="button outline" data-action="install">Как установить</button></div>
+    <div class="settings-item"><div><h3>Очистить дневник</h3><p>Удалить профиль и записи. Аккаунт, пароль и активные сеансы останутся.</p></div><button class="button danger-outline" data-action="delete-confirm" ${!state.profile ? 'disabled' : ''}>Очистить дневник</button></div>
     <p class="small-print">План рассчитывается на сервере по правилам. Передача контекста в AI возможна только после отдельного согласия на каждый запрос. Часовой пояс календаря: ${esc(state.timeZone || 'Europe/Moscow')}.</p>`);
 }
 
@@ -606,7 +616,7 @@ window.addEventListener('hashchange', () => {
   if (route === 'nutrition' && ready) void nutrition.load();
 });
 dialog.addEventListener('click', event => { if (event.target === dialog) { const box = dialog.getBoundingClientRect(); if (event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom) closeDialog(); } });
-dialog.addEventListener('cancel', event => { if (mutationBusy) event.preventDefault(); });
+dialog.addEventListener('cancel', event => { if (mutationBusy || account.interceptDismiss()) event.preventDefault(); });
 
 async function boot() {
   account.reset();

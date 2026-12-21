@@ -13,7 +13,7 @@
 .exercise-demo-svg .demo-wall { stroke: #718d80; stroke-width: 7; }
 .exercise-demo-svg .demo-wall-hatch { fill: none; stroke: #b1c5b7; stroke-width: 2; }
 .exercise-demo-svg .demo-weight { fill: none; stroke: #485868; stroke-width: 6; stroke-linecap: round; }
-.exercise-demo-svg .demo-view-label { fill: #536b5d; font: 11px system-ui, sans-serif; }
+.exercise-demo-svg .demo-view-label { fill: #536b5d; font: 13px system-ui, sans-serif; }
 .exercise-demo-phase { font-weight: 700; margin: 12px 0 4px; }
 .exercise-demo-note, .exercise-demo-motion-note, .exercise-demo-static { font-size: 0.85rem; line-height: 1.5; margin: 4px 0 12px; color: var(--muted, #536658); }
 .exercise-demo-controls { display: flex; flex-wrap: wrap; gap: 8px; }

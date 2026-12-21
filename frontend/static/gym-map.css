@@ -32,7 +32,7 @@
   display: grid;
   place-items: center;
   color: #435c50;
-  font: 500 10px/1.1 system-ui, sans-serif;
+  font: 500 13px/1.2 system-ui, sans-serif;
   text-align: center;
   white-space: nowrap;
   pointer-events: none;
@@ -75,7 +75,7 @@
   padding: 2px 6px;
   color: #294337;
   background: #fffdf4f2;
-  font: 11px/1.45 system-ui, sans-serif;
+  font: 13px/1.45 system-ui, sans-serif;
   white-space: normal;
 }
 .gym-map .leaflet-control-attribution a { color: #214e40; text-decoration: underline; }
@@ -117,10 +117,37 @@
 .gym-map-pin.is-friend-place[aria-expanded=true] span { outline:3px solid #26436c; }
 .gym-map-pin.is-meeting span { background: #864a29; border-radius: 8px; }
 .gym-map-pin.is-selected span, .gym-map-pin:focus-visible span {
-  background: #8e3d1c;
-  box-shadow: 0 0 0 3px #8e3d1c75, 0 3px 6px #233c344a;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 46%, transparent), 0 3px 6px #233c344a;
 }
 .gym-map-pin.is-friend.is-selected span { background: #304b7c; box-shadow: 0 0 0 3px #718cccb0; }
+.friend-initial {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-inline-end: 8px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1;
+  vertical-align: middle;
+}
+.gym-map-pin.is-friend .friend-initial,
+.gym-map-pin.is-friend.is-selected .friend-initial,
+.gym-map-pin.is-friend:focus-visible .friend-initial {
+  width: 22px;
+  height: 22px;
+  margin-inline-end: 0;
+  border: 0;
+  border-radius: 50%;
+  box-shadow: none;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
 .gym-map .leaflet-tooltip { width: max-content; max-width: min(185px, 48vw); white-space: normal; color: #20342c; }
 .gym-map .gym-map-failed-tile { visibility: hidden; }
 .gym-map-tile-notice {
@@ -137,7 +164,7 @@
   border-radius: 9px;
   color: #213d30;
   background: #fffdf5;
-  font-size: 12px;
+  font-size: 13px;
 }
 .gym-map-tile-notice[hidden] { display: none; }
 .gym-map-private-note, .gym-map-city-note {
@@ -150,7 +177,7 @@
   border-radius: 6px;
   background: #fffdf5f2;
   color: #2a4739;
-  font: 11px/1.35 system-ui, sans-serif;
+  font: 13px/1.35 system-ui, sans-serif;
   pointer-events: none;
 }
 .gym-map-city-note {
@@ -164,7 +191,7 @@
   border-color: #345043;
   color: #273f32;
   background: #fffdf5e6;
-  font-size: 10px;
+  font-size: 13px;
 }
 .gym-map-tile-notice button {
   min-height: 44px;

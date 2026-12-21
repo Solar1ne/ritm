@@ -1,4 +1,5 @@
 import { escapeHTML } from './format.js';
+import { icon } from './icons.js';
 
 const pages = new Map([['/privacy.html', 'Данные и приватность'], ['/support.html', 'Помощь с Ритмом']]);
 
@@ -27,6 +28,6 @@ export async function openPublicPage(path, dialog, openDialog, dialogHeader) {
     reader.innerHTML = blocks.join('');
   } catch {
     if (!dialog.open || !reader.isConnected) return;
-    reader.innerHTML = `<p>Не удалось загрузить страницу. Проверьте соединение.</p><a class="button outline" href="${path}" data-action="public-page">Повторить</a>`;
+    reader.innerHTML = `<div class="notice error" role="alert">${icon('retry')}<span>Не удалось загрузить страницу. Проверьте соединение.</span><a class="button outline" href="${path}" data-action="public-page">Повторить</a></div>`;
   }
 }

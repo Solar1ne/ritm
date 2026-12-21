@@ -1,3 +1,4 @@
+import { escapeHTML as esc } from './format.js';
 import { icon } from './icons.js';
 
 const worldBounds = [[-59, -178], [79, 178]];
@@ -28,6 +29,29 @@ function worldData() {
     throw error;
   });
   return worldRequest;
+}
+
+export function friendInitial(name) {
+  return name?.[0]?.toUpperCase() || '';
+}
+
+export function friendInitialHtml(name) {
+  const letter = friendInitial(name);
+  if (!letter) return '';
+  return `<span class="friend-initial" aria-hidden="true">${esc(letter)}</span>`;
+}
+
+export function markerFace(group) {
+  const venues = group.gyms;
+  const gym = venues[0];
+  const clustered = venues.length > 1;
+  const style = pinStyles[group.kind];
+  const letter = group.kind === 'friend' && !clustered && !group.placeId ? friendInitialHtml(gym.initial) : '';
+  const symbol = letter || (!clustered || group.placeId ? icon(style.icon) : '');
+  let label = style.single + gym.name;
+  if (group.placeId) label = `Друзья в зале: ${gym.placeName} (${venues.length})`;
+  else if (clustered) label = `Приблизить группу ${style.group} (${venues.length})`;
+  return { label, html: `<span aria-hidden="true">${symbol}${clustered ? venues.length : ''}</span>` };
 }
 
 export function markerGroups(map, gyms) {
@@ -234,19 +258,16 @@ export async function createGymMap(element, { onSelect, onMove, onFriendGroup } 
       const bounds = clustered && !group.placeId && L.latLngBounds(venues.map(item => [item.lat, item.lon]));
       const position = bounds ? bounds.getCenter() : [gym.lat, gym.lon];
       const style = pinStyles[group.kind];
-      const symbol = !clustered || group.placeId ? icon(style.icon) : '';
-      let label = style.single + gym.name;
-      if (group.placeId) label = `Друзья в зале: ${gym.placeName} (${venues.length})`;
-      else if (clustered) label = `Приблизить группу ${style.group} (${venues.length})`;
+      const face = markerFace(group);
       const marker = L.marker(position, {
-        title: label, alt: label, zIndexOffset: style.priority,
+        title: face.label, alt: face.label, zIndexOffset: style.priority,
         icon: L.divIcon({ className: 'gym-map-pin is-' + group.kind, iconSize: [42, 42], iconAnchor: group.placeId ? style.placeAnchor : style.anchor,
-          html: `<span aria-hidden="true">${symbol}${clustered ? venues.length : ''}</span>` }),
+          html: face.html }),
       }).addTo(markers);
       const pin = marker.getElement();
       pin.dataset.pinKind = group.kind;
       pin.dataset.name = group.placeId ? gym.placeName : gym.name;
-      pin.setAttribute('aria-label', label);
+      pin.setAttribute('aria-label', face.label);
       if (clustered) pin.classList.add('is-group');
       else pin.dataset.gymId = String(gym.id);
       if (group.placeId) {

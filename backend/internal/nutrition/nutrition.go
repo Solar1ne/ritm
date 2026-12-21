@@ -34,6 +34,7 @@ type Recipe struct {
 	Steps       []string     `json:"steps"`
 	Allergens   []string     `json:"allergens"`
 	Components  []string     `json:"components"`
+	Image       string       `json:"image,omitempty"`
 }
 
 type Option struct {

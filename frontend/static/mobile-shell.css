@@ -144,7 +144,7 @@
 @media (max-width: 380px) {
   .mobile-nav a,
   .mobile-nav button {
-    font-size: 10px;
+    font-size: 12px;
     padding-inline: 1px;
   }
 

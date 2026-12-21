@@ -27,7 +27,7 @@ export function additionalPoses(base) {
 
   return {
     'sit-to-stand': {
-      name: 'Вставание со стула', prop: 'chair',
+      prop: 'chair',
       phases: ['Сидя на стуле', 'Перенос веса на стопы', 'Стойка'],
       poses: [
         chair,
@@ -39,7 +39,7 @@ export function additionalPoses(base) {
       ],
     },
     'step-up': {
-      name: 'Подъём на ступень', prop: 'step', note: unilateral,
+      prop: 'step', note: unilateral,
       phases: ['Перед ступенью', 'Вся стопа на ступени', 'Обе ноги наверху'],
       poses: [
         stepStart,
@@ -51,7 +51,7 @@ export function additionalPoses(base) {
       ],
     },
     'goblet-squat': {
-      name: 'Приседание с гантелью у груди', weight: true, prop: 'goblet',
+      weight: true, prop: 'goblet',
       phases: ['Гантель у груди', 'Сгибание коленей и таза'],
       poses: [
         { ...standing, elbow: [196, 113], wrist: [211, 86], elbowFar: [184, 111], wristFar: [205, 84] },
@@ -59,7 +59,7 @@ export function additionalPoses(base) {
       ],
     },
     'single-leg-bridge': {
-      name: 'Ягодичный мост на одной ноге', floor: true, note: unilateral,
+      floor: true, note: unilateral,
       phases: ['Одна стопа в опоре', 'Таз поднят'],
       poses: [
         { ...bridge[0], kneeFar: [207, 192], ankleFar: [247, 157], heelFar: [251, 161], toeFar: [261, 148] },
@@ -67,7 +67,7 @@ export function additionalPoses(base) {
       ],
     },
     'knee-push-up': {
-      name: 'Отжимание с колен', floor: true,
+      floor: true,
       phases: ['Опора на ладони и колени', 'Опускание корпуса'],
       poses: [
         { ...restingShins, head: [121, 135], shoulder: [142, 152], hip: [202, 196],
@@ -77,12 +77,12 @@ export function additionalPoses(base) {
       ],
     },
     'mountain-climber': {
-      name: 'Скалолаз', floor: true, note: unilateral,
+      floor: true, note: unilateral,
       phases: ['Упор на прямых руках', 'Колено под корпусом'],
       poses: [pushup, { ...pushup, knee: [166, 198], ankle: [208, 224], heel: [211, 219], toe: [225, 230] }],
     },
     'standing-march': {
-      name: 'Марш на месте', note: unilateral, phases: ['Стойка', 'Подъём колена'],
+      note: unilateral, phases: ['Стойка', 'Подъём колена'],
       poses: [
         standing,
         { ...standing, knee: [233, 146], ankle: [228, 195], heel: [220, 199], toe: [244, 200],
@@ -90,17 +90,17 @@ export function additionalPoses(base) {
       ],
     },
     'seated-knee-extension': {
-      name: 'Разгибание колена сидя', prop: 'chair', note: unilateral,
+      prop: 'chair', note: unilateral,
       phases: ['Сидя, обе стопы на полу', 'Голень поднята'],
       poses: [chair, { ...chair, ankle: [266, 181], heel: [271, 186], toe: [272, 162] }],
     },
     'shoulder-press': {
-      name: 'Жим гантели над головой', weight: true, note: unilateral,
+      weight: true, note: unilateral,
       phases: ['Гантель у плеча', 'Рука над плечом'],
       poses: [press, { ...press, elbow: [200, 55], wrist: [199, 21] }],
     },
     'triceps-kickback': {
-      name: 'Разгибание руки в наклоне', weight: true, note: unilateral,
+      weight: true, note: unilateral,
       phases: ['Локоть у корпуса', 'Разгибание предплечья'],
       poses: [
         { ...hinge, elbow: [203, 132], wrist: [205, 168] },
@@ -108,7 +108,7 @@ export function additionalPoses(base) {
       ],
     },
     'cat-cow': {
-      name: 'Кошка-корова', floor: true, phases: ['Мягкое разгибание', 'Нейтральная спина', 'Округление спины'],
+      floor: true, phases: ['Мягкое разгибание', 'Нейтральная спина', 'Округление спины'],
       poses: [
         { ...quadruped, head: [114, 145], shoulder: [137, 164], hip: [205, 163], spine: [171, 161] },
         { ...quadruped, head: [115, 154], shoulder: [137, 166], hip: [205, 166], spine: [171, 152] },
@@ -116,7 +116,7 @@ export function additionalPoses(base) {
       ],
     },
     'wall-sit': {
-      name: 'Стульчик у стены', prop: 'back-wall', phases: ['Удержание у стены'],
+      prop: 'back-wall', phases: ['Удержание у стены'],
       poses: [{ ...standing, head: [165, 93], shoulder: [165, 117], hip: [165, 177],
         elbow: [199, 119], wrist: [232, 118], elbowFar: [197, 124], wristFar: [228, 125],
         knee: [214, 181], ankle: [215, 233], kneeFar: [202, 185], ankleFar: [201, 233] }],

@@ -303,7 +303,7 @@ async function checkAIConsent(page, surface, output) {
 }
 
 async function checkLabButtonContrast(page) {
-  const ratio = await page.locator('.lab-summary .button.green').evaluate(button => {
+  const ratio = await page.locator('.lab-summary .button.primary').evaluate(button => {
     const luminance = color => {
       const channels = color.match(/[\d.]+/g).slice(0, 3).map(value => Number(value) / 255);
       const [r, g, b] = channels.map(c => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);

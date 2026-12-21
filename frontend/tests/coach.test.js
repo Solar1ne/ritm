@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { createCoach } from '../static/coach.js';
 import { resetSessionBinding } from '../static/api.js';
 
@@ -104,6 +105,13 @@ test('after a conflicted draft, retained edits can be reviewed with the reconcil
   await h.coach.handleSubmit(save);assert.equal(reviewed,null);assert.equal(writes,1);
   await h.coach.handleClick('coach-reconcile',{});assert.equal(reviewed.sleep,8);assert.equal(reviewed.fatigue,3);assert.equal(calls,2);assert.equal(writes,1);
 }));
+
+test('coach-open is not a hidden action without a control', () => {
+  const coach = readFileSync(new URL('../static/coach.js', import.meta.url), 'utf8');
+  const pages = ['app.js', 'views.js', 'features.js', 'coach.js'].map(name => readFileSync(new URL(`../static/${name}`, import.meta.url), 'utf8')).join('\n');
+  assert.doesNotMatch(coach, /coach-open/);
+  assert.doesNotMatch(pages, /data-action="coach-open"/);
+});
 
 test('unconfigured AI offers working rules and day entry without a dead form', async()=>globals(async()=>{
   const h=harness(); h.set({...h.state(),ai:{configured:false}});

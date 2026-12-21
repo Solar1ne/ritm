@@ -59,7 +59,7 @@ export function createHabits(ctx) {
       <label class="field"><span class="field-label">Цель на неделю</span><select name="weeklyTarget" required>${[1,2,3,4,5,6,7].map(n => `<option value="${n}" ${n === target ? 'selected' : ''}>${n} ${times(n)} в неделю</option>`).join('')}</select></label>
       <label class="field"><span class="field-label">Дата начала</span><input type="date" name="startDate" required ${habit ? 'readonly' : `min="${state().historyEditableFrom}" max="${state().today}"`} value="${esc(habit?.startDate || state().today)}"></label>
       ${errorBox}<div class="dialog-actions"><button type="button" class="button outline" data-action="close">Отмена</button><button class="button primary" type="submit">Сохранить привычку</button></div>
-      ${habit ? `<div class="habit-manage"><button type="button" class="button outline" data-action="habit-archive" data-id="${esc(habit.id)}">${habit.archived ? 'Вернуть из архива' : 'В архив'}</button><button type="button" class="button danger" data-action="habit-delete" data-id="${esc(habit.id)}">Удалить привычку</button></div>` : ''}</form>`);
+      ${habit ? `<div class="habit-manage"><button type="button" class="button outline" data-action="habit-archive" data-id="${esc(habit.id)}">${habit.archived ? 'Вернуть из архива' : 'В архив'}</button><button type="button" class="button danger-outline" data-action="habit-delete" data-id="${esc(habit.id)}">Удалить привычку</button></div>` : ''}</form>`);
   }
   function currentCommand() {
     if (command && command.binding === state().sessionBinding && command.revision === state().revision) return true;

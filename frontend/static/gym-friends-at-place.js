@@ -1,4 +1,5 @@
 import { escapeHTML as esc, plural } from './format.js';
+import { friendInitialHtml } from './gym-map.js';
 import { icon } from './icons.js';
 
 export function mountFriendsAtPlace(panel, { canvas, onChange, chooseFriend, inviteFriend }) {
@@ -35,9 +36,9 @@ export function mountFriendsAtPlace(panel, { canvas, onChange, chooseFriend, inv
     }
     title.textContent = members[0].placeName;
     count.textContent = members.length + ' ' + plural(members.length, ['друг', 'друга', 'друзей']) + ' в зале';
-    const rows = members.map(({ id, name }) => `<li><button type="button" data-group-friend="${esc(id)}">
-      ${icon('user')}<span>${esc(name)}</span></button>
-      <button type="button" data-invite-group-friend="${esc(id)}" aria-label="Позвать на тренировку · ${esc(name)}">Позвать</button></li>`).join('');
+    const rows = members.map(member => `<li><button type="button" data-group-friend="${esc(member.id)}">
+      ${friendInitialHtml(member.initial) || icon('user')}<span>${esc(member.name)}</span></button>
+      <button type="button" data-invite-group-friend="${esc(member.id)}" aria-label="Позвать на тренировку · ${esc(member.name)}">Позвать</button></li>`).join('');
     if (rows === previousRows) return;
     const action = focused?.hasAttribute('data-invite-group-friend') ? 'data-invite-group-friend' : 'data-group-friend';
     const priorId = list.contains(focused) && focused.getAttribute(action);

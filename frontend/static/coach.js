@@ -96,7 +96,6 @@ export function createCoach(ctx) {
     if (action === 'coach-clear') { generation++; busy = false; reply = preview = draftCommand = null; error = ''; ctx.render(); }
     if (action === 'coach-draft') draftDialog();
     if (action === 'coach-reconcile' && recovery?.binding === state().sessionBinding) { ctx.reviewEntry(recovery.entry); recovery = null; }
-    if (action === 'coach-open') { ctx.closeDialog(); ctx.navigate('assistant'); }
     return true;
   }
   async function handleSubmit(event) {

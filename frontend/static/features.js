@@ -3,7 +3,7 @@ import { createMovementGoal } from './movement-goal.js';
 import { request } from './api.js';
 import { icon } from './icons.js';
 import { activitiesView, workoutForm, workoutKinds } from './workouts.js';
-import { escapeHTML as esc, isoDate, dateLabel, weekLabel, timeZone } from './format.js';
+import { escapeHTML as esc, isoDate, dateLabel, plural, weekLabel, timeZone } from './format.js';
 
 const errorBox = '<div id="form-error" class="form-error" role="alert"></div>';
 
@@ -139,7 +139,7 @@ export function createFeatures(ctx) {
         const next = action === 'plan-accept' ? state().nextPlan : state().acceptedNextPlan;
         if (!next) return true;
         planCommand = { weekStart: next.weekStart, nextPlanToken: state().nextPlanToken, revision: state().revision, cancel: action === 'plan-cancel' };
-        open(`${header(action === 'plan-accept' ? 'Сохранить следующую неделю?' : 'Отменить принятый план?', weekLabel(next.weekStart))}<p class="panel-description">${action === 'plan-accept' ? `${next.sessions.length} занятия · ${next.totalMinutes} минут. Этот вариант начнётся в понедельник. Новые отметки не изменят его автоматически.` : 'Можно выбрать новое предложение до начала недели. Текущая неделя и прошлые записи сохранятся.'}</p><form id="plan-form">${errorBox}<div class="dialog-actions"><button type="button" class="button outline" data-action="close">Назад</button><button type="submit" class="button primary">${action === 'plan-accept' ? 'Принять план' : 'Отменить принятие'}</button></div></form>`); return true;
+        open(`${header(action === 'plan-accept' ? 'Сохранить следующую неделю?' : 'Отменить принятый план?', weekLabel(next.weekStart))}<p class="panel-description">${action === 'plan-accept' ? `${next.sessions.length} ${plural(next.sessions.length, ['занятие', 'занятия', 'занятий'])} · ${next.totalMinutes} минут. Этот вариант начнётся в понедельник. Новые отметки не изменят его автоматически.` : 'Можно выбрать новое предложение до начала недели. Текущая неделя и прошлые записи сохранятся.'}</p><form id="plan-form">${errorBox}<div class="dialog-actions"><button type="button" class="button outline" data-action="close">Назад</button><button type="submit" class="button ${action === 'plan-cancel' ? 'danger-outline' : 'primary'}">${action === 'plan-accept' ? 'Принять план' : 'Отменить принятие'}</button></div></form>`); return true;
       }
       case 'entry-delete': case 'workout-delete': {
         deleteCommand = { endpoint: action === 'entry-delete' ? '/api/entries' : '/api/workouts', id: button.dataset.id, revision: state().revision };
@@ -205,7 +205,9 @@ export function createFeatures(ctx) {
             prepareImport(format, content);
             importPreview = preview; importBinding = binding; showImportPreview();
           } else {
-            const parsed = JSON.parse(content);
+            let parsed;
+            try { parsed = JSON.parse(content); }
+            catch { throw new Error('Файл не читается как резервная копия Ритма. Нужен JSON версии 2.'); }
             if (!parsed || parsed.exportVersion !== 2 || !Array.isArray(parsed.entries)) throw new Error('Нужна резервная копия Ритма версии 2.');
             if (generation !== readGeneration || binding !== state().sessionBinding || !form.isConnected || !ctx.dialogOpen()) return true;
             backup = parsed;
